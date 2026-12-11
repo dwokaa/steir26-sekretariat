@@ -27,6 +27,7 @@ ui/          tombol (normal/ditekan), kotak dialog RPG (+ 9-slice), bar progres,
              lencana prioritas ⚡1-3, kotak centang, garis pemisah. Bisa dipakai di Canva/PPT.
 patterns/    pola latar yang bisa diulang (bintang malam, sirkuit, siang)
 particles/   percikan petir untuk animasi
+scene/       hiasan adegan website (SVG pixel): awan, burung 2 frame, tile tanah siang/malam
 guide/       panduan merek (PNG dan PDF)
 fonts/       info font dan tautannya
 

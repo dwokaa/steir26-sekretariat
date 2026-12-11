@@ -32,6 +32,8 @@
   --garis: #2A3A66;
   --panel-9slice: url("../assets/ui/dialog-9slice-night-24.png");
   --glow: 0 0 6px rgba(252, 233, 119, 0.65), 0 0 18px rgba(251, 179, 16, 0.35);
+  --bayangan: #04070F;         /* bayangan pixel keras (tanpa blur) */
+  --tanah: url("../assets/scene/ground-night.svg");
   --skala: 2;                  /* skala pixel karakter (minimal 2x) */
 }
 
@@ -46,6 +48,8 @@
   --garis: #E8D3A2;
   --panel-9slice: url("../assets/ui/dialog-9slice-day-24.png");
   --glow: none;
+  --bayangan: #E5C88A;
+  --tanah: url("../assets/scene/ground-day.svg");
 }
 
 
@@ -116,6 +120,20 @@ img { max-width: 100%; }
 .info-bar { color: var(--teks-redup); white-space: nowrap; }
 .quest-count { display: flex; align-items: center; gap: 6px; color: var(--teks); }
 .quest-count b { color: var(--emas); font-size: 20px; }
+[data-mode="siang"] .bar-status { box-shadow: 0 4px 0 var(--emas); }
+
+/* HUD: LV 26 + bar XP (persentase quest selesai) */
+.hud { display: flex; align-items: center; gap: 8px; }
+.lv { padding: 1px 6px; font-size: 15px; color: #fff; background: var(--merah); border: 2px solid var(--tinta); box-shadow: 2px 2px 0 var(--tinta); }
+.xp { display: block; width: 96px; height: 14px; padding: 2px; background: var(--tinta); border: 2px solid var(--garis); }
+.xp-isi {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--hijau) 0 6px, transparent 6px 8px); /* petak-petak */
+  transition: width 0.4s steps(6);
+}
+.xp-teks { font-size: 15px; color: var(--teks-redup); }
 .pengisi { flex: 1; }   /* pendorong agar tombol pindah ke kanan */
 .pengguna { display: flex; align-items: center; gap: 10px; }
 .nama-pengguna { color: var(--teks-redup); }
@@ -185,6 +203,7 @@ img { max-width: 100%; }
 .menu-rpg a.aktif { color: var(--judul); text-shadow: var(--glow); }
 
 @keyframes kedip-kursor { 50% { transform: translateX(3px); } }
+@keyframes lanjut { 50% { transform: translateY(3px); opacity: 0.35; } }
 
 
 /* ---------- 4. KOMPONEN ---------- */
@@ -197,6 +216,20 @@ img { max-width: 100%; }
   padding: 6px 8px;
   color: var(--teks);
 }
+.panel:not(dialog) { position: relative; box-shadow: 6px 6px 0 var(--bayangan); }
+/* Paku emas di sudut kiri & kanan atas */
+.panel:not(dialog)::before,
+.panel:not(dialog)::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 6px;
+  height: 6px;
+  background: var(--emas);
+  box-shadow: 0 0 0 2px var(--tinta), inset -2px -2px 0 #C77F0A; /* garis tepi + sisi gelap */
+}
+.panel:not(dialog)::before { left: -9px; }
+.panel:not(dialog)::after  { right: -9px; }
 
 /* Tombol berupa blok yang "turun" saat ditekan */
 .tombol {
@@ -216,6 +249,21 @@ img { max-width: 100%; }
   transition: transform 0.05s;
 }
 .tombol:hover { filter: brightness(1.1); }
+.tombol { position: relative; }
+/* Percikan pixel di pojok tombol saat disorot (frame dari spark-strip-7x7, 2x) */
+.tombol::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 14px;
+  height: 14px;
+  background: url("../assets/particles/spark-strip-7x7.png") 0 0 / 42px 14px no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+.tombol:hover::after { opacity: 1; animation: percik 0.5s steps(3) infinite; }
+@keyframes percik { to { background-position-x: -42px; } }
 .tombol:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.25), 0 0 0 var(--tinta); }
 .tombol-kecil { padding: 5px 12px 3px; font-size: 15px; }
 .tombol-biru   { --warna-tombol: var(--biru); }
@@ -231,6 +279,14 @@ img { max-width: 100%; }
   letter-spacing: 1px;
   color: var(--judul);
   text-shadow: var(--glow);
+}
+.judul-bagian::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  background: url("../assets/icons/quest-32.png") 0 0 / 16px 16px;
 }
 .judul-bagian small {
   display: block;
@@ -254,38 +310,105 @@ img { max-width: 100%; }
 /* Hero: logo besar di kiri, panggung karakter di kanan.
    minmax(0, ...) membuat kolom boleh mengecil, jadi tidak ada yang terpotong. */
 .hero {
+  position: relative;
+  overflow: hidden;            /* awan & burung hilang di tepi adegan */
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  align-items: center;
+  align-items: end;
   gap: 16px;
-  margin-bottom: 28px;
+  padding: 0 12px 24px;        /* 24 px bawah = kaki karakter menapak di rumput */
+  margin-bottom: 32px;
+  border-bottom: 4px solid var(--tinta);
 }
-.hero-logo { text-align: center; min-width: 0; }
+.hero-logo { position: relative; z-index: 1; text-align: center; min-width: 0; padding-bottom: 20px; }
+
+/* ----- Adegan latar hero (hiasan, di belakang isi) ----- */
+.adegan { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+/* Matahari (Siang) / bulan (Malam): ikon 16 px ditampilkan 8x */
+.benda-langit { position: absolute; top: 10px; right: 28px; width: 128px; height: 128px; }
+[data-mode="malam"] .matahari,
+[data-mode="siang"] .bulan { display: none; }
+.bulan { filter: drop-shadow(0 0 14px rgba(252, 233, 119, 0.45)); }
+
+/* Awan: 32x13 px, tampil 4x / 3x, bergeser pelan dari kiri ke kanan */
+.awan { position: absolute; width: 128px; animation: geser-awan linear infinite; }
+.awan-1 { top: 18px;  left: 10%; animation-duration: 80s;  animation-delay: -20s; }
+.awan-2 { top: 120px; left: 45%; animation-duration: 110s; animation-delay: -70s; width: 96px; }
+.awan-3 { top: 60px;  left: 75%; animation-duration: 95s;  animation-delay: -45s; width: 96px; }
+[data-mode="malam"] .awan { display: none; }
+@keyframes geser-awan { from { left: -20%; } to { left: 105%; } }
+
+/* Burung: 7x5 px dua frame, tampil 4x. Sesekali terbang lewat. */
+.burung {
+  position: absolute;
+  left: -40px;
+  width: 28px;
+  height: 20px;
+  background: url("../assets/scene/bird-strip.svg") 0 0 / 56px 20px no-repeat;
+  animation: kepak 0.4s steps(2) infinite, terbang linear infinite;
+}
+.burung-1 { top: 70px;  animation-duration: 0.4s, 26s; }
+.burung-2 { top: 100px; animation-duration: 0.35s, 41s; animation-delay: 0s, -12s; }
+[data-mode="malam"] .burung { display: none; }
+@keyframes kepak { to { background-position-x: -56px; } }
+@keyframes terbang {               /* 35% waktu melintas, sisanya menunggu di luar layar */
+  0%   { left: -40px; transform: translateY(0); }
+  17%  { transform: translateY(-14px); }
+  35%  { left: 105%; transform: translateY(0); }
+  100% { left: 105%; }
+}
+
+/* Bintang (Malam): kotak 4 px, sebagian berbentuk plus, berkelip */
+.bintang { position: absolute; inset: 0; }
+[data-mode="siang"] .bintang { display: none; }
+.bintang span {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--kuning);
+  animation: kelip 2.6s steps(2) infinite;
+}
+.bintang span.besar {
+  background: #FFFFFF;
+  box-shadow: 4px 0 var(--kuning), -4px 0 var(--kuning), 0 4px var(--kuning), 0 -4px var(--kuning);
+}
+@keyframes kelip { 50% { opacity: 0.25; } }
+
+/* Strip tanah/rumput pixel (tile 8x8, tampil 4x) di dasar adegan */
+.tanah {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 32px;
+  z-index: 0;
+  background: var(--tanah) 0 0 / 32px 32px repeat-x;
+}
 /* Ukuran ideal 4x (1296 / 2), tapi boleh mengecil kalau ruangnya kurang */
 .logo-utama { width: min(648px, 100%); height: auto; }
 [data-mode="siang"] .logo-utama { width: min(608px, 100%); margin: 20px 0; } /* 1216 / 2 */
 .tagline { margin: 0; font-size: 17px; letter-spacing: 2px; color: var(--teks-redup); }
 
-.hero-sapa { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.hero-sapa { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 112px; } /* ruang langit untuk matahari/bulan */
 
 /* Panggung: tempat karakter berjalan masuk, menyapa, lalu keluar */
 .panggung {
   position: relative;
   height: 172px;               /* muat sprite Siang 54 x 3 = 162 px */
   overflow: hidden;            /* karakter "menghilang" di tepi panggung */
-  box-shadow: inset 0 -4px 0 var(--garis);  /* garis lantai tipis */
 }
 .panggung .sprite {
   position: absolute;
-  bottom: 4px;
+  bottom: 0;
   left: -170px;                /* mulai di luar panggung (kiri) */
 }
 .dialog-sapa { position: relative; width: 100%; min-height: 128px; }
 .teks-dialog { margin: 0; font-size: 17px; font-weight: 600; min-height: 4.5em; }
 .panah-lanjut {
   position: absolute; right: 4px; bottom: -6px;
-  color: var(--emas); font-size: 12px;
-  animation: kedip-kursor 0.8s steps(2) infinite;
+  color: var(--judul); font-size: 14px;
+  animation: lanjut 0.8s steps(2) infinite;
 }
 
 /* Party Stats: kartu status RPG */
@@ -296,7 +419,24 @@ img { max-width: 100%; }
 .kartu.warna-kuning { --warna-kartu: var(--kuning); }
 .kartu.warna-emas   { --warna-kartu: var(--emas); }
 .kartu.warna-hijau  { --warna-kartu: var(--hijau); }
-.label-kartu { margin: 0; font-size: 16px; color: var(--teks-redup); text-transform: uppercase; letter-spacing: 1px; }
+.kartu { --teks-tab: var(--tinta); }
+.kartu.warna-merah { --teks-tab: #FFFFFF; }   /* putih di atas merah lebih kontras */
+.label-kartu {
+  display: inline-block;
+  position: relative;
+  top: -24px;                  /* naik menempel di bingkai atas kartu */
+  margin: 0 0 -14px;
+  padding: 2px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--teks-tab);
+  background: var(--warna-kartu);
+  border: 2px solid var(--tinta);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+.daftar-kartu { padding-top: 10px; } /* ruang untuk tab yang naik */
 .nilai-kartu {
   margin: 2px 0 8px;
   font-size: 44px;
@@ -405,6 +545,27 @@ img { max-width: 100%; }
   text-align: center;
 }
 .kaki p { margin: 4px 0; }
+
+/* Item bar: slot inventori berisi avatar party */
+.item-bar { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; padding: 0; }
+.item-bar li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 3px;
+  background: var(--sorot);
+  border: 3px solid var(--tinta);
+  border-top-color: var(--emas);           /* Ganesha: emas */
+  box-shadow: inset 0 0 0 2px var(--garis), 4px 4px 0 var(--bayangan);
+}
+.item-bar li:hover { transform: translateY(-3px); }
+.item-bar .slot-ep { border-top-color: var(--merah); }
+.item-bar .slot-et { border-top-color: var(--biru); }
+.item-bar .slot-el { border-top-color: var(--kuning); }
+.item-bar .slot-eb { border-top-color: var(--hijau); }
+.item-bar img { width: 72px; height: 72px; }  /* avatar 36 px x 2 */
+.item-bar span { font: 700 14px "Pixelify Sans", monospace; color: var(--teks); }
 .label-pratinjau { color: var(--emas); letter-spacing: 1px; }
 
 
@@ -537,6 +698,8 @@ img { max-width: 100%; }
 /* Layar sedang: hero menumpuk, logo 2x supaya muat */
 @media (max-width: 1180px) {
   .hero { grid-template-columns: 1fr; }
+  .hero-sapa { padding-top: 0; }
+  .hero-logo { padding-top: 48px; }      /* ruang langit di atas logo */
   .dua-kolom { grid-template-columns: 1fr; }
 }
 
@@ -581,10 +744,24 @@ img { max-width: 100%; }
   .kanan-quest { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; }
   .layar-segera { flex-direction: column; text-align: center; }
   .daftar-pengumuman { grid-template-columns: 1fr; }
+  .hud .xp-teks { display: none; }
+  .xp { width: 64px; }
+  .hero-sapa { padding-top: 0; }
+  .benda-langit { width: 64px; height: 64px; top: 6px; right: 10px; }  /* 4x */
+  .hero-logo { padding-top: 72px; }      /* ruang langit di atas logo (matahari/bulan 64 px) */
+  .awan-2 { top: 300px; }
+  .item-bar { gap: 6px; }
+  .item-bar img { width: 36px; height: 36px; }  /* ukuran asli supaya 5 slot muat */
+  .item-bar span { font-size: 13px; }
   .pilih-avatar img { width: 36px; height: 36px; }  /* ukuran asli 1x */
   .avatar-pengguna { display: none; }
 }
 
+
+/* HP sempit: HUD disembunyikan supaya bar status tetap satu-dua baris */
+@media (max-width: 480px) {
+  .hud { display: none; }
+}
 
 /* ---------- 9. KURANGI GERAKAN ---------- */
 /* Kalau pengguna menyalakan "reduce motion", semua animasi dimatikan */
@@ -594,5 +771,5 @@ img { max-width: 100%; }
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .partikel { display: none; }
+  .partikel, .burung { display: none; }
 }

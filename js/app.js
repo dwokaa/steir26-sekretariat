@@ -82,6 +82,13 @@ function isiTanggal() {
 
 function isiJumlahQuest() {
   $("jumlah-quest").textContent = data.tenggat.filter((t) => !t.selesai).length;
+
+  // HUD XP = persentase quest yang sudah selesai (0 kalau belum ada quest)
+  const total = data.tenggat.length;
+  const persen = total ? Math.round((data.tenggat.filter((t) => t.selesai).length / total) * 100) : 0;
+  $("xp-isi").style.width = persen + "%";
+  $("xp-teks").textContent = `XP ${persen}%`;
+  $("xp-bar").setAttribute("aria-valuenow", persen);
 }
 
 // Gambar ikon suara sesuai status bisu
@@ -127,6 +134,20 @@ function gantiMode() {
 }
 
 // Buat partikel petir yang melayang pelan (hanya terlihat di mode Malam, lewat CSS)
+// Taburkan bintang kecil di langit hero (hanya terlihat di mode Malam, lewat CSS).
+// Bintang tetap dibuat walau "kurangi gerakan" aktif; CSS yang mematikan kelipnya.
+function buatBintang() {
+  const langit = $("bintang");
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement("span");
+    b.style.left = Math.random() * 100 + "%";
+    b.style.top = Math.random() * 70 + "%";            // hanya bagian atas, tidak menutupi tanah
+    b.style.animationDelay = -Math.random() * 3 + "s"; // kelip tidak serentak
+    if (i % 4 === 0) b.className = "besar";            // sebagian bintang berbentuk plus
+    langit.appendChild(b);
+  }
+}
+
 function buatPartikel() {
   if (KURANGI_GERAK) return; // tidak ada animasi untuk "kurangi gerakan"
   const wadah = $("partikel");
@@ -517,6 +538,7 @@ async function mulaiWebsite() {
   perbaruiTombolSuara();
   terapkanMode();
   buatPartikel();
+  buatBintang();
 
   tampilkanKartu();
   tampilkanQuest();

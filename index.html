@@ -50,6 +50,14 @@
         <img src="assets/icons/quest-32.png" width="16" height="16" alt="">
         <b id="jumlah-quest">0</b> QUEST
       </span>
+      <!-- HUD: level angkatan + bar XP (persentase quest selesai) -->
+      <span class="hud" title="XP = persentase quest (tenggat) yang sudah selesai">
+        <b class="lv">LV 26</b>
+        <span class="xp" role="progressbar" aria-label="XP: quest selesai" aria-valuemin="0" aria-valuemax="100" id="xp-bar">
+          <span id="xp-isi" class="xp-isi"></span>
+        </span>
+        <span id="xp-teks" class="xp-teks">XP 0%</span>
+      </span>
       <span class="pengisi"></span>
       <button id="tombol-suara" class="tombol-ikon" type="button" aria-label="Suara">
         <img src="assets/icons/sound-on-32.png" width="32" height="32" alt="">
@@ -89,6 +97,21 @@
 
           <!-- Hero: logo + karakter yang menyapa -->
           <section class="hero">
+            <!-- Adegan latar hero (hiasan saja). Siang: matahari, awan, burung.
+                 Malam: bulan dan bintang berkelip. Yang tampil diatur CSS sesuai mode. -->
+            <div class="adegan" aria-hidden="true">
+              <img class="benda-langit matahari" src="assets/icons/day-mode-128.png" alt="">
+              <img class="benda-langit bulan" src="assets/icons/night-mode-128.png" alt="">
+              <img class="awan awan-1" src="assets/scene/cloud.svg" alt="">
+              <img class="awan awan-2" src="assets/scene/cloud.svg" alt="">
+              <img class="awan awan-3" src="assets/scene/cloud.svg" alt="">
+              <span class="burung burung-1"></span>
+              <span class="burung burung-2"></span>
+              <div id="bintang" class="bintang"></div>
+            </div>
+            <!-- Strip tanah/rumput pixel tempat karakter parade berjalan -->
+            <div class="tanah" aria-hidden="true"></div>
+
             <div class="hero-logo">
               <img class="logo-utama" src="assets/logo/logo-main-night-glow-8x.png"
                    data-malam="assets/logo/logo-main-night-glow-8x.png" data-siang="assets/logo/logo-main-day-8x.png"
@@ -157,6 +180,14 @@
 
     <!-- ---------- KAKI HALAMAN ---------- -->
     <footer class="kaki">
+      <!-- Item bar: anggota party (Ganesha + 4 jurusan) seperti slot inventori game -->
+      <ul class="item-bar" aria-label="Party STEI-R 26">
+        <li><img src="assets/characters/ganesha/ganesha-avatar-1x.png" alt=""><span>GANESHA</span></li>
+        <li class="slot-ep"><img src="assets/characters/ep/ep-avatar-1x.png" alt=""><span>EP</span></li>
+        <li class="slot-et"><img src="assets/characters/et/et-avatar-1x.png" alt=""><span>ET</span></li>
+        <li class="slot-el"><img src="assets/characters/el/el-avatar-1x.png" alt=""><span>EL</span></li>
+        <li class="slot-eb"><img src="assets/characters/eb/eb-avatar-1x.png" alt=""><span>EB</span></li>
+      </ul>
       <p>Logo asli: Dena Nathania Calya · Adaptasi pixel: Sekretariat STEI-R 26</p>
       <p id="label-pratinjau" class="label-pratinjau" hidden>PRATINJAU · memakai data contoh</p>
     </footer>
