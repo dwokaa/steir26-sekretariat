@@ -10,6 +10,15 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - Saat menjelaskan kode ke Deo, jelaskan apa fungsi tiap baris.
 - Kalau Deo mengetik "ss", artinya screenshot.
 
+## Cara kerja (aturan dari Deo, berlaku untuk semua sesi)
+- JANGAN minta izin untuk lanjut ke fase berikutnya. Selesai satu fase, langsung kerjakan fase berikutnya.
+- Kalau terhambat (butuh akun, login, persetujuan, kunci, atau keputusan Deo), cari jalan lain dan
+  kerjakan bagian lain dulu. Jangan berhenti menunggu.
+- Kumpulkan SEMUA pertanyaan di file `PERTANYAAN-UNTUK-DEO.md` (bernomor, dengan opsi + saran ⭐).
+  Deo menjawab sekaligus saat aktif. Hanya tanya langsung kalau benar-benar tidak ada pekerjaan lain.
+- Tetap minta konfirmasi untuk hal yang tidak bisa dibatalkan atau berisiko: menghapus data/file,
+  memasukkan password, membuat/menghapus akun, mengubah pengaturan akun, atau mempublikasikan ke publik.
+
 ## Stack (jangan diganti tanpa izin Deo)
 - Tampilan: HTML + CSS + JavaScript biasa. Tanpa framework dan tanpa build step.
 - Backend: Supabase (Postgres, Auth, Storage, Edge Functions). `supabase-js` dimuat dari CDN.
@@ -51,6 +60,12 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 11 Des 2026 (Review 3): Website TIDAK boleh terpotong/berbentuk kotak sempit di tengah. Pakai lebar penuh
+  layar (tanpa max-width 1240 yang menyisakan sisi kosong), tidak ada elemen yang terpotong di laptop maupun HP.
+- 11 Des 2026 (Review 3): HAPUS pola/pemandangan latar (tile bintang/sirkuit di body). Latar polos:
+  Malam #0A1124, Siang #FFF8E7. Partikel petir halus boleh tetap ada.
+- 11 Des 2026 (Review 3): Di beranda, sprite karakter masuk BERGANTIAN: satu karakter berjalan masuk,
+  menyapa (dialog sesuai karakter), lalu berjalan keluar, diganti karakter berikutnya (Ganesha, EP, ET, EL, EB, berulang).
 - 11 Des 2026: Latar mode Malam = biru malam #0A1124 (bukan hitam pekat).
 - 11 Des 2026: Font judul = Pixelify Sans. Font isi = Plus Jakarta Sans.
 - 11 Des 2026: Emblem Ganesha memakai versi "Pilar" (cincin 4 warna jurusan) -> assets/logo/emblem-ganesha-*.

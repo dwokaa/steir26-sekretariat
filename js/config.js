@@ -1,0 +1,14 @@
+// ============================================================
+// config.js — Pengaturan sambungan ke Supabase
+// ------------------------------------------------------------
+// Yang BOLEH ditulis di sini: URL proyek dan kunci "anon" (publik).
+// Yang TIDAK BOLEH: kunci "service_role". Kunci itu hanya disimpan
+// sebagai secret Edge Function, tidak pernah di kode tampilan.
+//
+// Selama dua nilai di bawah masih kosong, website memakai
+// DATA CONTOH dari js/data-contoh.js (mode pratinjau).
+// Nanti di Fase C kita isi bersama.
+// ============================================================
+
+const SUPABASE_URL = "";       // contoh: "https://abcdxyz.supabase.co"
+const SUPABASE_ANON_KEY = "";  // kunci anon (publik), boleh ada di sini

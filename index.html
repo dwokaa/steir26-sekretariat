@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<!-- data-mode: "malam" (default) atau "siang". Diubah oleh js/app.js -->
+<html lang="id" data-mode="malam">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sekretariat STEI-R 26</title>
+  <meta name="description" content="Website Sekretariat STEI-R ITB Angkatan 2026: tenggat, agenda, dan pengumuman angkatan.">
+
+  <!-- Ikon tab browser -->
+  <link rel="icon" href="assets/favicon/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon-180.png">
+
+  <!-- Font: Pixelify Sans (judul, angka, tombol) & Plus Jakarta Sans (isi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
+  <script>
+    if (localStorage.getItem("steir26-mode") === "siang") document.documentElement.dataset.mode = "siang";
+  </script>
+</head>
+<body>
+
+  <!-- ===================== LAYAR PRESS START (sekali per sesi) ===================== -->
+  <div id="layar-start" class="layar-start" hidden>
+    <img class="gambar-start" src="assets/logo/title-screen-night-8x.png" data-malam="assets/logo/title-screen-night-8x.png" data-siang="assets/logo/title-screen-day-8x.png" alt="STEI-R 26, Press Start. Seek. Think. Explore. Innovate. Rise">
+    <p class="petunjuk-start">Klik atau tekan tombol apa saja</p>
+  </div>
+
+  <!-- Kilatan petir saat ganti mode, partikel petir (mode Malam) -->
+  <div id="kilat" class="kilat" aria-hidden="true"></div>
+  <div id="partikel" class="partikel" aria-hidden="true"></div>
+
+  <!-- ===================== LAYAR GAME (seluruh website) ===================== -->
+  <div class="layar-game">
+
+    <!-- ---------- BAR STATUS ---------- -->
+    <header class="bar-status">
+      <a class="merek" href="#beranda" data-layar="beranda">
+        <img src="assets/favicon/favicon-32.png" width="32" height="32" alt="">
+        <span class="nama-situs">SEKRETARIAT <b>STEI-R 26</b></span>
+      </a>
+      <span id="tanggal" class="info-bar tanggal">—</span>
+      <span class="info-bar quest-count" title="Quest (tenggat) yang belum selesai">
+        <img src="assets/icons/quest-32.png" width="16" height="16" alt="">
+        <b id="jumlah-quest">0</b> QUEST
+      </span>
+      <span class="pengisi"></span>
+      <button id="tombol-suara" class="tombol-ikon" type="button" aria-label="Suara">
+        <img src="assets/icons/sound-on-32.png" width="32" height="32" alt="">
+      </button>
+      <button id="tombol-mode" class="tombol-ikon" type="button" aria-label="Ganti mode Siang/Malam">
+        <img src="assets/icons/day-mode-32.png" width="32" height="32" alt="">
+      </button>
+      <span class="pengguna">
+        <span class="nama-pengguna">GUEST</span>
+        <button id="tombol-masuk" class="tombol tombol-biru tombol-kecil" type="button">MASUK</button>
+      </span>
+    </header>
+
+    <div class="isi-game">
+
+      <!-- ---------- MENU RPG (laptop: vertikal, HP: hotbar di bawah) ---------- -->
+      <nav class="menu-rpg" aria-label="Menu utama">
+        <p class="judul-menu">MENU</p>
+        <ul>
+          <li><a href="#beranda" data-layar="beranda" class="aktif"><img src="assets/icons/home-32.png" alt=""><span>Beranda</span></a></li>
+          <li><a href="#surat"    data-layar="surat"><img src="assets/icons/letters-32.png" alt=""><span>Surat</span></a></li>
+          <li><a href="#anggota"  data-layar="anggota"><img src="assets/icons/members-32.png" alt=""><span>Anggota</span></a></li>
+          <li><a href="#absensi"  data-layar="absensi"><img src="assets/icons/attendance-32.png" alt=""><span>Absensi</span></a></li>
+          <li><a href="#tugas"    data-layar="tugas"><img src="assets/icons/tasks-32.png" alt=""><span>Tugas</span></a></li>
+          <li><a href="#notulen"  data-layar="notulen"><img src="assets/icons/minutes-32.png" alt=""><span>Notulen</span></a></li>
+          <li><a href="#arsip"    data-layar="arsip"><img src="assets/icons/archive-32.png" alt=""><span>Arsip</span></a></li>
+          <li><a href="#kalender" data-layar="kalender"><img src="assets/icons/calendar-32.png" alt=""><span>Kalender</span></a></li>
+          <li><a href="#log"      data-layar="log"><img src="assets/icons/log-32.png" alt=""><span>Log</span></a></li>
+        </ul>
+      </nav>
+
+      <main id="utama">
+
+        <!-- ===================== BERANDA ===================== -->
+        <div id="layar-beranda">
+
+          <!-- Hero: logo + karakter yang menyapa -->
+          <section class="hero">
+            <div class="hero-logo">
+              <img class="logo-utama" src="assets/logo/logo-main-night-glow-8x.png"
+                   data-malam="assets/logo/logo-main-night-glow-8x.png" data-siang="assets/logo/logo-main-day-8x.png"
+                   alt="Logo STEI-R 26">
+              <p class="tagline">SEEK. THINK. EXPLORE. INNOVATE. RISE</p>
+            </div>
+            <div class="hero-sapa">
+              <div class="panel dialog-sapa">
+                <p id="teks-sapa" class="teks-dialog" aria-live="polite"></p>
+                <span class="panah-lanjut" aria-hidden="true">▼</span>
+              </div>
+              <!-- Panggung: karakter bergantian berjalan masuk, menyapa, lalu keluar -->
+              <div class="panggung">
+                <div id="sprite-sapa" class="sprite sprite-besar" role="img" aria-label="Karakter gajah STEI-R"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Party Stats (Ringkasan) -->
+          <section class="bagian">
+            <h2 class="judul-bagian">PARTY STATS <small>Ringkasan</small></h2>
+            <div id="daftar-kartu" class="daftar-kartu"></div>
+          </section>
+
+          <div class="dua-kolom">
+            <!-- Quest Log (Tenggat) -->
+            <section class="bagian">
+              <h2 class="judul-bagian">QUEST LOG <small>Tenggat</small></h2>
+              <div class="panel">
+                <ul id="daftar-quest" class="daftar-quest"></ul>
+              </div>
+            </section>
+
+            <!-- Event Schedule (Agenda minggu ini) -->
+            <section class="bagian">
+              <h2 class="judul-bagian">EVENT SCHEDULE <small>Agenda minggu ini</small></h2>
+              <div class="panel">
+                <ol id="daftar-agenda" class="daftar-agenda"></ol>
+              </div>
+            </section>
+          </div>
+
+          <!-- Pengumuman -->
+          <section class="bagian">
+            <h2 class="judul-bagian">NEWS BOARD <small>Pengumuman</small></h2>
+            <div id="daftar-pengumuman" class="daftar-pengumuman"></div>
+          </section>
+        </div>
+
+        <!-- ===================== LAYAR MODUL (sementara: layar desain) ===================== -->
+        <div id="layar-modul" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian"><span id="modul-judul">MODUL</span> <small id="modul-sub">—</small></h2>
+            <div class="panel layar-segera">
+              <div id="sprite-modul" class="sprite sprite-besar" role="img" aria-label="Karakter gajah sedang tidur"></div>
+              <div>
+                <p class="judul-segera">AREA INI MASIH DIBANGUN</p>
+                <p id="modul-ket" class="teks-isi"></p>
+                <a href="#beranda" data-layar="beranda" class="tombol tombol-kuning">KEMBALI KE BERANDA</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- ---------- KAKI HALAMAN ---------- -->
+    <footer class="kaki">
+      <p>Logo asli: Dena Nathania Calya · Adaptasi pixel: Sekretariat STEI-R 26</p>
+      <p id="label-pratinjau" class="label-pratinjau" hidden>PRATINJAU · memakai data contoh</p>
+    </footer>
+  </div>
+
+  <!-- ===================== EFEK & DIALOG ===================== -->
+  <!-- Tulisan besar QUEST COMPLETE! (muncul sekitar 1,5 detik) -->
+  <div id="quest-complete" class="quest-complete" hidden aria-live="assertive">
+    <div class="sprite sprite-besar" id="sprite-complete"></div>
+    <p>QUEST COMPLETE!</p>
+  </div>
+
+  <!-- Kotak dialog RPG serbaguna (info dan konfirmasi YA/TIDAK) -->
+  <dialog id="dialog-rpg" class="panel dialog-rpg">
+    <div class="isi-dialog">
+      <div id="sprite-dialog" class="sprite"></div>
+      <div>
+        <p id="dialog-judul" class="judul-segera"></p>
+        <p id="dialog-teks" class="teks-isi"></p>
+      </div>
+    </div>
+    <div class="tombol-dialog">
+      <button id="dialog-tidak" class="tombol tombol-merah" type="button">TIDAK</button>
+      <button id="dialog-ya" class="tombol tombol-hijau" type="button">YA</button>
+    </div>
+  </dialog>
+
+  <!-- Urutan script penting: config & data dulu, app.js terakhir -->
+  <script src="js/config.js"></script>
+  <script src="js/data-contoh.js"></script>
+  <script src="js/suara.js"></script>
+  <script src="js/karakter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

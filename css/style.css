@@ -1,0 +1,559 @@
+/* ============================================================
+   style.css — Tampilan website Sekretariat STEI-R 26
+   ------------------------------------------------------------
+   Isi file ini, berurutan:
+     1. Warna (variabel) untuk mode Malam & Siang
+     2. Dasar halaman (font, latar, kursor pixel)
+     3. Layar game, bar status, menu RPG
+     4. Komponen: panel dialog RPG, tombol blok, judul bagian
+     5. Beranda: hero, Party Stats, Quest Log, Event Schedule, Pengumuman
+     6. Layar modul, kaki halaman
+     7. Efek: PRESS START, kilatan petir, partikel, QUEST COMPLETE, glitch
+     8. Tampilan HP (layar kecil)
+     9. "Kurangi gerakan": matikan semua animasi
+   ============================================================ */
+
+
+/* ---------- 1. WARNA ---------- */
+
+/* Mode Malam (default) */
+:root {
+  --merah: #CF2D2C;      --merah-gelap: #972121;
+  --biru: #2F8ACC;       --biru-gelap: #1F5985;
+  --kuning: #FCE977;     --emas: #FBB310;
+  --hijau: #3EB05C;      --tinta: #15121F;   /* tinta = garis tepi gelap */
+
+  --latar: #0A1124;            /* biru malam */
+  --latar-bar: #060B19;        /* bar status, sedikit lebih gelap */
+  --teks: #EEF1FA;
+  --teks-redup: #AEBBDA;       /* tetap kontras di atas latar gelap */
+  --judul: #FCE977;            /* warna judul bagian */
+  --sorot: rgba(252, 233, 119, 0.12); /* latar baris yang disorot */
+  --garis: #2A3A66;
+  --panel-9slice: url("../assets/ui/dialog-9slice-night-24.png");
+  --glow: 0 0 6px rgba(252, 233, 119, 0.65), 0 0 18px rgba(251, 179, 16, 0.35);
+  --skala: 2;                  /* skala pixel karakter (minimal 2x) */
+}
+
+/* Mode Siang "Asgard": krem hangat dan keemasan, tanpa glow */
+[data-mode="siang"] {
+  --latar: #FFF8E7;
+  --latar-bar: #FBE7B5;
+  --teks: #1E1A2B;
+  --teks-redup: #5C4A33;
+  --judul: #972121;
+  --sorot: rgba(251, 179, 16, 0.22);
+  --garis: #E8D3A2;
+  --panel-9slice: url("../assets/ui/dialog-9slice-day-24.png");
+  --glow: none;
+}
+
+
+/* ---------- 2. DASAR HALAMAN ---------- */
+
+* { box-sizing: border-box; }
+
+html {
+  image-rendering: pixelated;   /* gambar pixel tetap tajam saat diperbesar */
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 16px;              /* teks isi minimal 15 px */
+  line-height: 1.55;
+  color: var(--teks);
+  background-color: var(--latar);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* Kursor pixel, hanya untuk perangkat dengan mouse (laptop) */
+@media (pointer: fine) {
+  body { cursor: url("../assets/cursor/cursor-arrow-32.png") 2 2, auto; }
+  a, button, [role="button"] { cursor: url("../assets/cursor/cursor-pointer-bolt-32.png") 8 2, pointer; }
+}
+
+/* Font pixel untuk judul, angka, tombol */
+h1, h2, h3, .tombol, .bar-status, .menu-rpg, .nilai-kartu, .label-kartu,
+.sisa-hari, .jam, .nama-hari, .judul-segera, .tagline, .label-pratinjau {
+  font-family: "Pixelify Sans", monospace;
+}
+
+a { color: inherit; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+
+/* Garis fokus jelas untuk pengguna keyboard */
+:focus-visible { outline: 3px solid var(--emas); outline-offset: 3px; }
+
+
+/* ---------- 3. LAYAR GAME, BAR STATUS, MENU RPG ---------- */
+
+/* "Layar game" memakai lebar penuh layar, latar polos (tanpa pola) */
+.layar-game {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bar status di atas, menempel saat digulir */
+.bar-status {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 20px;
+  background: var(--latar-bar);
+  border-bottom: 4px solid var(--tinta);
+  font-size: 17px;
+}
+.merek { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.nama-situs b { color: var(--judul); text-shadow: var(--glow); }
+.info-bar { color: var(--teks-redup); white-space: nowrap; }
+.quest-count { display: flex; align-items: center; gap: 6px; color: var(--teks); }
+.quest-count b { color: var(--emas); font-size: 20px; }
+.pengisi { flex: 1; }   /* pendorong agar tombol pindah ke kanan */
+.pengguna { display: flex; align-items: center; gap: 10px; }
+.nama-pengguna { color: var(--teks-redup); }
+
+/* Tombol ikon (suara, mode) */
+.tombol-ikon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 3px solid transparent;
+}
+.tombol-ikon:hover { border-color: var(--garis); background: var(--sorot); }
+/* Di mode Siang, ikon diberi kotak gelap supaya warna kuningnya tetap terlihat */
+[data-mode="siang"] .tombol-ikon { background: var(--tinta); }
+[data-mode="siang"] .tombol-ikon:hover { border-color: var(--emas); }
+.tombol-ikon:active { transform: translateY(2px); }
+
+/* Isi: menu di kiri, konten di kanan */
+.isi-game {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);  /* minmax(0, ..) mencegah konten melebar keluar layar */
+  gap: 28px;
+  padding: 28px;
+  align-items: start;
+}
+
+/* Menu RPG vertikal */
+.menu-rpg {
+  position: sticky;
+  top: 84px;
+  border-style: solid;
+  border-width: 16px;
+  border-image: var(--panel-9slice) 8 fill / 16px stretch;
+  padding: 4px 0;
+}
+.judul-menu { margin: 0 0 6px 14px; color: var(--teks-redup); font-size: 14px; letter-spacing: 2px; }
+.menu-rpg ul { list-style: none; margin: 0; padding: 0; }
+.menu-rpg a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 30px;   /* ruang kiri untuk kursor petir */
+  font-size: 19px;
+  text-decoration: none;
+}
+.menu-rpg a img { width: 32px; height: 32px; }
+
+/* Kursor petir ▸ muncul di item yang disorot/aktif */
+.menu-rpg a::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  background: url("../assets/icons/quest-32.png") center / 16px 16px no-repeat;
+  opacity: 0;
+}
+.menu-rpg a:hover::before,
+.menu-rpg a:focus-visible::before,
+.menu-rpg a.aktif::before { opacity: 1; animation: kedip-kursor 0.8s steps(2) infinite; }
+.menu-rpg a:hover, .menu-rpg a:focus-visible { background: var(--sorot); outline: none; }
+.menu-rpg a.aktif { color: var(--judul); text-shadow: var(--glow); }
+
+@keyframes kedip-kursor { 50% { transform: translateX(3px); } }
+
+
+/* ---------- 4. KOMPONEN ---------- */
+
+/* Panel = kotak dialog RPG dari aset 9-slice (sudut 8 px, tampil 2x) */
+.panel {
+  border-style: solid;
+  border-width: 16px;
+  border-image: var(--panel-9slice) 8 fill / 16px stretch;
+  padding: 6px 8px;
+  color: var(--teks);
+}
+
+/* Tombol berupa blok yang "turun" saat ditekan */
+.tombol {
+  display: inline-block;
+  padding: 8px 18px 6px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  text-decoration: none;
+  background: var(--warna-tombol, var(--biru));
+  border: 3px solid var(--tinta);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),  /* kilau atas */
+    inset 0 -4px 0 rgba(0, 0, 0, 0.28),       /* bayangan bawah */
+    0 4px 0 var(--tinta);                     /* "tebal" blok */
+  transition: transform 0.05s;
+}
+.tombol:hover { filter: brightness(1.1); }
+.tombol:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.25), 0 0 0 var(--tinta); }
+.tombol-kecil { padding: 5px 12px 3px; font-size: 15px; }
+.tombol-biru   { --warna-tombol: var(--biru); }
+.tombol-merah  { --warna-tombol: var(--merah); }
+.tombol-hijau  { --warna-tombol: #2E9A4C; }
+.tombol-kuning { --warna-tombol: var(--emas); color: var(--tinta); }
+
+/* Judul bagian: istilah game + keterangan Indonesia di bawahnya */
+.judul-bagian {
+  margin: 0 0 12px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--judul);
+  text-shadow: var(--glow);
+}
+.judul-bagian small {
+  display: block;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--teks-redup);
+  text-shadow: none;
+}
+.bagian { margin-bottom: 32px; }
+.teks-isi { margin: 0; font-size: 16px; }
+
+/* Wadah sprite karakter */
+.sprite { --skala: 2; background-repeat: no-repeat; flex-shrink: 0; }
+.sprite-besar { --skala: 3; }
+
+
+/* ---------- 5. BERANDA ---------- */
+
+/* Hero: logo besar di kiri, panggung karakter di kanan.
+   minmax(0, ...) membuat kolom boleh mengecil, jadi tidak ada yang terpotong. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.hero-logo { text-align: center; min-width: 0; }
+/* Ukuran ideal 4x (1296 / 2), tapi boleh mengecil kalau ruangnya kurang */
+.logo-utama { width: min(648px, 100%); height: auto; }
+[data-mode="siang"] .logo-utama { width: min(608px, 100%); margin: 20px 0; } /* 1216 / 2 */
+.tagline { margin: 0; font-size: 17px; letter-spacing: 2px; color: var(--teks-redup); }
+
+.hero-sapa { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+/* Panggung: tempat karakter berjalan masuk, menyapa, lalu keluar */
+.panggung {
+  position: relative;
+  height: 172px;               /* muat sprite Siang 54 x 3 = 162 px */
+  overflow: hidden;            /* karakter "menghilang" di tepi panggung */
+  box-shadow: inset 0 -4px 0 var(--garis);  /* garis lantai tipis */
+}
+.panggung .sprite {
+  position: absolute;
+  bottom: 4px;
+  left: -170px;                /* mulai di luar panggung (kiri) */
+}
+.dialog-sapa { position: relative; width: 100%; min-height: 128px; }
+.teks-dialog { margin: 0; font-size: 17px; font-weight: 600; min-height: 4.5em; }
+.panah-lanjut {
+  position: absolute; right: 4px; bottom: -6px;
+  color: var(--emas); font-size: 12px;
+  animation: kedip-kursor 0.8s steps(2) infinite;
+}
+
+/* Party Stats: kartu status RPG */
+.daftar-kartu { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.kartu { --warna-kartu: var(--biru); }
+.kartu.warna-merah  { --warna-kartu: var(--merah); }
+.kartu.warna-biru   { --warna-kartu: var(--biru); }
+.kartu.warna-kuning { --warna-kartu: var(--kuning); }
+.kartu.warna-emas   { --warna-kartu: var(--emas); }
+.kartu.warna-hijau  { --warna-kartu: var(--hijau); }
+.label-kartu { margin: 0; font-size: 16px; color: var(--teks-redup); text-transform: uppercase; letter-spacing: 1px; }
+.nilai-kartu {
+  margin: 2px 0 8px;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--warna-kartu);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--warna-kartu) 55%, transparent);
+}
+[data-mode="siang"] .nilai-kartu { text-shadow: 3px 3px 0 var(--tinta); -webkit-text-stroke: 1px var(--tinta); }
+.nilai-kartu span { margin-left: 6px; font-size: 18px; color: var(--teks-redup); text-shadow: none; -webkit-text-stroke: 0; }
+.ket-kartu { margin: 8px 0 0; font-size: 15px; color: var(--teks-redup); }
+
+/* Bar status RPG berpetak-petak */
+.bar-stat {
+  height: 20px;
+  padding: 3px;
+  background: var(--tinta);
+  border: 2px solid var(--garis);
+}
+.isi-bar {
+  height: 100%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 10px, var(--tinta) 10px 12px),  /* petak */
+    linear-gradient(var(--warna-kartu), var(--warna-kartu));
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3);
+}
+.ket-bar { margin: 4px 0 0; font-size: 15px; color: var(--teks-redup); }
+
+/* Dua kolom: Quest Log dan Event Schedule */
+.dua-kolom { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+
+/* Quest Log */
+.daftar-quest, .daftar-agenda { list-style: none; margin: 0; padding: 0; }
+.quest {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 4px;
+  border-bottom: 2px dashed var(--garis);
+}
+.quest:last-child { border-bottom: 0; }
+.centang { padding: 6px; background: none; border: 0; }
+.centang img { width: 24px; height: 24px; display: block; }  /* 12 px x 2 */
+.judul-quest { margin: 0; font-weight: 700; font-size: 16px; }
+.meta-quest { margin: 0; font-size: 15px; color: var(--teks-redup); }
+.kanan-quest { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.prioritas { height: 32px; }
+.sisa-hari { font-size: 16px; white-space: nowrap; color: var(--teks-redup); }
+.quest.selesai .judul-quest { text-decoration: line-through; color: var(--teks-redup); }
+.quest.selesai .prioritas { opacity: 0.35; }
+.quest.selesai .sisa-hari { color: var(--hijau); }
+
+/* Glitch merah — HANYA untuk tenggat terlambat */
+.quest.terlambat .sisa-hari { color: #FF5A57; font-weight: 700; }
+[data-mode="siang"] .quest.terlambat .sisa-hari { color: var(--merah-gelap); }
+.quest.terlambat .judul-quest { position: relative; color: #FF8A87; animation: glitch 2.4s steps(1) infinite; }
+[data-mode="siang"] .quest.terlambat .judul-quest { color: var(--merah-gelap); }
+@keyframes glitch {
+  0%, 86%, 100% { text-shadow: none; transform: none; }
+  88% { text-shadow: -3px 0 var(--merah), 3px 0 #2FE0FF; transform: translateX(2px); }
+  91% { text-shadow: 3px 0 var(--merah), -2px 0 #2FE0FF; transform: translateX(-2px) skewX(-6deg); }
+  94% { text-shadow: -2px 0 var(--merah); transform: translateX(1px); }
+}
+
+/* Event Schedule: daftar per hari */
+.daftar-agenda { display: flex; flex-direction: column; }
+.hari { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 8px 4px; border-bottom: 2px dashed var(--garis); }
+.hari:last-child { border-bottom: 0; }
+.hari.lewat { opacity: 0.6; }
+.hari.hari-ini { background: var(--sorot); box-shadow: inset 4px 0 0 var(--emas); padding-left: 10px; }
+.nama-hari { margin: 0; font-size: 16px; color: var(--teks-redup); }
+.hari-ini .nama-hari { color: var(--judul); }
+.tag-hari-ini {
+  display: inline-block; margin-top: 2px; padding: 1px 5px;
+  font-size: 13px; color: var(--tinta); background: var(--emas);
+}
+.acara { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; margin-bottom: 6px; }
+.acara:last-child { margin-bottom: 0; }
+.jam { color: var(--biru); font-size: 16px; grid-row: span 2; }
+[data-mode="malam"] .jam { color: #6FB6EA; }
+.nama-acara { font-weight: 700; font-size: 16px; }
+.lokasi { font-size: 15px; color: var(--teks-redup); }
+.tanpa-acara { margin: 0; font-size: 15px; color: var(--teks-redup); font-style: italic; }
+
+/* Pengumuman */
+.daftar-pengumuman { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.pengumuman { display: flex; gap: 14px; align-items: flex-start; }
+.pengumuman h3 { margin: 0 0 4px; font-size: 20px; color: var(--judul); }
+
+/* Keadaan kosong: karakter tidur */
+.kosong { display: flex; align-items: center; gap: 12px; color: var(--teks-redup); }
+
+
+/* ---------- 6. LAYAR MODUL, KAKI HALAMAN ---------- */
+
+.layar-segera { display: flex; align-items: center; gap: 24px; padding: 20px; }
+.judul-segera { margin: 0 0 6px; font-size: 22px; color: var(--judul); }
+.layar-segera .tombol { margin-top: 16px; }
+
+.kaki {
+  padding: 16px 28px 24px;
+  border-top: 2px dashed var(--garis);
+  font-size: 15px;
+  color: var(--teks-redup);
+  text-align: center;
+}
+.kaki p { margin: 4px 0; }
+.label-pratinjau { color: var(--emas); letter-spacing: 1px; }
+
+
+
+
+/* ---------- 7. EFEK ---------- */
+
+/* Layar PRESS START */
+.layar-start {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #060B19;
+  transition: opacity 0.45s;
+}
+[data-mode="siang"] .layar-start { background: var(--latar); }
+/* Ideal 1024 px (2048 / 2), tapi selalu muat lebar DAN tinggi layar (rasio 16:9) */
+.gambar-start { width: min(1024px, 94vw, calc((100vh - 110px) * 16 / 9)); height: auto; border: 4px solid var(--tinta); }
+.petunjuk-start { margin: 0; color: var(--teks-redup); animation: kedip 1.2s steps(2) infinite; }
+.layar-start.keluar { opacity: 0; }
+@keyframes kedip { 50% { opacity: 0.3; } }
+
+/* Kilatan petir saat ganti mode */
+.kilat { position: fixed; inset: 0; z-index: 90; pointer-events: none; background: #FFFBE0; opacity: 0; }
+.kilat.nyala { animation: kilat 0.5s ease-out; }
+@keyframes kilat {
+  0% { opacity: 0.9; } 15% { opacity: 0.1; } 25% { opacity: 0.7; } 100% { opacity: 0; }
+}
+
+/* Partikel petir melayang (hanya mode Malam) */
+.partikel { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+[data-mode="siang"] .partikel { display: none; }
+/* Tiap partikel = 1 frame dari spark-strip-7x7.png (3 frame 7x7 px), tampil 2x = 14 px.
+   Cahayanya dibuat dengan filter drop-shadow. */
+.partikel span {
+  position: absolute;
+  bottom: -40px;
+  width: 14px;
+  height: 14px;
+  background: url("../assets/particles/spark-strip-7x7.png") 0 0 / 42px 14px no-repeat;
+  filter: drop-shadow(0 0 4px rgba(251, 179, 16, 0.9));
+  opacity: 0;
+  animation: melayang linear infinite;
+}
+@keyframes melayang {
+  0%   { transform: translateY(0); opacity: 0; }
+  10%  { opacity: 0.55; }
+  80%  { opacity: 0.35; }
+  100% { transform: translateY(-110vh); opacity: 0; }
+}
+.layar-game { position: relative; z-index: 1; } /* konten di atas partikel */
+
+/* QUEST COMPLETE! */
+.quest-complete {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 11, 25, 0.55);
+  pointer-events: none;
+}
+.quest-complete p {
+  margin: 0;
+  padding: 10px 26px;
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(34px, 7vw, 72px);
+  font-weight: 700;
+  color: var(--kuning);
+  background: var(--tinta);
+  border: 4px solid var(--emas);
+  text-shadow: 4px 4px 0 var(--merah-gelap), 0 0 20px var(--emas);
+  animation: muncul 0.35s steps(4);
+}
+@keyframes muncul { from { transform: scale(0.3); } to { transform: scale(1); } }
+
+/* Dialog RPG (info & konfirmasi YA/TIDAK) */
+.dialog-rpg { max-width: 520px; width: calc(100% - 32px); padding: 14px; }
+.dialog-rpg::backdrop { background: rgba(6, 11, 25, 0.6); }
+.isi-dialog { display: flex; gap: 14px; align-items: center; }
+.tombol-dialog { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+
+
+/* ---------- 8. TAMPILAN HP & LAYAR SEDANG ---------- */
+
+/* Layar sedang: hero menumpuk, logo 2x supaya muat */
+@media (max-width: 1180px) {
+  .hero { grid-template-columns: 1fr; }
+  .dua-kolom { grid-template-columns: 1fr; }
+}
+
+/* HP / tablet kecil: menu jadi hotbar di bawah */
+@media (max-width: 820px) {
+  .isi-game { grid-template-columns: minmax(0, 1fr); padding: 16px 12px; gap: 0; }
+  .kaki { padding-bottom: 110px; }  /* ruang untuk hotbar */
+  .bar-status { flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; font-size: 15px; }
+  .nama-situs { display: none; }
+  .tanggal { order: 10; width: 100%; font-size: 14px; }  /* tanggal turun ke baris kedua */
+  .pengguna .nama-pengguna { display: none; }
+
+  .menu-rpg {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    border-width: 12px;
+    border-image: var(--panel-9slice) 8 fill / 12px stretch;
+    padding: 0;
+  }
+  .judul-menu { display: none; }
+  .menu-rpg ul { display: flex; overflow-x: auto; gap: 2px; }
+  .menu-rpg a { flex-direction: column; gap: 2px; padding: 4px 8px; font-size: 13px; min-width: 64px; }
+  .menu-rpg a::before { display: none; }
+  .menu-rpg a.aktif { background: var(--sorot); box-shadow: inset 0 -3px 0 var(--emas); }
+
+  .logo-utama { width: min(324px, 100%); }                /* 1296 / 4 = 2x */
+  [data-mode="siang"] .logo-utama { width: min(304px, 100%); margin: 10px 0; }
+  .tagline { font-size: 14px; letter-spacing: 1px; }
+  .sprite-besar { --skala: 2; }
+  .panggung { height: 116px; }  /* sprite 2x: 54 x 2 = 108 px */
+  .judul-bagian { font-size: 22px; }
+  .nilai-kartu { font-size: 36px; }
+
+  /* Di HP, agenda HARI INI dipindah ke paling atas */
+  .hari.hari-ini { order: -1; }
+  .hari { grid-template-columns: 1fr; gap: 4px; }
+  .quest { grid-template-columns: auto 1fr; }
+  .kanan-quest { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; }
+  .layar-segera { flex-direction: column; text-align: center; }
+  .daftar-pengumuman { grid-template-columns: 1fr; }
+}
+
+
+/* ---------- 9. KURANGI GERAKAN ---------- */
+/* Kalau pengguna menyalakan "reduce motion", semua animasi dimatikan */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .partikel { display: none; }
+}

@@ -1,0 +1,518 @@
+// ============================================================
+// app.js — Logika utama beranda
+// ------------------------------------------------------------
+// Isi file ini, berurutan:
+//   1. Pembantu kecil (ambil elemen, tanggal, teks aman)
+//   2. Data (sementara dari DATA_CONTOH)
+//   3. Bar status (tanggal, jumlah quest, suara, mode)
+//   4. Mode Siang/Malam + kilatan petir + partikel
+//   5. Dialog karakter (huruf demi huruf)
+//   6. Party Stats, Quest Log, Event Schedule, Pengumuman
+//   7. Menu RPG + layar modul
+//   8. Layar PRESS START, dialog RPG
+//   9. Mulai!
+// ============================================================
+
+
+// ---------- 1. PEMBANTU KECIL ----------
+
+// Singkatan untuk document.getElementById
+const $ = (id) => document.getElementById(id);
+
+// Amankan teks sebelum dimasukkan ke HTML (mencegah kode jahat di data)
+function aman(teks) {
+  const div = document.createElement("div");
+  div.textContent = teks ?? "";
+  return div.innerHTML;
+}
+
+// Selisih hari antara tanggal "YYYY-MM-DD" dan hari ini (WIB).
+// Positif = masih ke depan, negatif = sudah lewat.
+function selisihHari(tanggal) {
+  const a = new Date(tanggalHariIniWIB() + "T00:00:00Z");
+  const b = new Date(tanggal + "T00:00:00Z");
+  return Math.round((b - a) / 86400000); // 86.400.000 ms = 1 hari
+}
+
+// Ubah "YYYY-MM-DD" jadi tulisan Indonesia, misalnya "Kam, 11 Des"
+function tanggalPendek(tanggal) {
+  return new Date(tanggal + "T00:00:00Z").toLocaleDateString("id-ID", {
+    weekday: "short", day: "numeric", month: "short", timeZone: "UTC",
+  });
+}
+
+// Jam sekarang di WIB (0–23)
+function jamWIB() {
+  return Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Jakarta" })) % 24;
+}
+
+// Mode pratinjau = Supabase belum diisi di js/config.js
+const MODE_PRATINJAU = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+
+
+// ---------- 2. DATA ----------
+// Untuk sekarang semua data diambil dari DATA_CONTOH.
+// Di Fase C, bagian ini diganti dengan pengambilan dari Supabase.
+let data = DATA_CONTOH;
+
+
+// ---------- 3. BAR STATUS ----------
+
+function isiTanggal() {
+  $("tanggal").textContent = new Date().toLocaleDateString("id-ID", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta",
+  });
+}
+
+function isiJumlahQuest() {
+  $("jumlah-quest").textContent = data.tenggat.filter((t) => !t.selesai).length;
+}
+
+// Gambar ikon suara sesuai status bisu
+function perbaruiTombolSuara() {
+  const img = $("tombol-suara").querySelector("img");
+  img.src = Suara.bisu ? "assets/icons/sound-off-32.png" : "assets/icons/sound-on-32.png";
+  $("tombol-suara").setAttribute("aria-label", Suara.bisu ? "Nyalakan suara" : "Bisukan suara");
+  $("tombol-suara").setAttribute("aria-pressed", Suara.bisu ? "true" : "false");
+}
+
+
+// ---------- 4. MODE SIANG / MALAM ----------
+
+function modeSekarang() {
+  return document.documentElement.dataset.mode; // "malam" atau "siang"
+}
+
+// Terapkan mode: ganti gambar yang punya versi siang/malam, ikon tombol, sprite
+function terapkanMode() {
+  const siang = modeSekarang() === "siang";
+  // Gambar dengan atribut data-malam / data-siang ditukar sumbernya
+  document.querySelectorAll("img[data-malam]").forEach((img) => {
+    img.src = siang ? img.dataset.siang : img.dataset.malam;
+  });
+  // Ikon tombol mode menunjukkan mode TUJUAN (matahari saat malam, bulan saat siang)
+  $("tombol-mode").querySelector("img").src = siang ? "assets/icons/night-mode-32.png" : "assets/icons/day-mode-32.png";
+  $("tombol-mode").setAttribute("aria-label", siang ? "Ganti ke mode Malam" : "Ganti ke mode Siang");
+  gambarUlangSemuaSprite();
+}
+
+// Dipanggil saat tombol mode ditekan
+function gantiMode() {
+  const baru = modeSekarang() === "siang" ? "malam" : "siang";
+  document.documentElement.dataset.mode = baru;
+  localStorage.setItem("steir26-mode", baru); // ingat pilihan pengguna
+  terapkanMode();
+  Suara.petir();
+  // Kilatan petir: tambahkan class, lalu lepas lagi setelah animasi selesai
+  const kilat = $("kilat");
+  kilat.classList.remove("nyala");
+  void kilat.offsetWidth; // trik kecil agar animasi bisa diulang
+  kilat.classList.add("nyala");
+}
+
+// Buat partikel petir yang melayang pelan (hanya terlihat di mode Malam, lewat CSS)
+function buatPartikel() {
+  if (KURANGI_GERAK) return; // tidak ada animasi untuk "kurangi gerakan"
+  const wadah = $("partikel");
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement("span");
+    p.style.backgroundPositionX = -(i % 3) * 14 + "px"; // pilih salah satu dari 3 bentuk percikan
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.animationDuration = 14 + Math.random() * 16 + "s"; // 14–30 detik
+    p.style.animationDelay = -Math.random() * 30 + "s";        // mulai dari posisi acak
+    wadah.appendChild(p);
+  }
+}
+
+
+// ---------- 5. DIALOG KARAKTER (huruf demi huruf) ----------
+
+let timerKetik = null;
+
+// bersuara = false membuat dialog mengetik tanpa bunyi "blip"
+function ketikTeks(el, teks, bersuara = true) {
+  clearInterval(timerKetik);
+  if (KURANGI_GERAK) { el.textContent = teks; return; } // langsung tampil semua
+  el.textContent = "";
+  let i = 0;
+  timerKetik = setInterval(() => {
+    el.textContent = teks.slice(0, ++i);
+    if (bersuara && i % 2 === 0 && teks[i] !== " ") Suara.ketik(); // bunyi "blip" tiap 2 huruf
+    if (i >= teks.length) clearInterval(timerKetik);
+  }, 35);
+}
+
+// Kalimat pembuka sesuai jam WIB
+function salam() {
+  const j = jamWIB();
+  if (j < 11) return "Selamat pagi";
+  if (j < 15) return "Selamat siang";
+  if (j < 18) return "Selamat sore";
+  return "Selamat malam";
+}
+
+// Dialog tiap karakter, sesuai jurusan & kepribadiannya (BRIEF bagian 6)
+function kalimatKarakter(nama) {
+  const terlambat = data.tenggat.filter((t) => !t.selesai && selisihHari(t.tanggal) < 0).length;
+  if (nama === "ganesha") // pemimpin yang hangat
+    return `${salam()}, STEIR26! Party sudah lengkap. Ayo selesaikan quest hari ini bareng-bareng!`;
+  if (nama === "ep") // Tenaga Listrik: tegas, kuat
+    return terlambat > 0
+      ? `Perhatian! Ada ${terlambat} quest yang TERLAMBAT. Power up, cek Quest Log sekarang!`
+      : "Daya penuh, tegangan stabil! Semua quest aman. Pertahankan, ya!";
+  if (nama === "et") // Telekomunikasi: suka mengobrol
+    return "Halo-halo, sinyal masuk! Ada kabar baru di News Board. Jangan sampai ketinggalan info, ya~";
+  if (nama === "el") // Elektro: ulik, iseng
+    return "Psst... aku sudah ngulik jadwal minggu ini. Cek Event Schedule, ada yang seru!";
+  return "Cek detak jantung... normal! Jaga HP (health point) kamu juga, ya. Kerja boleh, istirahat wajib."; // EB: peduli, teliti
+}
+
+// Tunggu sekian milidetik (dipakai dengan "await")
+function tunggu(ms) {
+  return new Promise((selesai) => setTimeout(selesai, ms));
+}
+
+// Geser sprite ke posisi kiri (px) selama ms milidetik, lalu tunggu sampai sampai
+function geserSprite(el, kiri, ms) {
+  el.style.transition = ms ? `left ${ms}ms linear` : "none";
+  el.style.left = kiri + "px";
+  return tunggu(ms);
+}
+
+// Parade karakter di panggung beranda, berulang terus:
+// berjalan masuk -> menyapa (wave) -> senang (happy) -> berjalan keluar -> karakter berikutnya.
+// Urutan: Ganesha, EP, ET, EL, EB (isi array KARAKTER di karakter.js).
+let paradeSudahJalan = false;
+
+async function paradeKarakter() {
+  if (paradeSudahJalan) return; // jangan sampai jalan dua kali
+  paradeSudahJalan = true;
+
+  const el = $("sprite-sapa");
+  const panggung = el.parentElement;
+  const teks = $("teks-sapa");
+  let urutan = 0;
+
+  while (true) {
+    const nama = KARAKTER[urutan % KARAKTER.length];
+    const kalimat = kalimatKarakter(nama);
+    const bunyi = urutan === 0; // hanya sapaan pertama yang berbunyi, supaya tidak berisik saat rapat
+
+    if (KURANGI_GERAK) {
+      // "Kurangi gerakan": tanpa berjalan. Karakter langsung berdiri di tengah,
+      // dialog langsung tampil penuh, lalu berganti setelah 8 detik.
+      pasangSprite(el, nama, "idle");
+      el.style.left = (panggung.clientWidth - el.offsetWidth) / 2 + "px";
+      teks.textContent = kalimat;
+      await tunggu(8000);
+    } else {
+      teks.textContent = "";
+      pasangSprite(el, nama, "walk");
+      await geserSprite(el, -el.offsetWidth, 0);          // taruh di luar panggung kiri
+      void el.offsetWidth;                                // trik: paksa browser mencatat posisi awal
+      const tengah = (panggung.clientWidth - el.offsetWidth) / 2;
+      await geserSprite(el, tengah, 2200);                // berjalan masuk ke tengah
+
+      pasangSprite(el, nama, "wave");                     // melambai sambil bicara
+      ketikTeks(teks, kalimat, bunyi);
+      await tunggu(kalimat.length * 35 + 800);
+      pasangSprite(el, nama, "happy");                    // senang, biar sempat dibaca
+      await tunggu(3500);
+
+      pasangSprite(el, nama, "walk");
+      await geserSprite(el, panggung.clientWidth + 10, 2200); // berjalan keluar ke kanan
+    }
+    urutan++;
+  }
+}
+
+
+// ---------- 6a. PARTY STATS (kartu ringkasan) ----------
+
+function tampilkanKartu() {
+  const kartu = [...data.kartu].sort((a, b) => a.urut - b.urut);
+  $("daftar-kartu").innerHTML = kartu.map((k) => {
+    // Bar hanya muncul kalau target diisi
+    let bar = "";
+    if (k.target) {
+      const persen = Math.min(100, Math.round((k.nilai / k.target) * 100));
+      bar = `
+        <div class="bar-stat" role="progressbar" aria-valuenow="${persen}" aria-valuemin="0" aria-valuemax="100" aria-label="${aman(k.label)}">
+          <div class="isi-bar" style="width:${persen}%"></div>
+        </div>
+        <p class="ket-bar">${persen}% dari target ${aman(String(k.target))} ${aman(k.satuan)}</p>`;
+    }
+    return `
+      <article class="panel kartu warna-${aman(k.warna)}">
+        <p class="label-kartu">${aman(k.label)}</p>
+        <p class="nilai-kartu">${aman(String(k.nilai).replace(".", ","))}<span>${aman(k.satuan)}</span></p>
+        ${bar}
+        <p class="ket-kartu">${aman(k.ket)}</p>
+      </article>`;
+  }).join("");
+}
+
+
+// ---------- 6b. QUEST LOG (tenggat) ----------
+
+// Gambar lencana prioritas ⚡ (1–3). Lebar asli 1x: 16, 33, 50 px → tampil 2x.
+const LEBAR_PRIORITAS = { 1: 32, 2: 66, 3: 100 };
+
+function teksSisaHari(t) {
+  const s = selisihHari(t.tanggal);
+  if (t.selesai) return "Selesai";
+  if (s < 0) return `TERLAMBAT ${-s} hari`;
+  if (s === 0) return "Hari ini!";
+  if (s === 1) return "Besok";
+  return `${s} hari lagi`;
+}
+
+function tampilkanQuest() {
+  // Urutan: belum selesai dulu (tanggal terdekat di atas), yang selesai di bawah
+  const daftar = [...data.tenggat].sort((a, b) =>
+    (a.selesai - b.selesai) || a.tanggal.localeCompare(b.tanggal));
+
+  if (daftar.length === 0) {
+    $("daftar-quest").innerHTML = `<li class="kosong"><div class="sprite" id="sprite-kosong-quest"></div><p>Belum ada quest. Party bisa istirahat dulu~</p></li>`;
+    pasangSprite($("sprite-kosong-quest"), karakterAcak(), "sleep");
+    return;
+  }
+
+  $("daftar-quest").innerHTML = daftar.map((t) => {
+    const terlambat = !t.selesai && selisihHari(t.tanggal) < 0;
+    const p = Math.min(3, Math.max(1, t.prioritas || 1));
+    return `
+      <li class="quest ${t.selesai ? "selesai" : ""} ${terlambat ? "terlambat" : ""}">
+        <button class="centang" type="button" data-id="${t.id}"
+                aria-label="${t.selesai ? "Tandai belum selesai" : "Tandai selesai"}: ${aman(t.judul)}"
+                aria-pressed="${t.selesai}">
+          <img src="assets/ui/checkbox-${t.selesai ? "on" : "off"}-8x.png" alt="">
+        </button>
+        <div class="isi-quest">
+          <p class="judul-quest" data-teks="${aman(t.judul)}">${aman(t.judul)}</p>
+          <p class="meta-quest">${aman(t.kategori)} · PIC ${aman(t.pic)} · ${tanggalPendek(t.tanggal)}</p>
+        </div>
+        <div class="kanan-quest">
+          <img class="prioritas" src="assets/ui/priority-${p}-8x.png" width="${LEBAR_PRIORITAS[p]}" height="32" alt="Prioritas ${p}">
+          <span class="sisa-hari">${teksSisaHari(t)}</span>
+        </div>
+      </li>`;
+  }).join("");
+}
+
+// Klik kotak centang → selesai / batal selesai
+function ubahStatusQuest(id) {
+  const t = data.tenggat.find((x) => x.id === id);
+  if (!t) return;
+  t.selesai = !t.selesai;
+  // Catatan: di mode pratinjau perubahan hanya di memori (hilang saat refresh).
+  // Nanti hanya pengurus yang login yang bisa mengubah, dan tersimpan ke Supabase.
+  if (t.selesai) tampilkanQuestComplete(); else Suara.batal();
+  tampilkanQuest();
+  isiJumlahQuest();
+}
+
+// Efek besar "QUEST COMPLETE!" selama ~1,5 detik
+function tampilkanQuestComplete() {
+  Suara.selesai();
+  const layar = $("quest-complete");
+  pasangSprite($("sprite-complete"), karakterAcak(), "happy");
+  layar.hidden = false;
+  clearTimeout(layar._timer);
+  layar._timer = setTimeout(() => { layar.hidden = true; }, 1500);
+}
+
+
+// ---------- 6c. EVENT SCHEDULE (agenda minggu ini) ----------
+
+function tampilkanAgenda() {
+  const hariIni = tanggalHariIniWIB();
+  let html = "";
+  for (let i = 0; i < 7; i++) {           // Senin sampai Minggu
+    const tgl = tanggalMingguIni(i);
+    const acara = data.agenda
+      .filter((a) => a.tanggal === tgl)
+      .sort((a, b) => a.mulai.localeCompare(b.mulai));
+    const isiAcara = acara.length === 0
+      ? `<p class="tanpa-acara">Tidak ada event</p>`
+      : acara.map((a) => `
+          <div class="acara">
+            <span class="jam">${aman(a.mulai)}${a.selesai ? "–" + aman(a.selesai) : ""}</span>
+            <span class="nama-acara">${aman(a.nama)}</span>
+            <span class="lokasi">${aman(a.lokasi)} · <em>${aman(a.jenis)}</em></span>
+          </div>`).join("");
+    // class "hari-ini": disorot, dan di HP dipindah ke paling atas (lihat CSS)
+    html += `
+      <li class="hari ${tgl === hariIni ? "hari-ini" : ""} ${tgl < hariIni ? "lewat" : ""}">
+        <p class="nama-hari">${tanggalPendek(tgl)}${tgl === hariIni ? ' <b class="tag-hari-ini">HARI INI</b>' : ""}</p>
+        <div>${isiAcara}</div>
+      </li>`;
+  }
+  $("daftar-agenda").innerHTML = html;
+}
+
+
+// ---------- 6d. PENGUMUMAN ----------
+
+function tampilkanPengumuman() {
+  const hariIni = tanggalHariIniWIB();
+  // Hanya yang masa tayangnya mencakup hari ini
+  const aktif = data.pengumuman.filter((p) => p.mulai_tampil <= hariIni && hariIni <= p.selesai_tampil);
+
+  if (aktif.length === 0) {
+    $("daftar-pengumuman").innerHTML = `<div class="panel kosong"><div class="sprite" id="sprite-kosong-umum"></div><p>Belum ada pengumuman. Semua tenang~</p></div>`;
+    pasangSprite($("sprite-kosong-umum"), karakterAcak(), "sleep");
+    return;
+  }
+  $("daftar-pengumuman").innerHTML = aktif.map((p) => `
+    <article class="panel pengumuman">
+      <img src="assets/icons/announcement-32.png" width="32" height="32" alt="">
+      <div>
+        <h3>${aman(p.judul)}</h3>
+        <p class="teks-isi">${aman(p.isi)}</p>
+      </div>
+    </article>`).join("");
+}
+
+
+// ---------- 7. MENU RPG & LAYAR MODUL ----------
+
+// Nama game + keterangan Indonesia untuk tiap layar
+const INFO_MODUL = {
+  surat:    { judul: "MAIL ROOM",    sub: "Surat",    ket: "Template surat, nomor otomatis anti-bentrok, PDF/Word, dan buku agenda surat. Modul pertama yang akan dibuat di Fase D." },
+  anggota:  { judul: "PARTY ROSTER", sub: "Anggota",  ket: "Data massa STEI-R 26, impor Excel/CSV, dan fitur cek \"Belum Isi\". Data pribadi hanya untuk pengurus." },
+  absensi:  { judul: "CHECK-IN",     sub: "Absensi",  ket: "QR yang berganti tiap 30 detik, cek lokasi, rekap persentase, dan ekspor." },
+  tugas:    { judul: "QUEST BOARD",  sub: "Tugas",    ket: "Daftar, Kanban, kalender, prioritas ⚡, dan checklist birokrasi." },
+  notulen:  { judul: "SAVE FILE",    sub: "Notulen",  ket: "Template notulen, peserta dari absensi, dan action item jadi tugas. Khusus pengurus." },
+  arsip:    { judul: "VAULT",        sub: "Arsip",    ket: "Penyimpanan berkas per kategori, dengan kompresi dan indikator kuota." },
+  kalender: { judul: "WORLD MAP",    sub: "Kalender", ket: "Kalender bulanan berisi tenggat dan agenda." },
+  log:      { judul: "SYSTEM LOG",   sub: "Log aktivitas", ket: "Catatan otomatis siapa mengubah apa dan kapan. Khusus pengurus." },
+};
+
+function bukaLayar(nama) {
+  // Tandai menu yang aktif
+  document.querySelectorAll(".menu-rpg a").forEach((a) => {
+    const aktif = a.dataset.layar === nama;
+    a.classList.toggle("aktif", aktif);
+    if (aktif) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+
+  const info = INFO_MODUL[nama];
+  $("layar-beranda").hidden = !!info;
+  $("layar-modul").hidden = !info;
+  if (info) {
+    $("modul-judul").textContent = info.judul;
+    $("modul-sub").textContent = info.sub;
+    $("modul-ket").textContent = info.ket;
+    pasangSprite($("sprite-modul"), karakterAcak(), "sleep");
+  }
+  window.scrollTo({ top: 0 });
+}
+
+// Buka layar sesuai alamat (#surat, #beranda, ...)
+function bukaDariAlamat() {
+  const nama = location.hash.replace("#", "") || "beranda";
+  bukaLayar(INFO_MODUL[nama] ? nama : "beranda");
+}
+
+function pasangMenu() {
+  const tautan = [...document.querySelectorAll(".menu-rpg a")];
+  // Bunyi saat kursor pindah & saat diklik
+  tautan.forEach((a) => {
+    a.addEventListener("mouseenter", () => Suara.pindah());
+    a.addEventListener("click", () => Suara.klik());
+  });
+  // Panah atas/bawah (laptop) atau kiri/kanan (hotbar HP) menggerakkan kursor menu
+  document.querySelector(".menu-rpg").addEventListener("keydown", (e) => {
+    const i = tautan.indexOf(document.activeElement);
+    if (i < 0) return;
+    let j = null;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") j = (i + 1) % tautan.length;
+    if (e.key === "ArrowUp" || e.key === "ArrowLeft") j = (i - 1 + tautan.length) % tautan.length;
+    if (j !== null) { e.preventDefault(); tautan[j].focus(); Suara.pindah(); }
+  });
+  window.addEventListener("hashchange", bukaDariAlamat);
+}
+
+
+// ---------- 8. LAYAR PRESS START & DIALOG RPG ----------
+
+function pasangLayarStart() {
+  // Hanya sekali per sesi (sessionStorage hilang saat tab ditutup)
+  if (sessionStorage.getItem("steir26-start")) { paradeKarakter(); return; }
+  const layar = $("layar-start");
+  layar.hidden = false;
+
+  function mulai() {
+    sessionStorage.setItem("steir26-start", "ya");
+    Suara.start();
+    layar.classList.add("keluar");
+    setTimeout(() => { layar.hidden = true; paradeKarakter(); }, KURANGI_GERAK ? 0 : 450);
+    window.removeEventListener("keydown", mulai);
+    layar.removeEventListener("click", mulai);
+  }
+  window.addEventListener("keydown", mulai);
+  layar.addEventListener("click", mulai);
+}
+
+// Tampilkan dialog RPG. Kalau opsi.konfirmasi = true, muncul YA/TIDAK
+// dan fungsi ini mengembalikan Promise berisi true (YA) / false (TIDAK).
+// Contoh nanti: if (await dialogRPG({judul:"HAPUS?", teks:"...", konfirmasi:true})) { ... }
+function dialogRPG({ judul, teks, konfirmasi = false, karakter = karakterAcak(), pose = "idle" }) {
+  const dlg = $("dialog-rpg");
+  $("dialog-judul").textContent = judul;
+  $("dialog-teks").textContent = teks;
+  $("dialog-tidak").hidden = !konfirmasi;
+  $("dialog-ya").textContent = konfirmasi ? "YA" : "OK";
+  pasangSprite($("sprite-dialog"), karakter, pose);
+  dlg.showModal();
+  return new Promise((selesai) => {
+    $("dialog-ya").onclick = () => { Suara.klik(); dlg.close(); selesai(true); };
+    $("dialog-tidak").onclick = () => { Suara.batal(); dlg.close(); selesai(false); };
+    dlg.oncancel = () => selesai(false); // tombol Esc = TIDAK
+  });
+}
+
+
+// ---------- 9. MULAI! ----------
+
+function mulaiWebsite() {
+  isiTanggal();
+  isiJumlahQuest();
+  perbaruiTombolSuara();
+  terapkanMode();
+  buatPartikel();
+
+  tampilkanKartu();
+  tampilkanQuest();
+  tampilkanAgenda();
+  tampilkanPengumuman();
+
+  pasangMenu();
+  bukaDariAlamat();
+
+  // Tombol-tombol di bar status
+  $("tombol-suara").addEventListener("click", () => { Suara.ubahBisu(); perbaruiTombolSuara(); });
+  $("tombol-mode").addEventListener("click", gantiMode);
+  $("tombol-masuk").addEventListener("click", () => {
+    Suara.klik();
+    dialogRPG({
+      judul: "LOGIN PENGURUS",
+      teks: "Pintu login dibuka setelah Supabase tersambung (Fase C). Sementara ini kamu masuk sebagai Guest.",
+      pose: "wave",
+    });
+  });
+
+  // Kotak centang Quest Log (satu pendengar untuk semua tombol)
+  $("daftar-quest").addEventListener("click", (e) => {
+    const tombol = e.target.closest(".centang");
+    if (tombol) ubahStatusQuest(Number(tombol.dataset.id));
+  });
+
+  if (MODE_PRATINJAU) $("label-pratinjau").hidden = false;
+  setInterval(isiTanggal, 60000); // perbarui tanggal tiap menit
+
+  pasangLayarStart();
+}
+
+mulaiWebsite();
