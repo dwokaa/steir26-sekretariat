@@ -1,0 +1,96 @@
+# Sekretariat STEI-R 26
+
+Website Sekretariat STEI-R ITB Angkatan 2026, bergaya pixel art 16-bit.
+Massa umum bisa membaca beranda tanpa login; pengurus login untuk mengubah data.
+
+- **Tampilan:** HTML + CSS + JavaScript biasa (tanpa framework, tanpa build step)
+- **Backend:** [Supabase](https://supabase.com) (database, login, storage)
+- **Hosting:** [Vercel](https://vercel.com). Setiap `git push` ke `main` otomatis tayang.
+
+Logo asli: Dena Nathania Calya · Adaptasi pixel: Sekretariat STEI-R 26
+
+---
+
+## Menjalankan di laptop
+
+```bash
+cd ~/Documents/steir26-sekretariat
+python3 -m http.server 5500
+```
+
+Lalu buka <http://localhost:5500>. Tekan `Ctrl + C` di Terminal untuk berhenti.
+
+Selama `js/config.js` masih kosong, website berjalan dalam **mode pratinjau**:
+semua data diambil dari `js/data-contoh.js`, dan login belum aktif.
+
+## Isi folder
+
+```
+index.html              beranda (satu-satunya halaman untuk sekarang)
+css/style.css           semua tampilan: warna Siang/Malam, panel, tombol, efek, HP
+js/config.js            URL + kunci anon Supabase (kunci anon memang publik)
+js/data-contoh.js       data pura-pura untuk mode pratinjau
+js/suara.js             efek suara chiptune (Web Audio, tanpa file audio)
+js/karakter.js          animasi sprite 5 karakter gajah
+js/app.js               logika beranda
+assets/                 paket desain (logo, karakter, ikon, UI, banner)
+supabase/schema.sql     tabel, fungsi peran, trigger log
+supabase/policies.sql   aturan akses (Row Level Security)
+supabase/functions/     Edge Function reset-password (khusus admin)
+.github/workflows/      keep-alive.yml (menyapa Supabase tiap 3 hari)
+```
+
+## Memasang Supabase (sekali saja)
+
+1. Buat proyek di supabase.com. Nama `steir26-sekretariat`, region **Southeast Asia (Singapore)**.
+   Simpan password database di password manager. Jangan kirim ke siapa pun.
+2. **SQL Editor > New query**: tempel isi `supabase/schema.sql`, lalu **Run**.
+3. Query baru: tempel isi `supabase/policies.sql`, lalu **Run**.
+4. **Authentication > Sign In / Providers > Email**: matikan **Confirm email**.
+   Login memakai email semu `username@steir26.local` yang tidak bisa menerima email.
+5. **Project Settings > API**: salin **Project URL** dan kunci **anon public** ke `js/config.js`.
+   Kunci **service_role** jangan pernah disalin ke kode.
+6. Register akun sendiri lewat website, lalu jadikan admin pertama lewat SQL Editor:
+   ```sql
+   update public.profiles set role = 'admin' where username = 'deo';
+   ```
+   Pendaftar lain disetujui dengan SQL yang sama memakai `'pengurus'` (tombol setuju di panel admin menyusul).
+7. Edge Function `reset-password`: **Edge Functions > Deploy a new function > Via Editor**,
+   beri nama `reset-password`, lalu tempel isi `supabase/functions/reset-password/index.ts`.
+   (Atau lewat Supabase CLI: `supabase functions deploy reset-password`.)
+
+## Deploy ke Vercel
+
+1. Push repo ini ke GitHub.
+2. vercel.com > **Add New > Project** > pilih repo ini.
+3. Framework Preset **Other**. Build Command dan Output Directory dikosongkan. Lalu **Deploy**.
+4. Selesai: website tayang di `https://<nama-proyek>.vercel.app`. Setiap push ke `main` otomatis memperbarui.
+
+## Keep-alive (supaya Supabase gratis tidak di-pause)
+
+Di GitHub: **Settings > Secrets and variables > Actions > New repository secret**, isi:
+
+| Nama | Isi |
+|---|---|
+| `SUPABASE_URL` | Project URL |
+| `SUPABASE_ANON_KEY` | kunci anon |
+
+Cek di tab **Actions > Keep-alive Supabase > Run workflow**.
+Catatan: GitHub menghentikan jadwal otomatis kalau repo tidak ada commit selama 60 hari.
+Kalau itu terjadi, cukup klik **Enable workflow** di tab Actions.
+
+**Kalau proyek terlanjur di-pause:** buka dashboard Supabase dan klik **Restore project**.
+Datanya tidak hilang.
+
+## Aturan keamanan
+
+- Kunci `service_role` **tidak pernah** ada di kode ini. Edge Function membacanya dari server Supabase.
+- Semua tabel memakai Row Level Security. Guest hanya bisa membaca tabel beranda.
+- Data pribadi (data massa, surat berisi HP/NIM) disimpan di `referensi/pribadi/`.
+  Folder itu tidak ikut ke GitHub (lihat `.gitignore`).
+
+## Serah terima ke pengurus berikutnya
+
+Proyek Supabase bisa dipindahkan ke organisasi lain (**Organization settings > Transfer project**),
+dan proyek Vercel ke akun/tim lain (**Settings > Transfer**). Repo GitHub bisa di-transfer
+dari **Settings > Danger Zone > Transfer ownership**.

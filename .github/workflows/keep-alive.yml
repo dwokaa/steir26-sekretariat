@@ -1,0 +1,41 @@
+# ============================================================
+# keep-alive.yml — Menyapa Supabase setiap 3 hari
+# ------------------------------------------------------------
+# Proyek Supabase gratis di-pause kalau 1 minggu tidak ada aktivitas.
+# Jadwal ini membaca 1 baris tabel pengumuman (boleh dibaca guest)
+# supaya proyek dianggap aktif.
+#
+# Butuh 2 secret di GitHub (Settings > Secrets and variables > Actions):
+#   SUPABASE_URL       contoh: https://abcdxyz.supabase.co
+#   SUPABASE_ANON_KEY  kunci anon (BUKAN service_role)
+# Bisa juga dijalankan manual: tab Actions > Keep-alive Supabase > Run workflow.
+# ============================================================
+
+name: Keep-alive Supabase
+
+on:
+  schedule:
+    - cron: "0 1 */3 * *"   # jam 01:00 UTC (08:00 WIB), tiap 3 hari
+  workflow_dispatch:         # tombol jalankan manual
+
+jobs:
+  sapa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sapa Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          # Kalau secret belum diisi, lewati saja (jangan gagal)
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Secret SUPABASE_URL / SUPABASE_ANON_KEY belum diisi. Keep-alive dilewati."
+            exit 0
+          fi
+          # --fail: kalau Supabase menjawab error, langkah ini merah supaya ketahuan
+          curl --fail --silent --show-error \
+            "$SUPABASE_URL/rest/v1/pengumuman?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+          echo ""
+          echo "Supabase menjawab. Proyek tetap aktif."
