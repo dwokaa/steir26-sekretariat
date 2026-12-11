@@ -3,7 +3,7 @@
 // ------------------------------------------------------------
 // Isi file ini, berurutan:
 //   1. Pembantu kecil (ambil elemen, tanggal, teks aman)
-//   2. Data (sementara dari DATA_CONTOH)
+//   2. Data (DATA_CONTOH saat pratinjau, atau dari Supabase)
 //   3. Bar status (tanggal, jumlah quest, suara, mode)
 //   4. Mode Siang/Malam + kilatan petir + partikel
 //   5. Dialog karakter (huruf demi huruf)
@@ -46,14 +46,30 @@ function jamWIB() {
   return Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Jakarta" })) % 24;
 }
 
-// Mode pratinjau = Supabase belum diisi di js/config.js
-const MODE_PRATINJAU = !SUPABASE_URL || !SUPABASE_ANON_KEY;
 
 
 // ---------- 2. DATA ----------
-// Untuk sekarang semua data diambil dari DATA_CONTOH.
-// Di Fase C, bagian ini diganti dengan pengambilan dari Supabase.
-let data = DATA_CONTOH;
+// Mode pratinjau: DATA_CONTOH. Kalau Supabase tersambung: dibaca dari database.
+let data = { kartu: [], tenggat: [], agenda: [], pengumuman: [] };
+
+// Ambil semua baris satu tabel. Kalau gagal, kembalikan daftar kosong (website tetap tampil).
+async function ambilTabel(nama) {
+  const { data: baris, error } = await sb.from(nama).select("*");
+  if (error) { console.error(`Gagal membaca tabel ${nama}:`, error.message); return []; }
+  return baris;
+}
+
+async function muatData() {
+  if (MODE_PRATINJAU) { data = DATA_CONTOH; return; }
+  const agenda = await ambilTabel("agenda");
+  data = {
+    kartu: await ambilTabel("kartu"),
+    tenggat: await ambilTabel("tenggat"),
+    // Kolom jam dari database berbentuk "19:00:00"; potong jadi "19:00"
+    agenda: agenda.map((a) => ({ ...a, mulai: (a.mulai || "").slice(0, 5), selesai: (a.selesai || "").slice(0, 5) })),
+    pengumuman: await ambilTabel("pengumuman"),
+  };
+}
 
 
 // ---------- 3. BAR STATUS ----------
@@ -301,12 +317,28 @@ function tampilkanQuest() {
 }
 
 // Klik kotak centang → selesai / batal selesai
-function ubahStatusQuest(id) {
+async function ubahStatusQuest(id) {
   const t = data.tenggat.find((x) => x.id === id);
   if (!t) return;
+
+  // Guest & akun "menunggu" tidak boleh mengubah
+  if (!bolehMengubah()) {
+    Suara.batal();
+    dialogRPG({ judul: "KHUSUS PENGURUS", teks: "Login sebagai pengurus untuk menandai quest selesai.", pose: "panic" });
+    return;
+  }
+
+  // Mode pratinjau: perubahan hanya di memori (hilang saat refresh).
+  // Mode Supabase: simpan ke database dulu, baru ubah tampilan.
+  if (sb) {
+    const { error } = await sb.from("tenggat").update({ selesai: !t.selesai }).eq("id", id);
+    if (error) {
+      Suara.batal();
+      dialogRPG({ judul: "GAGAL MENYIMPAN", teks: error.message, pose: "panic" });
+      return;
+    }
+  }
   t.selesai = !t.selesai;
-  // Catatan: di mode pratinjau perubahan hanya di memori (hilang saat refresh).
-  // Nanti hanya pengurus yang login yang bisa mengubah, dan tersimpan ke Supabase.
   if (t.selesai) tampilkanQuestComplete(); else Suara.batal();
   tampilkanQuest();
   isiJumlahQuest();
@@ -476,7 +508,10 @@ function dialogRPG({ judul, teks, konfirmasi = false, karakter = karakterAcak(),
 
 // ---------- 9. MULAI! ----------
 
-function mulaiWebsite() {
+async function mulaiWebsite() {
+  await pasangAkun();   // cek apakah sudah login (akun.js)
+  await muatData();     // ambil data (contoh / Supabase)
+
   isiTanggal();
   isiJumlahQuest();
   perbaruiTombolSuara();
@@ -494,14 +529,6 @@ function mulaiWebsite() {
   // Tombol-tombol di bar status
   $("tombol-suara").addEventListener("click", () => { Suara.ubahBisu(); perbaruiTombolSuara(); });
   $("tombol-mode").addEventListener("click", gantiMode);
-  $("tombol-masuk").addEventListener("click", () => {
-    Suara.klik();
-    dialogRPG({
-      judul: "LOGIN PENGURUS",
-      teks: "Pintu login dibuka setelah Supabase tersambung (Fase C). Sementara ini kamu masuk sebagai Guest.",
-      pose: "wave",
-    });
-  });
 
   // Kotak centang Quest Log (satu pendengar untuk semua tombol)
   $("daftar-quest").addEventListener("click", (e) => {

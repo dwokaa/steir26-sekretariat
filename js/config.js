@@ -12,3 +12,6 @@
 
 const SUPABASE_URL = "";       // contoh: "https://abcdxyz.supabase.co"
 const SUPABASE_ANON_KEY = "";  // kunci anon (publik), boleh ada di sini
+
+// Domain email semu untuk login username (lihat js/akun.js). Tidak perlu diubah.
+const DOMAIN_EMAIL = "steir26.local";

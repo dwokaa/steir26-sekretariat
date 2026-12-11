@@ -58,6 +58,7 @@
         <img src="assets/icons/day-mode-32.png" width="32" height="32" alt="">
       </button>
       <span class="pengguna">
+        <img id="avatar-pengguna" class="avatar-pengguna" src="" width="36" height="36" alt="" hidden>
         <span class="nama-pengguna">GUEST</span>
         <button id="tombol-masuk" class="tombol tombol-biru tombol-kecil" type="button">MASUK</button>
       </span>
@@ -183,11 +184,56 @@
     </div>
   </dialog>
 
+  <!-- Dialog MASUK / DAFTAR pengurus -->
+  <dialog id="dialog-masuk" class="panel dialog-rpg">
+    <form id="form-masuk" novalidate>
+      <p id="masuk-judul" class="judul-segera">LOGIN PENGURUS</p>
+      <div class="tab-masuk" role="group" aria-label="Pilih masuk atau daftar">
+        <button id="tab-masuk" class="aktif" type="button">MASUK</button>
+        <button id="tab-daftar" type="button">DAFTAR</button>
+      </div>
+
+      <label class="kolom">Username
+        <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+
+      <!-- Hanya tampil saat DAFTAR -->
+      <div id="kolom-daftar" hidden>
+        <label class="kolom">Nama tampilan
+          <input name="display_name" autocomplete="nickname" maxlength="40">
+        </label>
+        <fieldset class="pilih-avatar">
+          <legend>Pilih avatar</legend>
+          <label><input type="radio" name="avatar" value="ganesha" checked><img src="assets/characters/ganesha/ganesha-avatar-1x.png" alt="Ganesha"></label>
+          <label><input type="radio" name="avatar" value="ep"><img src="assets/characters/ep/ep-avatar-1x.png" alt="EP"></label>
+          <label><input type="radio" name="avatar" value="et"><img src="assets/characters/et/et-avatar-1x.png" alt="ET"></label>
+          <label><input type="radio" name="avatar" value="el"><img src="assets/characters/el/el-avatar-1x.png" alt="EL"></label>
+          <label><input type="radio" name="avatar" value="eb"><img src="assets/characters/eb/eb-avatar-1x.png" alt="EB"></label>
+        </fieldset>
+      </div>
+
+      <label class="kolom">Password
+        <input name="password" type="password" autocomplete="current-password" minlength="8" required>
+      </label>
+      <p class="catatan-kecil">Lupa password? Hubungi admin untuk direset.</p>
+      <p id="masuk-pesan" class="pesan-error" role="alert"></p>
+
+      <div class="tombol-dialog">
+        <button id="masuk-batal" class="tombol tombol-merah" type="button">BATAL</button>
+        <button id="masuk-kirim" class="tombol tombol-hijau" type="submit">MASUK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- supabase-js dari CDN (tanpa build step) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <!-- Urutan script penting: config & data dulu, app.js terakhir -->
   <script src="js/config.js"></script>
   <script src="js/data-contoh.js"></script>
   <script src="js/suara.js"></script>
   <script src="js/karakter.js"></script>
+  <script src="js/akun.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -55,6 +55,9 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 - Fase A (paket desain) SELESAI. Semua aset ada di `assets/` (454 file). Baca `assets/README-BACA-DULU.txt`
   dan `assets/guide/brand-guide.pdf` sebelum memakai aset.
 - Fase B (kode website), Fase C (deploy), dan Fase D (modul fungsional) dikerjakan di Claude Code.
+- 11 Des 2026: Fase B SELESAI (beranda + revisi Review 3 + login/register/menunggu via Supabase,
+  aktif begitu js/config.js diisi). Fase C: file siap (supabase/, keep-alive, README); menunggu langkah
+  akun Deo di PERTANYAAN-UNTUK-DEO.md bagian A. Belum dibuat: panel admin (setujui pendaftar, reset password).
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.
 

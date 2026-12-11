@@ -494,6 +494,43 @@ img { max-width: 100%; }
 .isi-dialog { display: flex; gap: 14px; align-items: center; }
 .tombol-dialog { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
 
+/* Avatar kecil di bar status (36 px = ukuran asli) */
+.avatar-pengguna { width: 36px; height: 36px; border: 2px solid var(--garis); }
+
+/* Form MASUK / DAFTAR */
+.tab-masuk { display: flex; gap: 4px; margin-bottom: 12px; }
+.tab-masuk button {
+  flex: 1;
+  padding: 6px;
+  font: 700 16px "Pixelify Sans", monospace;
+  color: var(--teks-redup);
+  background: transparent;
+  border: 3px solid var(--garis);
+}
+.tab-masuk button.aktif { color: var(--tinta); background: var(--emas); border-color: var(--tinta); }
+.kolom { display: block; margin-bottom: 12px; font: 600 15px "Pixelify Sans", monospace; color: var(--teks-redup); }
+.kolom input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 10px;
+  font: 16px "Plus Jakarta Sans", sans-serif;   /* 16 px: HP tidak auto-zoom */
+  color: var(--teks);
+  background: var(--latar);
+  border: 3px solid var(--tinta);
+  box-shadow: inset 0 0 0 1px var(--garis);
+}
+.pilih-avatar { display: flex; gap: 8px; margin: 0 0 12px; padding: 8px; border: 2px dashed var(--garis); }
+.pilih-avatar legend { font: 600 15px "Pixelify Sans", monospace; color: var(--teks-redup); }
+.pilih-avatar label { position: relative; }
+.pilih-avatar input { position: absolute; opacity: 0; }   /* lingkaran radio disembunyikan, gambar yang diklik */
+.pilih-avatar img { display: block; width: 72px; height: 72px; border: 3px solid transparent; }  /* 36 x 2 */
+.pilih-avatar input:checked + img { border-color: var(--emas); background: var(--sorot); }
+.pilih-avatar input:focus-visible + img { outline: 3px solid var(--emas); outline-offset: 2px; }
+.catatan-kecil { margin: 0; font-size: 15px; color: var(--teks-redup); }
+.pesan-error { min-height: 1.4em; margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #FF8A87; }
+[data-mode="siang"] .pesan-error { color: var(--merah-gelap); }
+
 
 /* ---------- 8. TAMPILAN HP & LAYAR SEDANG ---------- */
 
@@ -544,6 +581,8 @@ img { max-width: 100%; }
   .kanan-quest { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; }
   .layar-segera { flex-direction: column; text-align: center; }
   .daftar-pengumuman { grid-template-columns: 1fr; }
+  .pilih-avatar img { width: 36px; height: 36px; }  /* ukuran asli 1x */
+  .avatar-pengguna { display: none; }
 }
 
 
