@@ -1,0 +1,15 @@
+FONT YANG DIPAKAI (semua gratis, lisensi SIL Open Font License)
+
+1. Pixelify Sans: judul, tombol, angka di website
+   https://fonts.google.com/specimen/Pixelify+Sans
+   CSS: font-family: 'Pixelify Sans', monospace;
+
+2. Plus Jakarta Sans: teks isi di website (minimal 15 px)
+   https://fonts.google.com/specimen/Plus+Jakarta+Sans
+   CSS: font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+3. Font pixel 5x7 STEI-R: teks di dalam gambar pixel (logo, banner, template)
+   Dibuat khusus untuk proyek ini (pixfont.py), tidak perlu dipasang.
+
+Tautan Google Fonts untuk website:
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">

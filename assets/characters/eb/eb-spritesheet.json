@@ -1,0 +1,72 @@
+{
+  "frame_size": 48,
+  "frame_size_day": 54,
+  "frames": [
+    "idle-1",
+    "idle-2",
+    "idle-3",
+    "happy-1",
+    "happy-2",
+    "panic-1",
+    "panic-2",
+    "sleep-1",
+    "sleep-2",
+    "wave-1",
+    "wave-2",
+    "walk-1",
+    "walk-2",
+    "walk-3",
+    "walk-4"
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "ms_per_frame": 330
+    },
+    "happy": {
+      "frames": [
+        3,
+        4
+      ],
+      "ms_per_frame": 250
+    },
+    "panic": {
+      "frames": [
+        5,
+        6
+      ],
+      "ms_per_frame": 125
+    },
+    "sleep": {
+      "frames": [
+        7,
+        8
+      ],
+      "ms_per_frame": 650
+    },
+    "wave": {
+      "frames": [
+        9,
+        10
+      ],
+      "ms_per_frame": 330
+    },
+    "walk": {
+      "frames": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "ms_per_frame": 165
+    }
+  },
+  "note": "Frame ke-i berada di x = i * frame_size pada sprite sheet."
+}

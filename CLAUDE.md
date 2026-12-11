@@ -1,0 +1,66 @@
+# Proyek: Website Sekretariat STEI-R ITB Angkatan 2026
+
+Baca `BRIEF.md` dulu. Semua keputusan desain dan teknis ada di sana, dan brief itu sumber kebenaran proyek ini.
+Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singkat (1–3 pertanyaan), lalu catat jawabannya di bagian "Keputusan tambahan" di bawah.
+
+## Tentang pemilik proyek
+- Deo (I Dewa Putu Oka Dharmmadhyaksa), mahasiswa STEI-R ITB angkatan 2026. Ini website pertamanya.
+- Pakai Bahasa Indonesia santai tapi jelas. Istilah teknis boleh dalam bahasa Inggris.
+- Kode harus **sesederhana mungkin**, walaupun kurang efisien. Beri komentar bahasa Indonesia di tiap bagian.
+- Saat menjelaskan kode ke Deo, jelaskan apa fungsi tiap baris.
+- Kalau Deo mengetik "ss", artinya screenshot.
+
+## Stack (jangan diganti tanpa izin Deo)
+- Tampilan: HTML + CSS + JavaScript biasa. Tanpa framework dan tanpa build step.
+- Backend: Supabase (Postgres, Auth, Storage, Edge Functions). `supabase-js` dimuat dari CDN.
+- Hosting: Vercel, terhubung ke repo GitHub. Setiap `git push` ke `main` otomatis tayang.
+
+## Aturan keamanan (wajib)
+- Kunci `service_role` Supabase **tidak boleh** ditulis di kode tampilan atau di-commit. Simpan hanya sebagai secret Edge Function.
+- Kunci `anon` dan URL proyek boleh ada di `js/config.js`.
+- Setiap tabel wajib memakai Row Level Security:
+  - Guest (anon) hanya membaca tabel beranda.
+  - Pengurus menulis.
+  - Log, notulen, dan data anggota hanya untuk pengurus.
+  - Kolom sensitif anggota hanya untuk admin.
+- Jangan pernah meng-commit file data massa asli (`DATA MASSA*.xlsx/csv`) atau surat yang berisi nomor HP dan NIM. Tempatnya `referensi/pribadi/`, dan folder itu ada di `.gitignore`.
+
+## Gaya visual (ringkas, detail di BRIEF.md bagian 6)
+- Pixel art 16-bit orisinal. Tanpa aset atau font milik Nintendo, Undertale, atau Marvel.
+- Palet resmi: #CF2D2C #972121 #FCE977 #2F8ACC #1F5985 #FBB310, ditambah hijau untuk EB.
+- Mode Malam (default, dengan glow dan partikel petir) dan Siang (gaya "Asgard" keemasan, latar krem #FFF8E7).
+- Font pixel untuk judul, angka, dan tombol; font sans untuk isi, minimal 15 px.
+- Setiap animasi harus mati kalau pengguna mengaktifkan `prefers-reduced-motion`.
+
+## Struktur folder
+```
+index.html            beranda
+css/  js/             gaya dan logika
+assets/               hasil paket desain (logo, karakter, ui, ikon, banner)
+supabase/             schema.sql, policies.sql, functions/
+.github/workflows/    keep-alive.yml (menyapa Supabase setiap 3 hari)
+referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pribadi)
+```
+
+## Status (11 Des 2026)
+- Fase A (paket desain) SELESAI. Semua aset ada di `assets/` (454 file). Baca `assets/README-BACA-DULU.txt`
+  dan `assets/guide/brand-guide.pdf` sebelum memakai aset.
+- Fase B (kode website), Fase C (deploy), dan Fase D (modul fungsional) dikerjakan di Claude Code.
+- Data di website artifact lama kosong, jadi tidak perlu migrasi data.
+- Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.
+
+## Keputusan tambahan
+(Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 11 Des 2026: Latar mode Malam = biru malam #0A1124 (bukan hitam pekat).
+- 11 Des 2026: Font judul = Pixelify Sans. Font isi = Plus Jakarta Sans.
+- 11 Des 2026: Emblem Ganesha memakai versi "Pilar" (cincin 4 warna jurusan) -> assets/logo/emblem-ganesha-*.
+- 11 Des 2026: Monogram 26: petir di tengah di belakang angka, tulisan STEI-R tebal di bawahnya.
+- 11 Des 2026: Karakter TIDAK diberi nama. Sebut saja Ganesha, EP, ET, EL, EB.
+- 11 Des 2026: Ganesha = gajah BIRU (bukan merah), zirah dan helm emas, jubah dan jambul merah,
+  mengangkat petir dengan belalai, menghadap kanan.
+- 11 Des 2026: Gajah jurusan = kulit biru muda, lebih kecil dari Ganesha, perlengkapan warna jurusan:
+  EP merah (helm proyek, rompi), ET biru (headset antena), EL kuning (kacamata, celemek, solder),
+  EB hijau (topi bedah, jas lab). Stetoskop EB dibiarkan apa adanya.
+- 11 Des 2026: Frame sprite karakter (urutan di sprite sheet, lihat *-spritesheet.json):
+  idle-1..3, happy-1..2, panic-1..2, sleep-1..2, wave-1..2, walk-1..4.
+- 11 Des 2026: Logo utama memakai grid 146 x 68 pixel (bukan 96) supaya ikon jurusan terbaca.

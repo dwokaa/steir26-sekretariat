@@ -1,0 +1,16 @@
+# File yang tidak boleh ikut ke GitHub
+referensi/pribadi/
+.env
+.env.*
+supabase/.temp/
+.DS_Store
+node_modules/
+*.zip
+
+# Data pribadi massa (jaga-jaga kalau tertaruh di luar referensi/pribadi/)
+DATA MASSA*
+Belum_*.xlsx
+Belum_*.csv
+
+# Pengaturan lokal Claude Code (berisi izin pribadi di laptop ini)
+.claude/settings.local.json
