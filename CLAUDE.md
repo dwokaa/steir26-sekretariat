@@ -26,6 +26,8 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ modul-surat.sql, modul-anggota.sql, modul-absensi.sql, modul-tugas.sql: 12 Des pagi
 - ✅ modul-notulen.sql: 12 Des 11:05
 - ✅ modul-arsip.sql, modul-notifikasi.sql: 12 Des 12:40 (dipasang Claude chat; cek: tabel berkas, bucket arsip, trigger notifikasi aktif)
+- ⏳ migrasi-absensi-lokasi.sql, migrasi-anggota-sensitif.sql, migrasi-surat-nomor.sql, migrasi-pengingat-email.sql: belum (push 12 Des sore, urut seperti ini)
+- ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
 ## Stack (jangan diganti tanpa izin Deo)
 - Tampilan: HTML + CSS + JavaScript biasa. Tanpa framework dan tanpa build step.
@@ -84,16 +86,35 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   Bucket privat "arsip" (maks 50 MB/file), tabel berkas, RPC pemakaian_storage() untuk bar kuota 1 GB.
   Kompres foto di browser (<img> + canvas, JPEG/WebP, batas waktu 15 detik). SEMUA 6 MODUL BRIEF SUDAH DIBUAT;
   berikutnya: perapian/polish & perbaikan dari jawaban Deo.
-- 12 Des 2026 (⭐ V1, belum dijawab): angka 0-9 pakai Silkscreen lewat @font-face "Angka Pixel" + unicode-range
+- 12 Des 2026 (V1 = A, dijawab Deo): angka 0-9 pakai Silkscreen lewat @font-face "Angka Pixel" + unicode-range
   (Pixelify Sans: 2 mirip 8, 5 mirip S). Font stack di CSS: "Angka Pixel", "Pixelify Sans", monospace.
 - Tes SQL lokal: brew postgresql@16 + scratchpad/pg-mulai.sh (tiruan auth/storage Supabase).
+- 12 Des 2026 sore: semua jawaban Deo diterapkan (absensi lokasi, anggota sensitif, surat .docx & nomor, pengingat email,
+  profil NIM & email). Berikutnya: Kelola Beranda (pengumuman/agenda/Party Stats belum bisa diisi dari website).
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
-- 12 Des 2026 12:43: Deo menjawab banyak pertanyaan (N1, T1–T3, B1, B3, B4, A1–A5, S1–S8). Detail dan instruksinya ada di bagian "✅ JAWABAN DEO" di PERTANYAAN-UNTUK-DEO.md. Perubahan terbesar: absensi TANPA QR berganti; diganti waktu buka/tutup + validasi radius lokasi. Form #isi-data dimatikan.
+- 12 Des 2026 (jawaban Deo 12:43–12:46, SUDAH DITERAPKAN; migrasi SQL baru di PR Deo):
+  - Absensi B1: TANPA QR berganti. Sesi = jam dibuka/ditutup + titik lokasi + radius (bawaan 100 m). QR/link statis
+    `?s=ID#absen`. Di luar radius / izin lokasi ditolak = tetap tercatat, kehadiran.valid=false (TIDAK VALID), pengurus
+    bisa ubah. B2 gugur. B3: kolom profiles.nim, sesi pengurus direkap. B4: link izin tetap terbuka.
+    (supabase/migrasi-absensi-lokasi.sql: fungsi absen_lokasi; absen_qr/token_absen/kode_jendela & kolom rahasia dihapus)
+  - Anggota: A1 hanya admin menghapus. A2 tanggal_lahir & alamat_jatinangor pindah ke anggota_sensitif.
+    A3 form #isi-data DIMATIKAN, fungsi isi_data_mandiri dihapus (migrasi-anggota-sensitif.sql). A4 NIM wajib 8 angka.
+    A5 foto cukup tautan.
+  - Surat: S1 nomor lanjut dari arsip (terakhir 023 → berikutnya 024, dikonfirmasi). S2 bulan/tahun nomor = hari AMBIL
+    NOMOR (WIB). S3 mail merge satu nomor. S4 yang menyetujui = admin. S5 alamat kop "Jl. Ganesa No. 10, Bandung 40132".
+    S6 Word = .docx asli (pustaka docx dari CDN), TTD menempel. S7 menunggu arsip angkatan 25. S8 persetujuan tetap
+    berlaku walau isi diubah. (migrasi-surat-nomor.sql)
+  - Tugas: T1 Deo mengubah sendiri template checklist. T2 tugas baru default publik kecuali INTERNAL. T3 pengingat email
+    lewat Resend + Edge Function pengingat-email + GitHub Actions harian; email asli di tabel email_pengingat (opsional,
+    hanya pemilik yang bisa baca) (migrasi-pengingat-email.sql).
+  - Notulen: N1 = cara gratis saja (SALIN PROMPT → claude.ai), JANGAN pasang API berbayar. N2 rekaman diubah ke teks dulu.
+  - Arsip: R1 PDF tidak dikompres di website, beri petunjuk ilovepdf.com. R2 arsip warisan diunggah Deo sendiri.
+  - U1 admin kedua: Than (username nathan_aria, Wakil Ketua Angkatan). V1 Silkscreen untuk semua angka.
 - 12 Des 2026: WEBSITE LIVE di https://steir26-sekretariat.vercel.app (Vercel, auto-deploy dari branch main). Supabase ref rrhhtuvxtygpnwnkpqno. schema.sql, policies.sql, modul-surat.sql, dan Edge Function reset-password sudah terpasang (dikerjakan Claude chat). Admin pertama: username 'dwdeo.oka' (sudah role admin).
 - 11 Des 2026 (Review 3): Website TIDAK boleh terpotong/berbentuk kotak sempit di tengah. Pakai lebar penuh
   layar (tanpa max-width 1240 yang menyisakan sisi kosong), tidak ada elemen yang terpotong di laptop maupun HP.

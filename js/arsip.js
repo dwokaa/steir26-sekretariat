@@ -237,7 +237,12 @@ async function unggahArsip(e) {
 
   for (const [i, asli] of file.entries()) {
     const f = kompres ? await kompresGambar(asli) : asli;
-    if (f.size > MAKS_FILE) { status(i, `terlalu besar (${ukuranTeks(f.size)}, maks 50 MB)`, "gagal"); continue; }
+    if (f.size > MAKS_FILE) {
+      // Jawaban Deo R1: PDF tidak dikompres di website; arahkan ke ilovepdf.com
+      const saran = /\.pdf$/i.test(f.name) ? ". Kecilkan dulu di ilovepdf.com/id/compress_pdf, lalu unggah lagi" : "";
+      status(i, `terlalu besar (${ukuranTeks(f.size)}, maks 50 MB)${saran}`, "gagal");
+      continue;
+    }
     if (dataArsip.terpakai != null && dataArsip.terpakai + f.size > KUOTA_BYTE) { status(i, "kuota storage penuh", "gagal"); continue; }
     status(i, f !== asli ? `mengunggah (${ukuranTeks(asli.size)} → ${ukuranTeks(f.size)})...` : `mengunggah (${ukuranTeks(f.size)})...`);
 
