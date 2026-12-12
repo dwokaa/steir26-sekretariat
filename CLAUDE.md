@@ -20,6 +20,13 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - Tetap minta konfirmasi untuk hal yang tidak bisa dibatalkan atau berisiko: menghapus data/file,
   memasukkan password, membuat/menghapus akun, mengubah pengaturan akun, atau mempublikasikan ke publik.
 
+## Status SQL di Supabase
+(Diperbarui oleh Claude chat setiap kali memasang SQL. Loop: JANGAN masukkan file yang sudah terpasang ke PR Deo, dan coret PR-nya dari rekap.)
+- ✅ schema.sql, policies.sql, Edge Function reset-password: 11 Des
+- ✅ modul-surat.sql, modul-anggota.sql, modul-absensi.sql, modul-tugas.sql: 12 Des pagi
+- ✅ modul-notulen.sql: 12 Des 11:05
+- ⏳ modul-arsip.sql: belum (saat dicek belum di-push ke GitHub)
+
 ## Stack (jangan diganti tanpa izin Deo)
 - Tampilan: HTML + CSS + JavaScript biasa. Tanpa framework dan tanpa build step.
 - Backend: Supabase (Postgres, Auth, Storage, Edge Functions). `supabase-js` dimuat dari CDN.
@@ -72,6 +79,11 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 - 12 Des 2026: Modul Notulen dibuat (js/notulen.js, css/notulen.css, supabase/modul-notulen.sql, BELUM dijalankan).
   Edge Function supabase/functions/draf-notulen (Claude Opus 5.5, structured output; BELUM di-deploy, butuh secret
   ANTHROPIC_API_KEY, tunggu ⭐ N1). Tanpa kunci: cara gratis SALIN PROMPT → claude.ai → tempel JSON. Berikutnya: Arsip.
+- 12 Des 2026: modul-absensi.sql & modul-tugas.sql terdeteksi SUDAH terpasang di Supabase.
+- 12 Des 2026: Modul Arsip dibuat (js/arsip.js, css/arsip.css, supabase/modul-arsip.sql, BELUM dijalankan).
+  Bucket privat "arsip" (maks 50 MB/file), tabel berkas, RPC pemakaian_storage() untuk bar kuota 1 GB.
+  Kompres foto di browser (<img> + canvas, JPEG/WebP, batas waktu 15 detik). SEMUA 6 MODUL BRIEF SUDAH DIBUAT;
+  berikutnya: perapian/polish & perbaikan dari jawaban Deo.
 - 12 Des 2026 (⭐ V1, belum dijawab): angka 0-9 pakai Silkscreen lewat @font-face "Angka Pixel" + unicode-range
   (Pixelify Sans: 2 mirip 8, 5 mirip S). Font stack di CSS: "Angka Pixel", "Pixelify Sans", monospace.
 - Tes SQL lokal: brew postgresql@16 + scratchpad/pg-mulai.sh (tiruan auth/storage Supabase).

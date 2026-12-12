@@ -463,6 +463,7 @@ const LAYAR_JADI = {
   tugas:    ["layar-tugas",    () => bukaTugas()],     // js/tugas.js (pengurus)
   kalender: ["layar-kalender", () => bukaKalenderUmum()], // js/tugas.js (semua orang)
   notulen:  ["layar-notulen",  () => bukaNotulen()],   // js/notulen.js (pengurus)
+  arsip:    ["layar-arsip",    () => bukaArsip()],     // js/arsip.js (pengurus)
   log:   ["layar-log",   () => bukaLog()],   // js/admin.js
   admin: ["layar-admin", () => bukaAdmin()], // js/admin.js
 };
@@ -584,6 +585,7 @@ async function mulaiWebsite() {
   pasangAbsensi();     // modul Absensi + halaman absen peserta (js/absensi.js)
   pasangTugas();       // modul Tugas + Kalender (js/tugas.js)
   pasangNotulen();     // modul Notulen (js/notulen.js)
+  pasangArsip();       // modul Arsip (js/arsip.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status

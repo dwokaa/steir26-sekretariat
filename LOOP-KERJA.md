@@ -4,7 +4,7 @@ Kamu sedang bekerja sendiri tanpa Deo. Satu iterasi = satu potong pekerjaan yang
 dan dicatat. Jangan minta izin apa pun ke Deo. Kalau terhambat, catat lalu kerjakan hal lain.
 
 ## Langkah setiap iterasi (urut)
-1. `git pull --rebase` dulu. Baca `CLAUDE.md` (bagian "Cara kerja" dan "Keputusan tambahan") dan `PERTANYAAN-UNTUK-DEO.md`.
+1. `git pull --rebase` dulu. Baca `CLAUDE.md` (bagian "Cara kerja", "Status SQL di Supabase", dan "Keputusan tambahan") dan `PERTANYAAN-UNTUK-DEO.md`.
 2. Cek apakah Deo sudah menjawab pertanyaan atau menambah file baru di `referensi/` (misalnya arsip surat angkatan 25).
    Kalau ada, prioritaskan itu dulu: terapkan jawabannya, dan pelajari format arsip untuk memperbaiki template modul Surat.
    File di `referensi/pribadi/` boleh dibaca, tapi isinya JANGAN pernah di-commit atau disalin ke repo/website.

@@ -213,4 +213,13 @@ const DATA_CONTOH = {
       { teks: "Hubungi anggota dengan kehadiran rendah", pic: "Nadia", tenggat: "" },
     ],
   },
+
+  // ----- Arsip (tabel berkas) -----
+  berkas: [
+    { id: 1, nama: "Surat Peminjaman Aula Barat.pdf", kategori: "Surat keluar", angkatan: "2026", keterangan: "023/STEI-R/XII/2026", path: "contoh/1.pdf", tipe: "application/pdf", ukuran: 182000, ukuran_asli: 182000, dibuat: tanggalGeser(-2) + "T10:00:00Z" },
+    { id: 2, nama: "Proposal Malam Keakraban.pdf", kategori: "Proposal", angkatan: "2026", keterangan: null, path: "contoh/2.pdf", tipe: "application/pdf", ukuran: 1840000, ukuran_asli: 1840000, dibuat: tanggalGeser(-6) + "T10:00:00Z" },
+    { id: 3, nama: "LPJ Makrab 2025.pdf", kategori: "LPJ", angkatan: "2025", keterangan: "warisan angkatan 2025", path: "contoh/3.pdf", tipe: "application/pdf", ukuran: 3100000, ukuran_asli: 3100000, dibuat: tanggalGeser(-20) + "T10:00:00Z" },
+    { id: 4, nama: "Foto Gathering.jpg", kategori: "Dokumentasi", angkatan: "2026", keterangan: "Lapangan Saraga", path: "contoh/4.jpg", tipe: "image/jpeg", ukuran: 640000, ukuran_asli: 4200000, dibuat: tanggalGeser(-7) + "T12:00:00Z" },
+    { id: 5, nama: "RAB Gathering.xlsx", kategori: "RAB", angkatan: "2026", keterangan: null, path: "contoh/5.xlsx", tipe: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ukuran: 24000, ukuran_asli: 24000, dibuat: tanggalGeser(-9) + "T12:00:00Z" },
+  ],
 };

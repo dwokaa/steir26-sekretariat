@@ -4,23 +4,23 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026, iterasi loop 3
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 4
 
 **Selesai sejak rekap terakhir** (bisa dicoba di website)
-- Menu **Notulen** (SAVE FILE): template lengkap (info rapat, peserta, agenda, pembahasan, keputusan, action item, catatan), pencarian isi notulen, tombol **SALIN UNTUK WA** (format tebal/miring WhatsApp). Khusus pengurus. Aktif setelah PR 3.
-- **AMBIL PESERTA**: pilih sesi absensi → daftar hadir & izin terisi otomatis (nama dari data anggota).
-- **Action item → tugas**: tombol "→ TUGAS" membuat tugas di modul Tugas (internal, kategori Notulen).
-- **Draf dengan AI**: tempel transkrip rapat → agenda, pembahasan, keputusan, action item terisi. Ada 2 cara: (a) otomatis lewat Edge Function `draf-notulen` (butuh kunci API Anthropic, berbayar, lihat **N1**), atau (b) **gratis**: tombol SALIN PROMPT → tempel di claude.ai → tempel jawabannya kembali.
+- ✅ Terdeteksi dari website: **modul-absensi.sql** dan **modul-tugas.sql** sudah terpasang. Terima kasih!
+- Menu **Arsip** (VAULT): unggah banyak file sekaligus, 10 kategori sesuai BRIEF (kotak "inventaris" dengan jumlah berkas), filter angkatan (untuk arsip warisan), pencarian, UNDUH, HAPUS. Khusus pengurus. Aktif setelah PR 1.
+- **Kompresi foto otomatis** sebelum unggah: foto diperkecil ke maks 2000 px (contoh uji: 2,6 MB → 122 KB). PDF diunggah apa adanya (lihat **R1**).
+- **Indikator kuota**: bar storage x / 1 GB (hijau → kuning ≥75% → merah ≥90%), termasuk gambar tanda tangan.
+- **Semua 6 modul BRIEF sudah dibuat** (Surat, Anggota, Absensi, Tugas, Notulen, Arsip). Iterasi berikutnya: perapian & perbaikan.
 
 **PR untuk Deo (urut)**
-1. **Pasang modul Absensi (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-absensi.sql` → **Run** → harus "Success. No rows returned".
-2. **Pasang modul Tugas (±1 menit):** sama, file `supabase/modul-tugas.sql`.
-3. **Pasang modul Notulen (±1 menit):** sama, file `supabase/modul-notulen.sql`. Urutan 1–3 bebas; semuanya sudah diuji Claude di Postgres lokal.
-4. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi & "ambil peserta" butuh data ini.
-5. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
-6. **(Opsional, hanya kalau N1 = B)** Pasang draf AI otomatis: lihat README bagian "Modul Notulen". Kunci API diketik sendiri di Terminal, **jangan** ditempel ke chat.
-7. **Tes RESET PW:** tunggu ada akun kedua, lalu reset password akun itu dari menu Admin.
-8. **Jawab pertanyaan** di bawah kapan saja. Paling penting: **V1** (font angka), **N1** (AI berbayar atau gratis), **S1** (nomor surat terakhir), **U1** (admin kedua), **T1** (alur birokrasi asli).
+1. **Pasang modul Notulen & Arsip (±2 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-notulen.sql` → **Run**. Ulangi untuk `supabase/modul-arsip.sql`. Keduanya harus "Success. No rows returned"; keduanya sudah diuji Claude di Postgres lokal.
+2. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi & "ambil peserta" butuh data ini.
+3. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
+4. **Coba arsip (±2 menit, setelah PR 1):** Arsip → + UNGGAH BERKAS → pilih 1 PDF + 1 foto → UNGGAH → lalu UNDUH lagi. Kalau gagal, kirim ss.
+5. **(Opsional, hanya kalau N1 = B)** Pasang draf AI otomatis: lihat README bagian "Modul Notulen". Kunci API diketik sendiri di Terminal, **jangan** ditempel ke chat.
+6. **Tes RESET PW:** tunggu ada akun kedua, lalu reset password akun itu dari menu Admin.
+7. **Jawab pertanyaan** di bawah kapan saja. Paling penting: **V1** (font angka), **N1** (AI berbayar/gratis), **S1** (nomor surat terakhir), **U1** (admin kedua), **R2** (arsip warisan).
 
 **Catatan**
 - ✅ Sudah selesai: Vercel live, akun admin `dwdeo.oka`, modul-surat.sql terpasang (5 template, bucket ttd, 37 policy).
@@ -31,6 +31,16 @@
 - **U1. Admin kedua:** siapa? Sebaiknya ada, supaya ada yang bisa mereset password admin lain.
 - **V1. Font angka.** Di Pixelify Sans ukuran kecil, angka 2 mirip 8 dan 5 mirip S (tanggal & NIM salah baca). Sekarang angka 0–9 di seluruh website pakai Silkscreen (font pixel lain, lebih jelas tapi lebih lebar).
   - A. Pakai Silkscreen untuk semua angka ⭐ (sekarang begini)  B. Silkscreen hanya untuk angka kecil; angka besar Party Stats tetap Pixelify  C. Kembali ke Pixelify semua
+
+---
+
+## ❓ Pertanyaan modul Arsip
+
+**R1. Kompres PDF.** Kompres PDF di browser tidak bisa dibuat dengan andal tanpa pustaka besar. Sekarang PDF diunggah apa adanya (maks 50 MB per file).
+- A. Biarkan; PDF besar dikompres dulu di ilovepdf.com / Smallpdf sebelum diunggah ⭐  B. Coba buat kompres PDF di website (hasil kecil untuk PDF hasil scan)
+
+**R2. Arsip warisan angkatan sebelumnya** (BRIEF). Di mana filenya (Google Drive siapa / folder apa)? Mau diunggah sendiri lewat menu Arsip (isi kolom Angkatan, misalnya "2025"), atau Claude bantu memilah dulu dari folder di laptop?
+- A. Deo unggah sendiri lewat website ⭐  B. Claude pilah dulu dari folder lokal (Deo sebutkan foldernya; file berisi NIM/HP tetap tidak di-commit)
 
 ---
 

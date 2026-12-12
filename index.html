@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/absensi.css">
   <link rel="stylesheet" href="css/tugas.css">
   <link rel="stylesheet" href="css/notulen.css">
+  <link rel="stylesheet" href="css/arsip.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -961,6 +962,63 @@
           </section>
         </div>
 
+        <!-- ===================== ARSIP / VAULT (js/arsip.js, khusus pengurus) ===================== -->
+        <div id="layar-arsip" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">VAULT <small>Arsip berkas angkatan: unggah, cari, unduh</small></h2>
+
+            <div id="arsip-terkunci" class="panel layar-segera" hidden>
+              <div id="sprite-arsip-kunci" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">KHUSUS PENGURUS</p>
+                <p class="teks-isi">Arsip berisi surat, proposal, LPJ, dan data angkatan. Silakan masuk dengan akun pengurus.</p>
+                <div class="aksi-surat"><button id="arsip-tombol-masuk" class="tombol tombol-biru" type="button">MASUK</button></div>
+              </div>
+            </div>
+
+            <div id="arsip-isi" hidden>
+              <p id="arsip-belum" class="panel teks-isi" hidden>⚠ Arsip belum dipasang di database. Jalankan <code>supabase/modul-arsip.sql</code> di Supabase.</p>
+
+              <!-- Indikator kuota storage (paket gratis 1 GB) -->
+              <div id="kuota-arsip" class="panel kuota-arsip">
+                <div class="kepala-kuota"><b>STORAGE</b> <span id="teks-kuota">...</span></div>
+                <div class="bar-kuota"><span id="isi-kuota"></span></div>
+                <p id="ket-kuota" class="teks-kecil"></p>
+              </div>
+
+              <!-- Kategori (slot inventaris) -->
+              <div id="slot-kategori" class="slot-kategori" role="group" aria-label="Filter kategori"></div>
+
+              <div id="alat-arsip" class="panel alat-agenda">
+                <label class="kolom cari-surat">Cari <input id="a-cari" type="search" placeholder="nama berkas, keterangan..."></label>
+                <label class="kolom">Angkatan <select id="a-angkatan"><option value="">Semua</option></select></label>
+                <button id="arsip-unggah" class="tombol tombol-hijau" type="button">+ UNGGAH BERKAS</button>
+              </div>
+
+              <!-- Form unggah -->
+              <form id="form-arsip" class="panel form-surat" hidden novalidate>
+                <p class="judul-segera">UNGGAH BERKAS</p>
+                <label class="kolom">Pilih file (boleh banyak sekaligus, maks 50 MB per file) <input id="ar-file" type="file" multiple></label>
+                <div class="grid-isian">
+                  <label class="kolom">Kategori * <select id="ar-kategori"></select></label>
+                  <label class="kolom">Angkatan <input id="ar-angkatan" list="daftar-angkatan" value="2026" maxlength="10"></label>
+                  <label class="kolom">Keterangan <input id="ar-keterangan" maxlength="200" placeholder="opsional"></label>
+                </div>
+                <label class="centang-kolom"><input id="ar-kompres" type="checkbox" checked> Kompres foto/gambar sebelum unggah (hemat kuota)</label>
+                <ul id="ar-antrean" class="antrean-unggah"></ul>
+                <p id="pesan-arsip" class="pesan-error" role="alert"></p>
+                <div class="aksi-surat">
+                  <button id="arsip-batal" class="tombol" type="button">TUTUP</button>
+                  <button id="arsip-kirim" class="tombol tombol-hijau" type="submit">UNGGAH</button>
+                </div>
+                <datalist id="daftar-angkatan"></datalist>
+              </form>
+
+              <div class="panel"><div id="daftar-arsip"></div></div>
+            </div>
+          </section>
+        </div>
+
         <!-- ===================== KALENDER / WORLD MAP (js/tugas.js, terbuka untuk semua) ===================== -->
         <div id="layar-kalender" hidden>
           <section class="bagian">
@@ -995,6 +1053,7 @@
                     <option value="sesi_absen">Sesi absen</option>
                     <option value="template_checklist">Template checklist</option>
                     <option value="notulen">Notulen</option>
+                    <option value="berkas">Arsip</option>
                     <option value="anggota">Anggota</option>
                     <option value="anggota_sensitif">Anggota (sensitif)</option>
                     <option value="profiles">Akun</option>
@@ -1154,6 +1213,7 @@
   <script src="js/absensi.js"></script>
   <script src="js/tugas.js"></script>
   <script src="js/notulen.js"></script>
+  <script src="js/arsip.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>

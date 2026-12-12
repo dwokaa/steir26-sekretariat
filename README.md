@@ -40,6 +40,7 @@ js/anggota.js           modul Anggota (Party Roster) + form isi data
 js/absensi.js           modul Absensi (Check-in) + halaman absen peserta
 js/tugas.js             modul Tugas (Quest Board) + Kalender (World Map)
 js/notulen.js           modul Notulen (Save File) + draf AI
+js/arsip.js             modul Arsip (Vault) + kompresi foto + kuota
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -115,6 +116,14 @@ Jalankan `supabase/modul-notulen.sql` di SQL Editor. Notulen hanya bisa dibaca p
   supabase functions deploy draf-notulen
   ```
   Tanpa langkah ini, tombol AI memberi tahu "AI belum dipasang" dan cara gratis (SALIN PROMPT → claude.ai) tetap bisa dipakai.
+
+## Modul Arsip
+
+Jalankan `supabase/modul-arsip.sql` di SQL Editor. File ini membuat tabel `berkas`, bucket privat `arsip` (maks 50 MB per file), dan fungsi kuota `pemakaian_storage()`. Arsip hanya untuk pengurus.
+
+- Unggah banyak file sekaligus, 10 kategori, filter angkatan (arsip warisan), pencarian, unduh, dan hapus.
+- Foto dikompres di browser sebelum diunggah. PDF diunggah apa adanya.
+- Bar kuota menghitung semua file di Storage (termasuk tanda tangan) terhadap batas 1 GB paket gratis.
 
 ## Deploy ke Vercel
 
