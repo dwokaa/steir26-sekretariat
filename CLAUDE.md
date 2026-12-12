@@ -90,7 +90,9 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   (Pixelify Sans: 2 mirip 8, 5 mirip S). Font stack di CSS: "Angka Pixel", "Pixelify Sans", monospace.
 - Tes SQL lokal: brew postgresql@16 + scratchpad/pg-mulai.sh (tiruan auth/storage Supabase).
 - 12 Des 2026 sore: semua jawaban Deo diterapkan (absensi lokasi, anggota sensitif, surat .docx & nomor, pengingat email,
-  profil NIM & email). Berikutnya: Kelola Beranda (pengumuman/agenda/Party Stats belum bisa diisi dari website).
+  profil NIM & email).
+- 12 Des 2026: EDIT MODE (#kelola, js/kelola.js): pengurus mengelola pengumuman, agenda, Party Stats. Tab modul di HP
+  sekarang wrap. Berikutnya: hotbar HP, keadaan kosong, cari bug, lalu fitur "nanti" BRIEF.
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.
