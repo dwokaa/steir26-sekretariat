@@ -136,6 +136,10 @@ Jalankan `supabase/modul-arsip.sql` di SQL Editor. File ini membuat tabel `berka
 
 Tombol 🔍 di bar atas (atau Ctrl+K / tombol "/") membuka satu kotak cari untuk semua modul. Guest hanya mencari data publik. Kodenya ada di `js/cari.js`. Sumber data per modul diatur di daftar `SUMBER_CARI`, jadi modul baru cukup ditambah satu entri.
 
+## Cache gambar (vercel.json)
+
+File di `assets/` disimpan browser selama 1 hari (lalu diperbarui diam-diam di latar), supaya kunjungan berikutnya lebih cepat. Kalau mengganti gambar dan ingin langsung terlihat oleh semua orang, beri nama file baru (misalnya `logo-v2.png`). File `js/` dan `css/` tidak di-cache lama, jadi perubahan kode langsung tayang.
+
 ## Halaman Tentang
 
 `/#tentang` (tautan di kaki halaman) adalah halaman publik tanpa login: makna logo, 4 pilar jurusan dengan karakternya, filosofi warna, dan tipografi, diambil dari brosur karya Dena Nathania Calya. Teksnya langsung di `index.html` (cari `layar-tentang`), jadi bisa diubah tanpa database.
