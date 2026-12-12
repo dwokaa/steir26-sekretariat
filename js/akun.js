@@ -71,23 +71,18 @@ function bukaUlangLayar() {
 
 function perbaruiBarPengguna() {
   if (typeof perbaruiLonceng === "function") perbaruiLonceng(); // lonceng ikut login/keluar (js/notifikasi.js)
-  const nama = document.querySelector(".nama-pengguna");
-  const tombol = $("tombol-masuk");
-  const avatar = $("avatar-pengguna");
+  const login = !!profilSaya;
 
   // Menu Admin hanya untuk admin (pratinjau: tampil supaya bisa dicoba)
   $("menu-admin").hidden = !(MODE_PRATINJAU || profilSaya?.role === "admin");
 
-  if (!profilSaya) {
-    nama.textContent = "GUEST";
-    tombol.textContent = "MASUK";
-    avatar.hidden = true;
-    return;
-  }
-  nama.textContent = profilSaya.display_name + (profilSaya.role === "menunggu" ? " (menunggu)" : "");
-  tombol.textContent = "KELUAR";
-  avatar.src = `assets/characters/${profilSaya.avatar}/${profilSaya.avatar}-avatar-1x.png`;
-  avatar.hidden = false;
+  // Guest: tulisan GUEST + tombol MASUK. Login: tombol profil (avatar + nama); KELUAR ada di dalam dialog profil.
+  $("label-guest").hidden = login;
+  $("tombol-masuk").hidden = login;
+  $("tombol-profil").hidden = !login;
+  if (!login) return;
+  $("nama-profil").textContent = profilSaya.display_name + (profilSaya.role === "menunggu" ? " (menunggu)" : "");
+  $("avatar-pengguna").src = `assets/characters/${profilSaya.avatar}/${profilSaya.avatar}-avatar-1x.png`;
 }
 
 // Layar khusus untuk akun yang belum disetujui

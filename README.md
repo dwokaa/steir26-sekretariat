@@ -43,6 +43,7 @@ js/notulen.js           modul Notulen (Save File) + draf AI
 js/arsip.js             modul Arsip (Vault) + kompresi foto + kuota
 js/cari.js              pencarian global (Ctrl+K)
 js/notifikasi.js        lonceng notifikasi
+js/profil.js            dialog profil & ganti password
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -130,6 +131,10 @@ Jalankan `supabase/modul-arsip.sql` di SQL Editor. File ini membuat tabel `berka
 ## Pencarian global
 
 Tombol 🔍 di bar atas (atau Ctrl+K / tombol "/") membuka satu kotak cari untuk semua modul. Guest hanya mencari data publik. Kodenya ada di `js/cari.js`. Sumber data per modul diatur di daftar `SUMBER_CARI`, jadi modul baru cukup ditambah satu entri.
+
+## Profil
+
+Klik avatar + nama di kanan atas (setelah login): ganti nama tampilan, avatar karakter, dan password sendiri (`js/profil.js`). Username, role, dan jabatan hanya bisa diubah admin; ini dijaga trigger `jaga_profil` di database.
 
 ## Notifikasi lonceng
 

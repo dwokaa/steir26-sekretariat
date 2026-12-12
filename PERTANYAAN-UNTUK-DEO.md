@@ -4,20 +4,19 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026, iterasi loop 7
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 8
 
 **Selesai sejak rekap terakhir** (bisa dicoba di website)
-- **Notifikasi lonceng 🔔** (fitur wajib BRIEF) muncul di bar atas setelah login: angka merah = belum dibaca, klik notifikasi → langsung ke modulnya, ada TANDAI DIBACA. Dicek ulang otomatis tiap 60 detik. Isinya dibuat otomatis oleh `supabase/modul-notifikasi.sql` (PR 2): akun baru (ke admin), akun disetujui, jadi PIC tugas, surat perlu/sudah disetujui, izin absensi.
-- **Pencarian global** (iterasi sebelumnya): tombol 🔍 atau **Ctrl+K**.
-- Bar atas dirapikan untuk 4 ikon: di laptop ≤1366 px teks "XP %" disembunyikan (bar XP tetap), di HP kata "QUEST" disembunyikan (angka tetap).
-- Berikutnya: **edit profil & avatar** (fitur wajib BRIEF terakhir yang belum ada).
+- **Profil & avatar** (fitur wajib BRIEF terakhir): setelah login, klik **avatar + namamu** di kanan atas → ganti nama tampilan, pilih avatar karakter (Ganesha/EP/ET/EL/EB), **ganti password sendiri**, atau KELUAR AKUN. Tombol KELUAR pindah ke dalam dialog ini.
+- **Notifikasi lonceng 🔔** sekarang aktif penuh (SQL-nya sudah dipasang Claude chat): akun baru, akun disetujui, jadi PIC tugas, surat perlu/sudah disetujui, izin absensi.
+- ~~Pasang modul-arsip.sql & modul-notifikasi.sql~~ ✅ sudah terpasang 12 Des 12:40.
+- **Semua fitur wajib BRIEF sudah ada.** Berikutnya: perapian (mobile, aksesibilitas) & perbaikan dari jawabanmu.
 
 **PR untuk Deo (urut)**
-1. **Pasang modul Arsip (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-arsip.sql` → **Run** → harus "Success. No rows returned". Sudah diuji Claude di Postgres lokal. (File ini sekarang sudah ada di GitHub.)
-2. **Pasang notifikasi (±1 menit):** sama seperti PR 1, file `supabase/modul-notifikasi.sql` (sudah diuji Claude di Postgres lokal).
-3. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi & "ambil peserta" butuh data ini.
+1. **Coba profil (±1 menit):** login → klik avatar di kanan atas → ganti avatar → SIMPAN. Kalau gagal, kirim ss.
+2. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi & "ambil peserta" butuh data ini.
 3. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
-4. **Coba arsip (±2 menit, setelah PR 1):** Arsip → + UNGGAH BERKAS → pilih 1 PDF + 1 foto → UNGGAH → lalu UNDUH lagi. Kalau gagal, kirim ss.
+4. **Coba arsip (±2 menit):** Arsip → + UNGGAH BERKAS → pilih 1 PDF + 1 foto → UNGGAH → lalu UNDUH lagi. Kalau gagal, kirim ss.
 5. **(Opsional, hanya kalau N1 = B)** Pasang draf AI otomatis: lihat README bagian "Modul Notulen". Kunci API diketik sendiri di Terminal, **jangan** ditempel ke chat.
 6. **Tes RESET PW:** tunggu ada akun kedua, lalu reset password akun itu dari menu Admin.
 7. **Jawab pertanyaan** di bawah kapan saja. Paling penting: **V1** (font angka), **N1** (AI berbayar/gratis), **S1** (nomor surat terakhir), **U1** (admin kedua), **R2** (arsip warisan).

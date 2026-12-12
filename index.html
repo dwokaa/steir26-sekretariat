@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/arsip.css">
   <link rel="stylesheet" href="css/cari.css">
   <link rel="stylesheet" href="css/notifikasi.css">
+  <link rel="stylesheet" href="css/profil.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -91,8 +92,12 @@
         <img src="assets/icons/day-mode-32.png" width="32" height="32" alt="">
       </button>
       <span class="pengguna">
-        <img id="avatar-pengguna" class="avatar-pengguna" src="" width="36" height="36" alt="" hidden>
-        <span class="nama-pengguna">GUEST</span>
+        <span id="label-guest" class="nama-pengguna">GUEST</span>
+        <!-- Saat login: avatar + nama, klik untuk membuka PROFIL (js/profil.js) -->
+        <button id="tombol-profil" class="tombol-profil" type="button" aria-label="Profil saya" hidden>
+          <img id="avatar-pengguna" class="avatar-pengguna" src="" width="36" height="36" alt="">
+          <span id="nama-profil" class="nama-pengguna"></span>
+        </button>
         <button id="tombol-masuk" class="tombol tombol-biru tombol-kecil" type="button">MASUK</button>
       </span>
     </header>
@@ -1201,6 +1206,42 @@
   </dialog>
 
   <!-- Dialog reset password (panel admin) -->
+  <!-- Profil saya (js/profil.js) -->
+  <dialog id="dialog-profil" class="panel dialog-rpg" aria-labelledby="judul-profil">
+    <form id="form-profil" novalidate>
+      <p id="judul-profil" class="judul-segera">PROFIL</p>
+      <div class="kepala-profil">
+        <div id="sprite-profil" class="sprite" role="img" aria-label="Avatar karakter"></div>
+        <div>
+          <b id="pf-username"></b>
+          <p id="pf-peran" class="catatan-kecil"></p>
+        </div>
+      </div>
+      <label class="kolom">Nama tampilan <input id="pf-nama" maxlength="40" autocomplete="nickname"></label>
+      <p class="catatan-kecil">Nama ini dipakai untuk mencocokkan kolom PIC tugas (dan notifikasinya).</p>
+      <fieldset class="pilih-avatar">
+        <legend>Avatar</legend>
+          <label><input type="radio" name="pf-avatar" value="ganesha"><img src="assets/characters/ganesha/ganesha-avatar-1x.png" alt="Ganesha"></label>
+          <label><input type="radio" name="pf-avatar" value="ep"><img src="assets/characters/ep/ep-avatar-1x.png" alt="EP"></label>
+          <label><input type="radio" name="pf-avatar" value="et"><img src="assets/characters/et/et-avatar-1x.png" alt="ET"></label>
+          <label><input type="radio" name="pf-avatar" value="el"><img src="assets/characters/el/el-avatar-1x.png" alt="EL"></label>
+          <label><input type="radio" name="pf-avatar" value="eb"><img src="assets/characters/eb/eb-avatar-1x.png" alt="EB"></label>
+      </fieldset>
+      <details class="ganti-password">
+        <summary>GANTI PASSWORD</summary>
+        <label class="kolom">Password baru (minimal 8 karakter) <input id="pf-pw" type="password" autocomplete="new-password" minlength="8"></label>
+        <label class="kolom">Ulangi password baru <input id="pf-pw2" type="password" autocomplete="new-password" minlength="8"></label>
+      </details>
+      <p id="pesan-profil" class="pesan-error" role="alert"></p>
+      <div class="tombol-dialog">
+        <button id="profil-keluar" class="tombol tombol-merah" type="button">KELUAR AKUN</button>
+        <span class="pengisi"></span>
+        <button id="profil-tutup" class="tombol" type="button">TUTUP</button>
+        <button id="profil-simpan" class="tombol tombol-hijau" type="submit">SIMPAN</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Pencarian global (js/cari.js) -->
   <dialog id="dialog-cari" class="panel dialog-rpg dialog-cari" aria-labelledby="judul-cari">
     <p id="judul-cari" class="judul-segera">CARI DI SEMUA MODUL</p>
@@ -1244,6 +1285,7 @@
   <script src="js/arsip.js"></script>
   <script src="js/cari.js"></script>
   <script src="js/notifikasi.js"></script>
+  <script src="js/profil.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>

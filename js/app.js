@@ -589,6 +589,7 @@ async function mulaiWebsite() {
   pasangArsip();       // modul Arsip (js/arsip.js)
   pasangCari();        // pencarian global (js/cari.js)
   pasangNotifikasi();  // lonceng notifikasi (js/notifikasi.js)
+  pasangProfil();      // dialog profil (js/profil.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status
