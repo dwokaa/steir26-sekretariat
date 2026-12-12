@@ -4,7 +4,7 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026, iterasi loop 13 (internet putus)
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 14 (pesan error ramah)
 
 **Selesai sejak rekap terakhir** (sudah tayang di website)
 - **Absensi baru (B1):** QR berganti 30 detik dihapus. Sesi punya jam dibuka–ditutup + titik lokasi (GPS HP atau **PILIH DI PETA**) + radius 100 m. Peserta absen lewat link/QR statis; di luar radius atau izin lokasi ditolak = tetap tercatat tapi **TIDAK VALID**, dan pengurus bisa mengubahnya. Rekap & Excel ikut menandai. Sesi **Pengurus** sekarang punya rekap sendiri (B3: isi NIM di dialog PROFIL).
@@ -23,6 +23,7 @@
 - **Lebih cepat dimuat:** logo hero 268 → 205 KB tanpa mengubah satu piksel pun, logo dimuat paling dulu, dan gambar di-cache browser 1 hari (`vercel.json`).
 - **Teks/URL sangat panjang tidak lagi merusak tampilan:** misalnya link Google Form panjang di pengumuman atau nama lengkap yang panjang sekarang turun ke baris baru, di semua layar (HP & laptop).
 - **Internet putus:** muncul pita merah "KONEKSI TERPUTUS" / "DATA GAGAL DIMUAT" + tombol MUAT ULANG (dulu beranda kosong seolah memang tidak ada isinya). Beranda juga lebih cepat tampil karena 4 tabelnya sekarang diambil bersamaan.
+- **Pesan error lebih jelas:** saat menyimpan gagal, tidak ada lagi pesan teknis seperti "Failed to fetch" atau "row-level security". Gantinya misalnya "Gagal tersambung ke server. Cek internetmu" atau "Kamu tidak punya izin untuk ini". Berlaku juga di halaman absen peserta.
 
 **PR untuk Deo (urut)**
 1. **Pasang 4 migrasi SQL (±3 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi file → **Run** → harus "Success". Urutannya:
@@ -39,7 +40,7 @@
 8. **Tes RESET PW (±2 menit):** sekarang ada 2 admin (kamu & Than `nathan_aria`): reset password salah satu akun dari menu Admin, lalu coba login.
 
 **Berikutnya (dikerjakan loop, urut)**
-1. Semua fitur BRIEF (wajib + "nanti") sudah ada. Berikutnya: rapikan kode yang tidak terpakai, lalu pesan error yang lebih ramah saat menyimpan gagal (misalnya "Failed to fetch").
+1. Semua fitur BRIEF (wajib + "nanti") sudah ada. Berikutnya: loop menunggu hasil PR-mu (terutama PR 1: migrasi SQL). Sambil menunggu: uji ulang semua modul dengan data contoh dan perapian kecil. Kode tidak terpakai sudah dicek: tidak ada.
 
 **Catatan**
 - ✅ Semua SQL modul (schema, policies, surat, anggota, absensi, tugas, notulen, arsip, notifikasi) sudah terpasang.
