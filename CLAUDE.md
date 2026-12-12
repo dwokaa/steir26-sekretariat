@@ -93,6 +93,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 12 Des 2026 12:43: Deo menjawab banyak pertanyaan (N1, T1–T3, B1, B3, B4, A1–A5, S1–S8). Detail dan instruksinya ada di bagian "✅ JAWABAN DEO" di PERTANYAAN-UNTUK-DEO.md. Perubahan terbesar: absensi TANPA QR berganti; diganti waktu buka/tutup + validasi radius lokasi. Form #isi-data dimatikan.
 - 12 Des 2026: WEBSITE LIVE di https://steir26-sekretariat.vercel.app (Vercel, auto-deploy dari branch main). Supabase ref rrhhtuvxtygpnwnkpqno. schema.sql, policies.sql, modul-surat.sql, dan Edge Function reset-password sudah terpasang (dikerjakan Claude chat). Admin pertama: username 'dwdeo.oka' (sudah role admin).
 - 11 Des 2026 (Review 3): Website TIDAK boleh terpotong/berbentuk kotak sempit di tengah. Pakai lebar penuh
   layar (tanpa max-width 1240 yang menyisakan sisi kosong), tidak ada elemen yang terpotong di laptop maupun HP.

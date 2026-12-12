@@ -33,6 +33,55 @@
 
 ---
 
+## ✅ JAWABAN DEO (12 Des 2026, 12:43): TERAPKAN DI ITERASI BERIKUTNYA (prioritas tinggi)
+Dicatat oleh Claude chat. Setelah diterapkan, pindahkan ke "Keputusan tambahan" di CLAUDE.md dan hapus pertanyaan yang sudah terjawab dari file ini.
+
+**Notulen**
+- N1 = A: cara gratis dulu (SALIN PROMPT → claude.ai → tempel jawaban). Jangan pasang API berbayar.
+
+**Tugas**
+- T1: Deo mengubah sendiri template checklist di tab TEMPLATE CHECKLIST. Claude tidak perlu mengubah alurnya.
+- T2 = A: tugas baru default tampil di beranda, kecuali dicentang INTERNAL.
+- T3 = B: siapkan pengingat lewat email. Catatan: akun login memakai email semu @steir26.local, jadi perlu kolom email asli (opsional) di profil, dan layanan kirim email (misalnya Resend, gratis) + Edge Function. Siapkan kodenya dulu. Pendaftaran akun Resend dan pemasangan secret masuk PR Deo.
+
+**Absensi**
+- B1 (diganti total oleh Deo): HAPUS mekanisme QR yang berganti tiap 30 detik. Gantinya:
+  - Setiap sesi punya **waktu buka dan waktu tutup**. Di luar jam itu, absen ditolak.
+  - Pengurus memilih **titik lokasi + radius (meter)**, misalnya dari lokasi HP saat membuat sesi atau dari peta.
+  - Peserta absen lewat link/QR statis sesi itu. Lokasi peserta dicatat.
+  - Di rekap, kehadiran ditandai **VALID** kalau di dalam radius dan **TIDAK VALID** kalau di luar radius atau lokasinya tidak diizinkan. Pengurus tetap bisa mengubah statusnya manual.
+  - B2 tidak berlaku lagi. Fungsi token/kode_jendela boleh dihapus lewat file SQL migrasi baru (bukan mengedit file lama yang sudah terpasang).
+- B3 = B: tambah kolom NIM di profil pengurus supaya sesi pengurus bisa direkap.
+- B4 = A: link izin tetap terbuka seperti sekarang.
+
+**Anggota**
+- A1 = A: hanya admin yang boleh menghapus anggota.
+- A2 = B: tanggal lahir dan alamat Jatinangor ikut dipindah ke data sensitif (khusus admin).
+- A3 = B: MATIKAN form isi data mandiri (#isi-data). Data hanya lewat impor Google Form. Fungsi isi_data_mandiri dicabut aksesnya untuk anon lewat SQL migrasi baru.
+- A4 = A: NIM tetap wajib 8 angka.
+- A5 = A: foto cukup disimpan sebagai tautan.
+
+**Surat**
+- S1 = A: lanjut dari arsip. Deo belum menyebut angkanya. ASUMSI: nomor terakhir 023, jadi nomor berikutnya 024. Buat SQL satu baris untuk itu sebagai PR, dan minta Deo mengonfirmasi angkanya di rekap.
+- S2 = B: bulan & tahun di nomor diambil dari hari ketika tombol AMBIL NOMOR ditekan.
+- S3 = A: mail merge memakai satu nomor untuk semua penerima.
+- S4 = A: yang menyetujui surat adalah admin.
+- S5 = A: kop tetap seperti sekarang. Alamat kop belum dikonfirmasi, jadi tetap tanyakan di rekap.
+- S6 = B: buat file `.docx` asli dengan gambar tanda tangan menempel di file (library dari CDN boleh).
+- S7: menunggu arsip dari angkatan 25. Jangan tanya lagi sampai ada file baru di referensi/.
+- S8 = A: persetujuan tetap berlaku walaupun isi surat diubah.
+
+**Jawaban tambahan (12 Des 12:46)**
+- U1: admin kedua adalah **Than** (username `nathan_aria`, Wakil Ketua Angkatan). Akunnya sudah berperan admin (dicek Claude chat). Tes RESET PW sekarang bisa dilakukan antar dua admin, jadi masukkan ke PR Deo sebagai tes singkat.
+- V1 = A: Silkscreen untuk semua angka.
+- N2 = A: rekaman cukup diubah ke teks dulu (transkrip Zoom/Meet). Tidak perlu unggah audio.
+- R1 = A: PDF tidak dikompres di website. Beri petunjuk singkat ke ilovepdf.com saat file > 50 MB.
+- R2 = A: arsip warisan diunggah Deo sendiri lewat menu Arsip.
+
+**Belum dijawab (tetap pakai ⭐):** alamat kop S5, konfirmasi angka S1 (asumsi 023 → 024).
+
+---
+
 ## ❓ Pertanyaan modul Arsip
 
 **R1. Kompres PDF.** Kompres PDF di browser tidak bisa dibuat dengan andal tanpa pustaka besar. Sekarang PDF diunggah apa adanya (maks 50 MB per file).
