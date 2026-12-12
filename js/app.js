@@ -450,6 +450,7 @@ const INFO_MODUL = {
   kalender: { judul: "WORLD MAP",    sub: "Kalender", ket: "" },
   log:      { judul: "SYSTEM LOG",   sub: "Log aktivitas", ket: "" },
   admin:    { judul: "PARTY LEADER", sub: "Admin",    ket: "" },
+  kelola:   { judul: "EDIT MODE",    sub: "Kelola beranda", ket: "" },
 };
 
 // Modul yang sudah berfungsi punya layar sendiri: nama → [id layar, fungsi pembuka]
@@ -464,6 +465,7 @@ const LAYAR_JADI = {
   arsip:    ["layar-arsip",    () => bukaArsip()],     // js/arsip.js (pengurus)
   log:   ["layar-log",   () => bukaLog()],   // js/admin.js
   admin: ["layar-admin", () => bukaAdmin()], // js/admin.js
+  kelola: ["layar-kelola", () => bukaKelola()], // js/kelola.js (pengurus)
 };
 
 function bukaLayar(nama) {
@@ -588,6 +590,7 @@ async function mulaiWebsite() {
   pasangCari();        // pencarian global (js/cari.js)
   pasangNotifikasi();  // lonceng notifikasi (js/notifikasi.js)
   pasangProfil();      // dialog profil (js/profil.js)
+  pasangKelola();      // EDIT MODE: kelola beranda (js/kelola.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status

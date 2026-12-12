@@ -71,6 +71,7 @@ function bukaUlangLayar() {
 
 function perbaruiBarPengguna() {
   if (typeof perbaruiLonceng === "function") perbaruiLonceng(); // lonceng ikut login/keluar (js/notifikasi.js)
+  if (typeof perbaruiTombolKelola === "function") perbaruiTombolKelola(); // tombol ✎ KELOLA di beranda (js/kelola.js)
   const login = !!profilSaya;
 
   // Menu Admin hanya untuk admin (pratinjau: tampil supaya bisa dicoba)

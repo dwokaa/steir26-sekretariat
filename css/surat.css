@@ -246,7 +246,7 @@
 }
 
 @media (max-width: 820px) {
-  .tab-modul { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+  .tab-modul { flex-wrap: wrap; }   /* HP: tab turun ke baris baru, tidak ada yang terpotong */
   .tab-modul button { flex-shrink: 0; font-size: 14px; padding: 6px 10px 4px; }
   .dua { grid-template-columns: 1fr; }
   .template-grid { grid-template-columns: minmax(0, 1fr); }

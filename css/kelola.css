@@ -1,0 +1,17 @@
+/* ============================================================
+   kelola.css — EDIT MODE (kelola beranda) & tombol ✎ KELOLA di beranda
+   ============================================================ */
+
+/* Judul bagian beranda + tombol ✎ KELOLA di kanannya */
+.kepala-bagian { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.kepala-bagian .judul-bagian { margin-bottom: 0; }
+.kepala-bagian { margin-bottom: 14px; }
+.kepala-bagian [hidden] { display: none; }
+
+/* Daftar kosong: karakter kecil + kalimat */
+.kosong-kecil { display: flex; align-items: center; gap: 14px; }
+.kosong-kecil .sprite { flex-shrink: 0; }
+
+#daftar-kelola tr[data-id] { cursor: pointer; }
+#daftar-kelola tr[data-id]:hover, #daftar-kelola tr[data-id]:focus-visible { background: var(--sorot); outline: 2px solid var(--emas); outline-offset: -2px; }
+#isian-kelola .isi-lebar { grid-column: 1 / -1; }

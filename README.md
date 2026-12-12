@@ -44,6 +44,7 @@ js/arsip.js             modul Arsip (Vault) + kompresi foto + kuota
 js/cari.js              pencarian global (Ctrl+K)
 js/notifikasi.js        lonceng notifikasi
 js/profil.js            dialog profil & ganti password
+js/kelola.js            EDIT MODE: kelola pengumuman, agenda, Party Stats
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -134,6 +135,10 @@ Jalankan `supabase/modul-arsip.sql` di SQL Editor. File ini membuat tabel `berka
 ## Pencarian global
 
 Tombol 🔍 di bar atas (atau Ctrl+K / tombol "/") membuka satu kotak cari untuk semua modul. Guest hanya mencari data publik. Kodenya ada di `js/cari.js`. Sumber data per modul diatur di daftar `SUMBER_CARI`, jadi modul baru cukup ditambah satu entri.
+
+## Kelola beranda (EDIT MODE)
+
+Pengurus yang login melihat tombol **✎ KELOLA** di bagian Party Stats, Event Schedule, dan News Board beranda (atau buka `/#kelola`). Di sana pengumuman, agenda, dan kartu Party Stats bisa ditambah, diubah, dan dihapus (`js/kelola.js`). Tidak perlu SQL tambahan: izin menulis untuk pengurus sudah ada di `policies.sql`, dan setiap perubahan tercatat di Log. Tenggat (Quest Log) diatur di modul Tugas.
 
 ## Profil
 

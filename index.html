@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/cari.css">
   <link rel="stylesheet" href="css/notifikasi.css">
   <link rel="stylesheet" href="css/profil.css">
+  <link rel="stylesheet" href="css/kelola.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -164,7 +165,10 @@
 
           <!-- Party Stats (Ringkasan) -->
           <section class="bagian">
-            <h2 class="judul-bagian">PARTY STATS <small>Ringkasan</small></h2>
+            <div class="kepala-bagian">
+              <h2 class="judul-bagian">PARTY STATS <small>Ringkasan</small></h2>
+              <button class="tombol tombol-kecil" type="button" data-kelola="kartu" hidden>✎ KELOLA</button>
+            </div>
             <div id="daftar-kartu" class="daftar-kartu"></div>
           </section>
 
@@ -179,7 +183,10 @@
 
             <!-- Event Schedule (Agenda minggu ini) -->
             <section class="bagian">
-              <h2 class="judul-bagian">EVENT SCHEDULE <small>Agenda minggu ini</small></h2>
+              <div class="kepala-bagian">
+                <h2 class="judul-bagian">EVENT SCHEDULE <small>Agenda minggu ini</small></h2>
+                <button class="tombol tombol-kecil" type="button" data-kelola="agenda" hidden>✎ KELOLA</button>
+              </div>
               <div class="panel">
                 <ol id="daftar-agenda" class="daftar-agenda"></ol>
               </div>
@@ -188,7 +195,10 @@
 
           <!-- Pengumuman -->
           <section class="bagian">
-            <h2 class="judul-bagian">NEWS BOARD <small>Pengumuman</small></h2>
+            <div class="kepala-bagian">
+              <h2 class="judul-bagian">NEWS BOARD <small>Pengumuman</small></h2>
+              <button class="tombol tombol-kecil" type="button" data-kelola="pengumuman" hidden>✎ KELOLA</button>
+            </div>
             <div id="daftar-pengumuman" class="daftar-pengumuman"></div>
           </section>
         </div>
@@ -1017,6 +1027,44 @@
           </section>
         </div>
 
+        <!-- ===================== EDIT MODE: KELOLA BERANDA (js/kelola.js) ===================== -->
+        <div id="layar-kelola" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">EDIT MODE <small>Kelola beranda: pengumuman, agenda, Party Stats</small></h2>
+            <div id="kelola-terkunci" class="panel layar-segera" hidden>
+              <div id="sprite-kelola-kunci" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">KHUSUS PENGURUS</p>
+                <p class="teks-isi">Isi beranda hanya bisa diubah pengurus yang sudah disetujui admin.</p>
+                <button id="kelola-tombol-masuk" class="tombol tombol-biru" type="button">MASUK</button>
+              </div>
+            </div>
+            <div id="kelola-isi" hidden>
+              <div class="tab-modul" role="tablist" aria-label="Bagian beranda">
+                <button type="button" role="tab" data-tab="pengumuman" class="aktif"><img src="assets/icons/announcement-32.png" alt="">PENGUMUMAN</button>
+                <button type="button" role="tab" data-tab="agenda"><img src="assets/icons/calendar-32.png" alt="">AGENDA</button>
+                <button type="button" role="tab" data-tab="kartu"><img src="assets/icons/quest-32.png" alt="">PARTY STATS</button>
+              </div>
+              <div class="panel alat-agenda">
+                <p id="kelola-ket" class="teks-isi isi-lebar"></p>
+                <button id="kelola-baru" class="tombol tombol-hijau" type="button">+ TAMBAH</button>
+              </div>
+              <form id="form-kelola" class="panel form-surat" hidden novalidate>
+                <p id="judul-form-kelola" class="judul-segera">TAMBAH</p>
+                <div id="isian-kelola" class="grid-isian"></div>
+                <p id="pesan-kelola" class="pesan-error" role="alert"></p>
+                <div class="aksi-surat">
+                  <button id="kelola-tutup" class="tombol" type="button">TUTUP</button>
+                  <button id="kelola-hapus" class="tombol tombol-merah" type="button">HAPUS</button>
+                  <button id="kelola-simpan" class="tombol tombol-hijau" type="submit">SIMPAN</button>
+                </div>
+              </form>
+              <p class="catatan-kecil">Klik satu baris untuk mengubah atau menghapusnya. Tenggat (QUEST LOG) diatur di menu Tugas.</p>
+              <div class="panel"><div id="daftar-kelola"></div></div>
+            </div>
+          </section>
+        </div>
+
         <!-- ===================== LOG AKTIVITAS (js/admin.js) ===================== -->
         <div id="layar-log" hidden>
           <section class="bagian">
@@ -1258,6 +1306,7 @@
   <script src="js/cari.js"></script>
   <script src="js/notifikasi.js"></script>
   <script src="js/profil.js"></script>
+  <script src="js/kelola.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>
