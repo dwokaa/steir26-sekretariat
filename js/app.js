@@ -439,14 +439,22 @@ function tampilkanPengumuman() {
 
 // Nama game + keterangan Indonesia untuk tiap layar
 const INFO_MODUL = {
-  surat:    { judul: "MAIL ROOM",    sub: "Surat",    ket: "Template surat, nomor otomatis anti-bentrok, PDF/Word, dan buku agenda surat. Modul pertama yang akan dibuat di Fase D." },
+  surat:    { judul: "MAIL ROOM",    sub: "Surat",    ket: "" },
   anggota:  { judul: "PARTY ROSTER", sub: "Anggota",  ket: "Data massa STEI-R 26, impor Excel/CSV, dan fitur cek \"Belum Isi\". Data pribadi hanya untuk pengurus." },
   absensi:  { judul: "CHECK-IN",     sub: "Absensi",  ket: "QR yang berganti tiap 30 detik, cek lokasi, rekap persentase, dan ekspor." },
   tugas:    { judul: "QUEST BOARD",  sub: "Tugas",    ket: "Daftar, Kanban, kalender, prioritas ⚡, dan checklist birokrasi." },
   notulen:  { judul: "SAVE FILE",    sub: "Notulen",  ket: "Template notulen, peserta dari absensi, dan action item jadi tugas. Khusus pengurus." },
   arsip:    { judul: "VAULT",        sub: "Arsip",    ket: "Penyimpanan berkas per kategori, dengan kompresi dan indikator kuota." },
   kalender: { judul: "WORLD MAP",    sub: "Kalender", ket: "Kalender bulanan berisi tenggat dan agenda." },
-  log:      { judul: "SYSTEM LOG",   sub: "Log aktivitas", ket: "Catatan otomatis siapa mengubah apa dan kapan. Khusus pengurus." },
+  log:      { judul: "SYSTEM LOG",   sub: "Log aktivitas", ket: "" },
+  admin:    { judul: "PARTY LEADER", sub: "Admin",    ket: "" },
+};
+
+// Modul yang sudah berfungsi punya layar sendiri: nama → [id layar, fungsi pembuka]
+const LAYAR_JADI = {
+  surat: ["layar-surat", () => bukaSurat()], // js/surat.js
+  log:   ["layar-log",   () => bukaLog()],   // js/admin.js
+  admin: ["layar-admin", () => bukaAdmin()], // js/admin.js
 };
 
 function bukaLayar(nama) {
@@ -458,12 +466,13 @@ function bukaLayar(nama) {
   });
 
   const info = INFO_MODUL[nama];
-  const surat = nama === "surat"; // modul yang sudah berfungsi punya layarnya sendiri
+  const jadi = LAYAR_JADI[nama];
   $("layar-beranda").hidden = !!info;
-  $("layar-surat").hidden = !surat;
-  $("layar-modul").hidden = !info || surat;
-  if (surat) {
-    bukaSurat(); // js/surat.js
+  // Sembunyikan semua layar modul jadi, lalu tampilkan yang dipilih
+  for (const [kunci, [idLayar]] of Object.entries(LAYAR_JADI)) $(idLayar).hidden = kunci !== nama;
+  $("layar-modul").hidden = !info || !!jadi;
+  if (jadi) {
+    jadi[1]();
   } else if (info) {
     $("modul-judul").textContent = info.judul;
     $("modul-sub").textContent = info.sub;
@@ -558,6 +567,7 @@ async function mulaiWebsite() {
 
   pasangMenu();
   pasangSurat();       // tombol-tombol modul Surat (js/surat.js)
+  pasangAdmin();       // panel admin + log (js/admin.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status

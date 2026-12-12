@@ -120,4 +120,20 @@ const DATA_CONTOH = {
   ],
 
   tanda_tangan: [],
+
+  // ----- Admin & Log (tabel profiles, log) -----
+  profiles: [
+    { id: "u1", username: "deo", display_name: "Deo", jabatan: "Sekretaris Angkatan", avatar: "ganesha", role: "admin" },
+    { id: "u2", username: "nadia", display_name: "Nadia", jabatan: "Wakil Sekretaris", avatar: "et", role: "pengurus" },
+    { id: "u3", username: "raka", display_name: "Raka", jabatan: "Notulis", avatar: "el", role: "pengurus" },
+    { id: "u4", username: "salsa", display_name: "Salsa", jabatan: "", avatar: "eb", role: "menunggu" },
+  ],
+  log: [
+    { id: 6, waktu: new Date(Date.now() - 5 * 60000).toISOString(), user_id: "u1", aksi: "tambah", tabel: "surat", objek_id: "2", ringkasan: "Undangan" },
+    { id: 5, waktu: new Date(Date.now() - 50 * 60000).toISOString(), user_id: "u2", aksi: "selesai", tabel: "tenggat", objek_id: "6", ringkasan: "Upload LPJ ke arsip" },
+    { id: 4, waktu: new Date(Date.now() - 3 * 3600000).toISOString(), user_id: "u1", aksi: "ubah", tabel: "surat", objek_id: "1", ringkasan: "001/STEI-R/XII/2026 Permohonan Peminjaman Ruang" },
+    { id: 3, waktu: new Date(Date.now() - 26 * 3600000).toISOString(), user_id: "u3", aksi: "tambah", tabel: "agenda", objek_id: "4", ringkasan: "Rapat Pleno Angkatan" },
+    { id: 2, waktu: new Date(Date.now() - 30 * 3600000).toISOString(), user_id: "u2", aksi: "hapus", tabel: "pengumuman", objek_id: "9", ringkasan: "Info lama" },
+    { id: 1, waktu: new Date(Date.now() - 50 * 3600000).toISOString(), user_id: "u1", aksi: "ubah", tabel: "profiles", objek_id: "u2", ringkasan: "nadia" },
+  ],
 };

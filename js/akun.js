@@ -63,10 +63,19 @@ function pesanErrorAkun(error) {
 
 // ---------- TAMPILAN BAR PENGGUNA ----------
 
+// Setelah masuk/keluar: buka ulang layar modul yang sedang tampil (Surat, Log, Admin)
+function bukaUlangLayar() {
+  const nama = location.hash.slice(1);
+  if (LAYAR_JADI[nama]) bukaLayar(nama);
+}
+
 function perbaruiBarPengguna() {
   const nama = document.querySelector(".nama-pengguna");
   const tombol = $("tombol-masuk");
   const avatar = $("avatar-pengguna");
+
+  // Menu Admin hanya untuk admin (pratinjau: tampil supaya bisa dicoba)
+  $("menu-admin").hidden = !(MODE_PRATINJAU || profilSaya?.role === "admin");
 
   if (!profilSaya) {
     nama.textContent = "GUEST";
@@ -150,7 +159,7 @@ async function kirimFormMasuk(e) {
   await muatProfil();
   perbaruiBarPengguna();
   tampilkanQuest(); // tampilan centang bisa berubah sesuai peran
-  if (location.hash === "#surat") bukaSurat(); // buka ulang modul sesuai peran baru
+  bukaUlangLayar(); // buka ulang modul sesuai peran baru
   if (profilSaya?.role === "menunggu") tampilkanMenunggu();
 }
 
@@ -173,7 +182,7 @@ async function klikTombolAkun() {
       perbaruiBarPengguna();
       tampilkanQuest();
       dataSurat.aktif = null; // jangan tinggalkan surat terbuka setelah keluar
-      if (location.hash === "#surat") bukaSurat();
+      bukaUlangLayar();
     }
     return;
   }

@@ -11,17 +11,8 @@ Total sekitar **10 menit**. Password selalu kamu ketik sendiri. Jangan tempel pa
 **a. Deploy ke Vercel ✅ SELESAI (12 Des)**
 Website live: https://steir26-sekretariat.vercel.app (dicek Claude chat: data Supabase termuat, tanpa error console).
 
-**b. Daftar akun pertama (±1 menit)**
-Buka website live → **MASUK** → tab **DAFTAR** → username `deo`, nama tampilan bebas, pilih avatar, password minimal 8 karakter → **DAFTAR**.
-Layar "Menunggu persetujuan" yang muncul itu normal.
-Kalau muncul pesan "Username ditolak sistem login", bilang ke Claude (domain email semu `.local` perlu diganti, 1 menit).
-
-**c. Jadikan admin (±1 menit)**
-Supabase → **SQL Editor** → **New query** → tempel → **Run**:
-```sql
-update public.profiles set role = 'admin' where username = 'deo';
-```
-Setelah itu refresh website. Statusmu jadi admin.
+**b + c. Akun pertama + admin ✅ SELESAI (12 Des)**
+Deo mendaftar dengan username `dwdeo.oka` (bukan `deo`), lalu Claude chat menjadikannya admin lewat SQL Editor.
 
 **d. Pasang modul Surat ✅ SELESAI (12 Des)**
 modul-surat.sql sudah dijalankan Claude chat (cek: 5 template, bucket ttd, 37 policy).
@@ -30,11 +21,8 @@ modul-surat.sql sudah dijalankan Claude chat (cek: 5 template, bucket ttd, 37 po
 Kalau belum tersimpan di password manager, tidak apa-apa. Bisa di-reset kapan saja di **Project Settings → Database → Reset database password**. Website tidak memakai password ini.
 
 **f. Hambatan lain & catatan**
-- **Panel admin belum ada.** Menyetujui pendaftar lain sementara lewat SQL Editor:
-  ```sql
-  update public.profiles set role = 'pengurus' where username = 'USERNAME_MEREKA';
-  ```
-  Reset password: Edge Function sudah siap, tombolnya akan ada di panel admin (pekerjaan Claude berikutnya).
+- **Panel admin sudah ada** (menu **Admin**, hanya muncul untuk admin). Isinya: SETUJUI pendaftar, ubah peran & jabatan, RESET PW.
+  Peranmu sendiri sengaja tidak bisa diubah dari situ, supaya tidak terkunci tanpa sengaja.
 - **Admin kedua:** siapa? Sebaiknya ada, supaya ada yang bisa mereset password admin lain. Jawab kapan saja.
 - File `steir26-assets.zip` (10 MB) tetap disimpan sebagai cadangan. File itu tidak ikut ke GitHub.
 

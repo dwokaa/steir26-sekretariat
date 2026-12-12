@@ -266,3 +266,29 @@
   .tabel-surat td .lencana { justify-self: start; }  /* lencana tidak melebar penuh */
   .tabel-surat td::before { content: attr(data-label); font: 700 14px "Pixelify Sans", monospace; color: var(--teks-redup); }
 }
+
+
+/* ============================================================
+   PANEL ADMIN & LOG (js/admin.js) — memakai gaya tabel surat
+   ============================================================ */
+.tabel-akun td { vertical-align: middle; }
+.sel-akun { display: flex; align-items: center; gap: 10px; }
+.sel-akun img { image-rendering: pixelated; border: 2px solid var(--garis); }
+.sel-aksi { display: flex; flex-wrap: wrap; gap: 6px; }
+.input-sel {
+  width: 100%;
+  min-width: 120px;
+  padding: 6px 8px;
+  font: 16px "Plus Jakarta Sans", sans-serif; /* 16 px: HP tidak auto-zoom */
+  color: var(--teks);
+  background: var(--latar);
+  border: 3px solid var(--tinta);
+  border-radius: 0;
+}
+.input-sel:disabled { opacity: .6; }
+.baris-menunggu td { background: color-mix(in srgb, var(--emas) 16%, transparent); } /* pendaftar baru disorot */
+#layar-admin .catatan-kecil, #layar-log .catatan-kecil { margin-top: 12px; }
+
+@media (max-width: 820px) {
+  .sel-aksi { justify-content: flex-start; }
+}

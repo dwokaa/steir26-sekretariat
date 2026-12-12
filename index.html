@@ -88,6 +88,8 @@
           <li><a href="#arsip"    data-layar="arsip"><img src="assets/icons/archive-32.png" alt=""><span>Arsip</span></a></li>
           <li><a href="#kalender" data-layar="kalender"><img src="assets/icons/calendar-32.png" alt=""><span>Kalender</span></a></li>
           <li><a href="#log"      data-layar="log"><img src="assets/icons/log-32.png" alt=""><span>Log</span></a></li>
+          <!-- Hanya tampil untuk admin (diatur js/akun.js) -->
+          <li id="menu-admin" hidden><a href="#admin" data-layar="admin"><img src="assets/icons/profile-32.png" alt=""><span>Admin</span></a></li>
         </ul>
       </nav>
 
@@ -417,6 +419,59 @@
           </section>
         </div>
 
+        <!-- ===================== LOG AKTIVITAS (js/admin.js) ===================== -->
+        <div id="layar-log" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">SYSTEM LOG <small>Log aktivitas: siapa mengubah apa dan kapan (dicatat otomatis)</small></h2>
+            <div id="log-terkunci" class="panel layar-segera" hidden>
+              <div id="sprite-log-kunci" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">KHUSUS PENGURUS</p>
+                <p class="teks-isi">Log aktivitas hanya bisa dilihat pengurus yang sudah disetujui admin.</p>
+              </div>
+            </div>
+            <div id="log-isi" hidden>
+              <div class="panel alat-agenda">
+                <label class="kolom">Bagian
+                  <select id="log-tabel">
+                    <option value="">Semua</option>
+                    <option value="surat">Surat</option>
+                    <option value="tenggat">Tenggat</option>
+                    <option value="agenda">Agenda</option>
+                    <option value="pengumuman">Pengumuman</option>
+                    <option value="kartu">Party Stats</option>
+                    <option value="template_surat">Template surat</option>
+                    <option value="tanda_tangan">Tanda tangan</option>
+                    <option value="profiles">Akun</option>
+                  </select>
+                </label>
+                <label class="kolom cari-surat">Cari <input id="log-cari" type="search" placeholder="nama, ringkasan..."></label>
+              </div>
+              <div class="panel"><div id="daftar-log"></div></div>
+              <p class="catatan-kecil">Menampilkan 300 catatan terbaru.</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===================== PANEL ADMIN (js/admin.js) ===================== -->
+        <div id="layar-admin" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">PARTY LEADER <small>Admin: setujui pendaftar, atur peran, reset password</small></h2>
+            <div id="admin-terkunci" class="panel layar-segera" hidden>
+              <div id="sprite-admin-kunci" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">KHUSUS ADMIN</p>
+                <p class="teks-isi">Halaman ini hanya untuk admin.</p>
+              </div>
+            </div>
+            <div id="admin-isi" hidden>
+              <div class="panel"><div id="daftar-akun"></div></div>
+              <p class="catatan-kecil">Peran: <b>menunggu</b> = belum disetujui (sama seperti guest) · <b>pengurus</b> = boleh mengubah data · <b>admin</b> = pengurus + halaman ini.
+                Peranmu sendiri tidak bisa diubah dari sini, supaya admin tidak terkunci tanpa sengaja.</p>
+            </div>
+          </section>
+        </div>
+
         <!-- ===================== LAYAR MODUL (sementara: layar desain) ===================== -->
         <div id="layar-modul" hidden>
           <section class="bagian">
@@ -512,6 +567,23 @@
     </form>
   </dialog>
 
+  <!-- Dialog reset password (panel admin) -->
+  <dialog id="dialog-reset" class="panel dialog-rpg">
+    <form id="form-reset" novalidate>
+      <p class="judul-segera">RESET PASSWORD</p>
+      <p id="reset-untuk" class="teks-isi"></p>
+      <label class="kolom">Password baru (minimal 8 karakter)
+        <input id="reset-password" type="password" autocomplete="new-password" minlength="8">
+      </label>
+      <p class="catatan-kecil">Beri tahu password ini ke pemilik akun secara langsung, lalu minta ia menggantinya nanti.</p>
+      <p id="reset-pesan" class="pesan-error" role="alert"></p>
+      <div class="tombol-dialog">
+        <button id="reset-batal" class="tombol tombol-merah" type="button">BATAL</button>
+        <button id="reset-kirim" class="tombol tombol-hijau" type="submit">RESET</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- supabase-js dari CDN (tanpa build step) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -522,6 +594,7 @@
   <script src="js/karakter.js"></script>
   <script src="js/akun.js"></script>
   <script src="js/surat.js"></script>
+  <script src="js/admin.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>
