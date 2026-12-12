@@ -25,7 +25,7 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ schema.sql, policies.sql, Edge Function reset-password: 11 Des
 - ✅ modul-surat.sql, modul-anggota.sql, modul-absensi.sql, modul-tugas.sql: 12 Des pagi
 - ✅ modul-notulen.sql: 12 Des 11:05
-- ⏳ modul-arsip.sql: belum (saat dicek belum di-push ke GitHub)
+- ⏳ modul-arsip.sql: belum (sudah di-push 12 Des 11:06, commit 33a8e86)
 
 ## Stack (jangan diganti tanpa izin Deo)
 - Tampilan: HTML + CSS + JavaScript biasa. Tanpa framework dan tanpa build step.
@@ -76,11 +76,11 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 - 12 Des 2026: Modul Tugas dibuat (js/tugas.js, css/tugas.css, supabase/modul-tugas.sql, BELUM dijalankan).
   Tugas = tabel tenggat (Quest Log) + kolom status/deskripsi/publik; trigger menyelaraskan status <-> selesai.
   Menu Kalender (WORLD MAP) ikut jadi (tenggat + agenda, publik). Berikutnya: Notulen.
-- 12 Des 2026: Modul Notulen dibuat (js/notulen.js, css/notulen.css, supabase/modul-notulen.sql, BELUM dijalankan).
+- 12 Des 2026: Modul Notulen dibuat (js/notulen.js, css/notulen.css, supabase/modul-notulen.sql, sudah terpasang).
   Edge Function supabase/functions/draf-notulen (Claude Opus 5.5, structured output; BELUM di-deploy, butuh secret
   ANTHROPIC_API_KEY, tunggu ⭐ N1). Tanpa kunci: cara gratis SALIN PROMPT → claude.ai → tempel JSON. Berikutnya: Arsip.
 - 12 Des 2026: modul-absensi.sql & modul-tugas.sql terdeteksi SUDAH terpasang di Supabase.
-- 12 Des 2026: Modul Arsip dibuat (js/arsip.js, css/arsip.css, supabase/modul-arsip.sql, BELUM dijalankan).
+- 12 Des 2026: Modul Arsip dibuat (js/arsip.js, css/arsip.css, supabase/modul-arsip.sql; status pasang: lihat bagian Status SQL).
   Bucket privat "arsip" (maks 50 MB/file), tabel berkas, RPC pemakaian_storage() untuk bar kuota 1 GB.
   Kompres foto di browser (<img> + canvas, JPEG/WebP, batas waktu 15 detik). SEMUA 6 MODUL BRIEF SUDAH DIBUAT;
   berikutnya: perapian/polish & perbaikan dari jawaban Deo.

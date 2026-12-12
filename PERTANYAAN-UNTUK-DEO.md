@@ -7,14 +7,14 @@
 **Terakhir diperbarui:** 12 Des 2026, iterasi loop 4
 
 **Selesai sejak rekap terakhir** (bisa dicoba di website)
-- ✅ Terdeteksi dari website: **modul-absensi.sql** dan **modul-tugas.sql** sudah terpasang. Terima kasih!
+- ✅ **modul-absensi.sql**, **modul-tugas.sql**, dan **modul-notulen.sql** sudah terpasang. Menu Notulen sudah bisa dipakai.
 - Menu **Arsip** (VAULT): unggah banyak file sekaligus, 10 kategori sesuai BRIEF (kotak "inventaris" dengan jumlah berkas), filter angkatan (untuk arsip warisan), pencarian, UNDUH, HAPUS. Khusus pengurus. Aktif setelah PR 1.
 - **Kompresi foto otomatis** sebelum unggah: foto diperkecil ke maks 2000 px (contoh uji: 2,6 MB → 122 KB). PDF diunggah apa adanya (lihat **R1**).
 - **Indikator kuota**: bar storage x / 1 GB (hijau → kuning ≥75% → merah ≥90%), termasuk gambar tanda tangan.
 - **Semua 6 modul BRIEF sudah dibuat** (Surat, Anggota, Absensi, Tugas, Notulen, Arsip). Iterasi berikutnya: perapian & perbaikan.
 
 **PR untuk Deo (urut)**
-1. **Pasang modul Notulen & Arsip (±2 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-notulen.sql` → **Run**. Ulangi untuk `supabase/modul-arsip.sql`. Keduanya harus "Success. No rows returned"; keduanya sudah diuji Claude di Postgres lokal.
+1. **Pasang modul Arsip (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-arsip.sql` → **Run** → harus "Success. No rows returned". Sudah diuji Claude di Postgres lokal. (File ini sekarang sudah ada di GitHub.)
 2. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi & "ambil peserta" butuh data ini.
 3. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
 4. **Coba arsip (±2 menit, setelah PR 1):** Arsip → + UNGGAH BERKAS → pilih 1 PDF + 1 foto → UNGGAH → lalu UNDUH lagi. Kalau gagal, kirim ss.
