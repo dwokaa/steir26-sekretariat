@@ -4,7 +4,7 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026, iterasi loop 9 (menerapkan semua jawabanmu)
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 10 (cari bug & aksesibilitas)
 
 **Selesai sejak rekap terakhir** (sudah tayang di website)
 - **Absensi baru (B1):** QR berganti 30 detik dihapus. Sesi punya jam dibuka–ditutup + titik lokasi (GPS HP atau **PILIH DI PETA**) + radius 100 m. Peserta absen lewat link/QR statis; di luar radius atau izin lokasi ditolak = tetap tercatat tapi **TIDAK VALID**, dan pengurus bisa mengubahnya. Rekap & Excel ikut menandai. Sesi **Pengurus** sekarang punya rekap sendiri (B3: isi NIM di dialog PROFIL).
@@ -18,6 +18,7 @@
 - **Peringatan kehadiran rendah (fitur "nanti"):** kotak merah di atas Absensi kalau ada massa/pengurus di bawah batas % (setelah ≥ 3 sesi); klik → rekap yang rendah saja. Kolom "Peringatan" di Excel.
 - **Riwayat keaktifan (fitur "nanti"):** buka satu anggota → bagian RIWAYAT KEAKTIFAN menampilkan kehadirannya di semua sesi massa.
 - **Halaman Tentang STEI-R 26 (fitur "nanti"):** publik, tautannya di kaki halaman. Isi dari brosur makna logo (tanpa NIM pembuatnya). Teks bisa kamu koreksi sendiri di `index.html` atau minta Claude.
+- **Perbaikan bug:** peserta yang absennya TIDAK VALID sekarang dapat tombol **COBA LAGI** (sebelumnya harus memuat ulang halaman). Garis fokus keyboard di mode Siang jadi biru tua supaya terlihat. Pemeriksaan otomatis semua layar: semua tombol punya nama, semua isian punya label, tidak ada id ganda.
 
 **PR untuk Deo (urut)**
 1. **Pasang 4 migrasi SQL (±3 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi file → **Run** → harus "Success". Urutannya:

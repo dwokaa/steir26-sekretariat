@@ -110,6 +110,9 @@ img { max-width: 100%; }
 
 /* Garis fokus jelas untuk pengguna keyboard */
 :focus-visible { outline: 3px solid var(--emas); outline-offset: 3px; }
+/* Siang: emas di atas krem kurang kontras, jadi garis fokus memakai biru tua palet (#1F5985).
+   !important supaya berlaku juga untuk aturan fokus khusus di file CSS modul. */
+[data-mode="siang"] :focus-visible { outline-color: #1F5985 !important; }
 
 
 /* ---------- 3. LAYAR GAME, BAR STATUS, MENU RPG ---------- */
