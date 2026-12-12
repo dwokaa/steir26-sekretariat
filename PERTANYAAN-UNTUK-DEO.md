@@ -1,38 +1,34 @@
 # Pertanyaan untuk Deo
 
-Terakhir diperbarui: 12 Des 2026
-
 ---
 
-## 🔧 KERJAKAN SETELAH OLAHRAGA (urut)
+## 📋 REKAP & PR UNTUK DEO
 
-Total sekitar **10 menit**. Password selalu kamu ketik sendiri. Jangan tempel password atau kunci rahasia ke chat.
+**Terakhir diperbarui:** 12 Des 2026
 
-**a. Deploy ke Vercel ✅ SELESAI (12 Des)**
-Website live: https://steir26-sekretariat.vercel.app (dicek Claude chat: data Supabase termuat, tanpa error console).
+**Selesai sejak rekap terakhir** (bisa dicoba di website)
+- Menu **Admin** (hanya untuk admin): setujui pendaftar, ubah peran/jabatan, reset password.
+- Menu **Log**: siapa mengubah apa dan kapan, dengan filter + cari.
+- Menu **Anggota** (Party Roster): daftar + statistik, impor Excel/CSV, cek belum isi, ekspor. Aktif setelah PR 1 di bawah.
+- Halaman **#isi-data** untuk massa tanpa login (form data diri, NIM ganda ditolak).
+- Catatan internal (CLAUDE.md, rekap ini, SQL) tidak lagi ikut tayang di website.
 
-**b + c. Akun pertama + admin ✅ SELESAI (12 Des)**
-Deo mendaftar dengan username `dwdeo.oka` (bukan `deo`), lalu Claude chat menjadikannya admin lewat SQL Editor.
+**PR untuk Deo (urut)**
+1. **Pasang modul Anggota (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-anggota.sql` → **Run** → harus "Success. No rows returned".
+   Sudah diuji Claude di Postgres lokal: tanpa error, aturan akses benar.
+2. **Impor data massa (±3 menit):** website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` dari laptop → cek pencocokan kolom → **IMPOR SEKARANG**.
+   File hanya dibaca browser-mu lalu dikirim ke Supabase; tidak masuk GitHub. Di file itu ada 1 NIM 9 angka (akan dilewati, perbaiki manual lewat + TAMBAH) dan 1 NIM ganda.
+3. **(Opsional)** Bagikan **https://steir26-sekretariat.vercel.app/#isi-data** ke massa yang belum mengisi data.
+4. **Tes RESET PW:** tunggu sampai ada akun kedua (misalnya admin kedua mendaftar), lalu coba reset password akun itu dari menu Admin.
+5. **Jawab pertanyaan** di bawah kapan saja. Yang paling penting: **S1** (nomor surat terakhir di arsip) dan siapa **admin kedua**.
 
-**d. Pasang modul Surat ✅ SELESAI (12 Des)**
-modul-surat.sql sudah dijalankan Claude chat (cek: 5 template, bucket ttd, 37 policy).
+**Catatan**
+- ✅ Sudah selesai: Vercel live, akun admin `dwdeo.oka`, modul-surat.sql terpasang (5 template, bucket ttd, 37 policy).
+- Password database Supabase tidak dipakai website. Bisa di-reset kapan saja di Project Settings → Database.
+- `steir26-assets.zip` tetap disimpan sebagai cadangan (tidak ikut ke GitHub).
 
-**d2. Pasang modul Anggota (±1 menit)** ← BARU
-Supabase → **SQL Editor** → **New query** → tempel **seluruh** isi `supabase/modul-anggota.sql` → **Run** → harus "Success. No rows returned".
-(Sudah diuji Claude di Postgres lokal: tanpa error, aturan akses benar.)
-Lalu di website: menu **Anggota** → tab **IMPOR** → pilih file `DATA MASSA STEI-R 2026 - Form Responses 1.csv` dari laptopmu → cek pencocokan kolom → **IMPOR SEKARANG**.
-File itu hanya dibaca browser-mu dan dikirim ke Supabase; tidak masuk GitHub. Di file itu ada 1 NIM 9 angka (akan dilewati, perbaiki manual) dan 1 NIM ganda.
-Form isi data untuk massa yang belum mengisi: **https://steir26-sekretariat.vercel.app/#isi-data** (bisa dibagikan ke grup angkatan).
-
-**e. Password database Supabase (0 menit)**
-Kalau belum tersimpan di password manager, tidak apa-apa. Bisa di-reset kapan saja di **Project Settings → Database → Reset database password**. Website tidak memakai password ini.
-
-**f. Hambatan lain & catatan**
-- **Panel admin sudah ada** (menu **Admin**, hanya muncul untuk admin). Isinya: SETUJUI pendaftar, ubah peran & jabatan, RESET PW.
-  Peranmu sendiri sengaja tidak bisa diubah dari situ, supaya tidak terkunci tanpa sengaja.
-- **Tes RESET PW belum dilakukan:** tunggu sampai ada akun kedua (misalnya admin kedua mendaftar), lalu coba reset password akun itu dari menu Admin.
-- **Admin kedua:** siapa? Sebaiknya ada, supaya ada yang bisa mereset password admin lain. Jawab kapan saja.
-- File `steir26-assets.zip` (10 MB) tetap disimpan sebagai cadangan. File itu tidak ikut ke GitHub.
+**Pertanyaan umum**
+- **U1. Admin kedua:** siapa? Sebaiknya ada, supaya ada yang bisa mereset password admin lain.
 
 ---
 
