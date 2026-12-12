@@ -1186,6 +1186,11 @@
       <label class="kolom">Nama tampilan <input id="pf-nama" maxlength="40" autocomplete="nickname"></label>
       <p class="catatan-kecil">Nama ini dipakai untuk mencocokkan kolom PIC tugas (dan notifikasinya).</p>
       <label class="kolom">NIM (8 angka, opsional) <input id="pf-nim" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="untuk rekap absensi pengurus"></label>
+      <!-- Email asli untuk pengingat tenggat (migrasi-pengingat-email.sql). Disembunyikan kalau tabelnya belum ada. -->
+      <div id="pf-wadah-email" hidden>
+        <label class="kolom">Email untuk pengingat tugas (opsional) <input id="pf-email" type="email" maxlength="200" autocomplete="email" placeholder="namamu@gmail.com"></label>
+        <p class="catatan-kecil">Diisi = kamu dapat email H-3, H-1, dan hari-H untuk tugas yang kamu pegang (PIC). Hanya kamu yang bisa melihat email ini.</p>
+      </div>
       <fieldset class="pilih-avatar">
         <legend>Avatar</legend>
           <label><input type="radio" name="pf-avatar" value="ganesha"><img src="assets/characters/ganesha/ganesha-avatar-1x.png" alt="Ganesha"></label>

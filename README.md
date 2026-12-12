@@ -139,6 +139,16 @@ Tombol 🔍 di bar atas (atau Ctrl+K / tombol "/") membuka satu kotak cari untuk
 
 Klik avatar + nama di kanan atas (setelah login): ganti nama tampilan, avatar karakter, dan password sendiri (`js/profil.js`). Username, role, dan jabatan hanya bisa diubah admin; ini dijaga trigger `jaga_profil` di database.
 
+## Pengingat email (opsional)
+
+Email pengingat tenggat (H-3, H-1, hari-H) ke PIC tugas yang sudah mengisi email asli di dialog PROFIL.
+
+1. Jalankan `supabase/migrasi-pengingat-email.sql` di SQL Editor.
+2. Daftar gratis di [resend.com](https://resend.com), buat API key. Untuk mengirim ke email orang lain, Resend meminta domain sendiri yang diverifikasi; tanpa domain, email hanya bisa dikirim ke email pemilik akun Resend (cukup untuk mencoba).
+3. Supabase → **Edge Functions → Secrets**: isi `RESEND_API_KEY` dan `EMAIL_PENGIRIM` (contoh `Sekretariat STEI-R 26 <onboarding@resend.dev>`). Kunci diketik sendiri di Supabase, jangan ditempel ke chat.
+4. Deploy fungsi: **Edge Functions → Deploy a new function → Via Editor**, nama `pengingat-email`, tempel isi `supabase/functions/pengingat-email/index.ts`.
+5. Selesai. GitHub Actions `pengingat-email.yml` memanggilnya setiap hari pukul 07.07 WIB (bisa dicoba manual: tab Actions → Pengingat email → Run workflow).
+
 ## Notifikasi lonceng
 
 Jalankan `supabase/modul-notifikasi.sql` di SQL Editor (setelah modul Surat, Absensi, dan Tugas). Trigger database membuat notifikasi otomatis; website (`js/notifikasi.js`) hanya membaca dan menandai dibaca. Setiap orang hanya bisa membaca notifikasinya sendiri.

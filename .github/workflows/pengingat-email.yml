@@ -1,0 +1,41 @@
+# ============================================================
+# pengingat-email.yml — Memanggil Edge Function "pengingat-email" setiap pagi
+# ------------------------------------------------------------
+# Edge Function itu mengirim email pengingat tenggat (H-3, H-1, hari-H) ke PIC
+# yang sudah mengisi email di dialog PROFIL website. Email tidak pernah terkirim dobel.
+#
+# Memakai 2 secret yang SAMA dengan keep-alive.yml (sudah terpasang):
+#   SUPABASE_URL, SUPABASE_ANON_KEY
+# Kalau Edge Function belum di-deploy, langkah ini hanya memberi peringatan (tidak merah).
+# Bisa juga dijalankan manual: tab Actions > Pengingat email > Run workflow.
+# ============================================================
+
+name: Pengingat email
+
+on:
+  schedule:
+    - cron: "7 0 * * *"     # jam 00:07 UTC (07:07 WIB) setiap hari
+  workflow_dispatch:
+
+jobs:
+  ingatkan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Panggil Edge Function pengingat-email
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Secret SUPABASE_URL / SUPABASE_ANON_KEY belum diisi. Dilewati."
+            exit 0
+          fi
+          kode=$(curl --silent --output hasil.json --write-out "%{http_code}" -X POST \
+            "$SUPABASE_URL/functions/v1/pengingat-email" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" -H "Content-Type: application/json" -d "{}")
+          cat hasil.json; echo ""
+          if [ "$kode" = "404" ] || [ "$kode" = "503" ]; then
+            echo "::warning::Pengingat email belum disiapkan (Edge Function belum di-deploy / secret Resend belum diisi). Lihat README bagian Pengingat email."
+            exit 0
+          fi
+          [ "$kode" = "200" ] || { echo "::error::Edge Function menjawab $kode"; exit 1; }

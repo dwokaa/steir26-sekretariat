@@ -5,6 +5,7 @@
      - mengganti nama tampilan
      - memilih avatar karakter (Ganesha, EP, ET, EL, EB)
      - mengisi NIM (untuk rekap absensi sesi pengurus; kolom dari migrasi-absensi-lokasi.sql)
+     - mengisi email asli untuk pengingat tenggat (tabel email_pengingat, migrasi-pengingat-email.sql)
      - mengganti password sendiri (diketik sendiri, tidak pernah dikirim ke mana pun selain login Supabase)
      - keluar akun
    Username, role, dan jabatan hanya bisa diubah admin (panel Admin).
@@ -18,7 +19,16 @@ function avatarTerpilih() {
   return document.querySelector('[name="pf-avatar"]:checked')?.value || "ganesha";
 }
 
-function bukaProfil() {
+// Email pengingat yang tersimpan (null = belum diisi, undefined = tabelnya belum ada)
+let emailPengingat;
+
+async function muatEmailPengingat() {
+  if (MODE_PRATINJAU) { emailPengingat = emailPengingat ?? null; return; }
+  const { data, error } = await sb.from("email_pengingat").select("email").eq("user_id", profilSaya.id).maybeSingle();
+  emailPengingat = error ? undefined : data?.email || null;
+}
+
+async function bukaProfil() {
   if (!profilSaya) return;
   Suara.klik();
   $("pf-username").textContent = "@" + profilSaya.username;
@@ -32,7 +42,12 @@ function bukaProfil() {
   document.querySelector(".ganti-password").open = false;
   $("pesan-profil").textContent = "";
   pasangSprite($("sprite-profil"), avatarTerpilih(), "wave");
+  $("pf-wadah-email").hidden = true;
   $("dialog-profil").showModal();
+  // Email dimuat setelah dialog terbuka (supaya dialog tidak menunggu internet)
+  await muatEmailPengingat();
+  $("pf-wadah-email").hidden = emailPengingat === undefined;
+  $("pf-email").value = emailPengingat || "";
 }
 
 async function simpanProfil(e) {
@@ -41,12 +56,14 @@ async function simpanProfil(e) {
   const nama = $("pf-nama").value.trim();
   const avatar = avatarTerpilih();
   const nim = hanyaAngka($("pf-nim").value) || null;
+  const email = $("pf-email").value.trim() || null;
   const pw = $("pf-pw").value;
   const pw2 = $("pf-pw2").value;
 
   // Periksa isian dulu
   if (nama.length < 2) { pesan.textContent = "Nama tampilan minimal 2 huruf."; Suara.batal(); return; }
   if (nim && !/^\d{8}$/.test(nim)) { pesan.textContent = "NIM harus 8 angka (atau kosongkan)."; Suara.batal(); return; }
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { pesan.textContent = "Format email belum benar."; Suara.batal(); return; }
   if (pw || pw2) {
     if (pw.length < 8) { pesan.textContent = "Password baru minimal 8 karakter."; Suara.batal(); return; }
     if (pw !== pw2) { pesan.textContent = "Ulangi password tidak sama."; Suara.batal(); return; }
@@ -57,6 +74,7 @@ async function simpanProfil(e) {
   try {
     if (MODE_PRATINJAU) {
       Object.assign(profilSaya, { display_name: nama, avatar, nim });
+      emailPengingat = email;
     } else {
       // 1. Nama & avatar
       const perubahan = {};
@@ -73,7 +91,15 @@ async function simpanProfil(e) {
         }
         profilSaya = data;
       }
-      // 2. Password (opsional)
+      // 2. Email pengingat (kalau tabelnya ada dan isinya berubah). Kosong = berhenti menerima email.
+      if (emailPengingat !== undefined && email !== emailPengingat) {
+        const { error } = email
+          ? await sb.from("email_pengingat").upsert({ user_id: profilSaya.id, email, aktif: true })
+          : await sb.from("email_pengingat").delete().eq("user_id", profilSaya.id);
+        if (error) { pesan.textContent = "Gagal menyimpan email: " + error.message; Suara.batal(); return; }
+        emailPengingat = email;
+      }
+      // 3. Password (opsional)
       if (pw) {
         const { error } = await sb.auth.updateUser({ password: pw });
         if (error) {
