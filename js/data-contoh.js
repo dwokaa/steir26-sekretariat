@@ -160,6 +160,9 @@ const DATA_CONTOH = {
       mulai: tanggalGeser(-7) + "T16:00:00+07:00", batas_terlambat: tanggalGeser(-7) + "T16:15:00+07:00", selesai: tanggalGeser(-7) + "T18:00:00+07:00" },
     { id: 3, judul: "Rapat Pengurus (online)", untuk: "pengurus", lokasi_nama: "Google Meet", lat: null, lng: null, radius_m: 100,
       mulai: tanggalGeser(-2) + "T19:00:00+07:00", batas_terlambat: tanggalGeser(-2) + "T19:10:00+07:00", selesai: tanggalGeser(-2) + "T21:00:00+07:00" },
+    // Sesi lama: supaya ada 3 sesi massa dan peringatan kehadiran rendah ikut muncul di pratinjau
+    { id: 4, judul: "Kuliah Umum STEI", untuk: "massa", lokasi_nama: "Aula Barat", lat: null, lng: null, radius_m: 100,
+      mulai: tanggalGeser(-14) + "T13:00:00+07:00", batas_terlambat: tanggalGeser(-14) + "T13:15:00+07:00", selesai: tanggalGeser(-14) + "T15:00:00+07:00" },
   ],
   // valid: true = di dalam radius, false = di luar radius / izin lokasi ditolak, null = sesi tanpa cek lokasi
   kehadiran: [
@@ -171,6 +174,8 @@ const DATA_CONTOH = {
     { id: 6, sesi_id: 2, nim: "16526003", status: "terlambat", waktu: tanggalGeser(-7) + "T16:30:00+07:00", lewat: "link", valid: false, jarak_m: null },
     { id: 7, sesi_id: 2, nim: "16526005", status: "hadir", waktu: tanggalGeser(-7) + "T16:02:00+07:00", lewat: "manual", valid: true },
     { id: 8, sesi_id: 3, nim: "16526090", status: "hadir", waktu: tanggalGeser(-2) + "T19:03:00+07:00", lewat: "link", valid: null },
+    { id: 9, sesi_id: 4, nim: "16526001", status: "hadir", waktu: tanggalGeser(-14) + "T13:02:00+07:00", lewat: "link", valid: null },
+    { id: 10, sesi_id: 4, nim: "16526002", status: "hadir", waktu: tanggalGeser(-14) + "T13:05:00+07:00", lewat: "link", valid: null },
   ],
 
   // ----- Admin & Log (tabel profiles, log) -----

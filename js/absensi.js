@@ -150,6 +150,7 @@ async function bukaAbsensi() {
   $("absensi-isi").hidden = false;
   if (dataAbsensi.aktif) bukaDetailSesi(dataAbsensi.aktif.id); else tampilkanDaftarSesi();
   tampilkanRekap();
+  tampilkanPeringatanHadir();
 }
 
 function gantiTabAbsensi(nama) {
@@ -478,6 +479,7 @@ async function ubahStatusHadir(nim, status) {
   if (status !== "alpa") dataAbsensi.hadir.push(baris);
   kabar(NAMA_STATUS[status].toUpperCase());
   tampilkanDaftarHadir();
+  tampilkanPeringatanHadir(); // persentase bisa berubah
 }
 
 
@@ -493,6 +495,7 @@ async function ubahValid(nim, valid) {
   h.valid = valid;
   kabar(valid ? "DITANDAI VALID" : "DITANDAI TIDAK VALID");
   tampilkanDaftarHadir();
+  tampilkanPeringatanHadir(); // persentase bisa berubah
 }
 
 
@@ -589,8 +592,7 @@ function excelDaftarHadir() {
 
 // Rekap untuk "massa" atau "pengurus" (pilihan di tab REKAP).
 // Hadir yang ditandai TIDAK VALID tidak dihitung hadir (dihitung di kolom sendiri).
-function hitungRekap() {
-  const untuk = $("rekap-untuk").value;
+function hitungRekap(untuk = $("rekap-untuk").value) {
   const sesiDipakai = dataAbsensi.sesi.filter((s) => s.untuk === untuk && keadaanSesi(s) !== "belum");
   const idSesi = new Set(sesiDipakai.map((s) => s.id));
   const kosong = () => ({ hadir: 0, terlambat: 0, izin: 0, tidakValid: 0 });
@@ -616,7 +618,9 @@ function tampilkanRekap() {
   const { jumlah, baris } = hitungRekap();
   const batas = Number($("rekap-batas").value) || 0;
   const cari = $("rekap-cari").value.trim().toLowerCase();
-  const tampil = baris.filter((b) => !cari || (b.nim + " " + b.nama).toLowerCase().includes(cari));
+  const hanyaRendah = $("rekap-rendah").checked;
+  localStorage.setItem("steir26-batas-hadir", $("rekap-batas").value); // batas diingat browser
+  const tampil = baris.filter((b) => (!cari || (b.nim + " " + b.nama).toLowerCase().includes(cari)) && (!hanyaRendah || b.persen < batas));
   if (jumlah === 0) { $("daftar-rekap").innerHTML = `<p class="teks-isi">Belum ada sesi ${untuk} yang sudah dimulai.</p>`; return; }
   if (baris.length === 0) {
     $("daftar-rekap").innerHTML = `<p class="teks-isi">Belum ada pengurus yang mengisi NIM. Minta setiap pengurus klik avatarnya di kanan atas → isi <b>NIM</b> → SIMPAN.</p>`;
@@ -640,10 +644,34 @@ function tampilkanRekap() {
 
 function excelRekap() {
   const { baris } = hitungRekap();
+  const batas = Number($("rekap-batas").value) || 0;
   unduhTabel(`Rekap_Absensi_${$("rekap-untuk").value}_STEIR26_${tanggalHariIniWIB()}`, baris.map((b, i) => ({
     No: i + 1, NIM: b.nim, Nama: b.nama, Hadir: b.hadir, Terlambat: b.terlambat, Izin: b.izin,
     "Tidak valid (lokasi)": b.tidakValid, "Tanpa Keterangan": b.alpa, "Kehadiran (%)": b.persen,
+    Peringatan: b.persen < batas ? `RENDAH (< ${batas}%)` : "",
   })), "xlsx");
+}
+
+// ---------- 9b. PERINGATAN KEHADIRAN RENDAH ----------
+// Kotak merah di atas modul Absensi: berapa massa/pengurus yang kehadirannya di bawah batas.
+// Baru muncul setelah minimal 3 sesi, supaya tidak "heboh" di awal (1 kali absen = langsung 0%).
+const SESI_MINIMAL_PERINGATAN = 3;
+
+function tampilkanPeringatanHadir() {
+  const batas = Number($("rekap-batas").value) || 0;
+  const bagian = [];
+  for (const untuk of ["massa", "pengurus"]) {
+    const { jumlah, baris } = hitungRekap(untuk);
+    const rendah = baris.filter((b) => b.persen < batas);
+    if (jumlah >= SESI_MINIMAL_PERINGATAN && rendah.length) bagian.push({ untuk, jumlah, rendah });
+  }
+  if (!bagian.length) { $("peringatan-hadir").innerHTML = ""; return; }
+  $("peringatan-hadir").innerHTML = `
+    <div class="panel pengingat">
+      <p class="judul-pengingat">⚠ KEHADIRAN RENDAH (di bawah ${batas}%)</p>
+      <ul>${bagian.map((b) => `<li><button class="tautan-tugas" type="button" data-untuk="${b.untuk}">${b.rendah.length} ${b.untuk}</button>
+        <span class="meta-quest">dari ${b.jumlah} sesi: ${b.rendah.slice(0, 5).map((r) => aman(r.nama)).join(", ")}${b.rendah.length > 5 ? ", …" : ""}</span></li>`).join("")}</ul>
+    </div>`;
 }
 
 
@@ -842,7 +870,18 @@ function pasangAbsensi() {
 
   // Rekap
   $("rekap-cari").addEventListener("input", tampilkanRekap);
-  $("rekap-batas").addEventListener("input", tampilkanRekap);
+  $("rekap-batas").value = localStorage.getItem("steir26-batas-hadir") || 75;
+  $("rekap-batas").addEventListener("input", () => { tampilkanRekap(); tampilkanPeringatanHadir(); });
+  $("rekap-rendah").addEventListener("change", tampilkanRekap);
+  // Klik "N massa" di kotak peringatan → buka REKAP yang hanya berisi yang rendah
+  $("peringatan-hadir").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-untuk]");
+    if (!b) return;
+    Suara.klik();
+    $("rekap-untuk").value = b.dataset.untuk;
+    $("rekap-rendah").checked = true;
+    gantiTabAbsensi("rekap");
+  });
   $("rekap-excel").addEventListener("click", excelRekap);
   $("rekap-untuk").addEventListener("change", tampilkanRekap);
 

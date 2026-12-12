@@ -617,6 +617,8 @@
             </div>
 
             <div id="absensi-isi" hidden>
+              <!-- Peringatan kehadiran rendah (diisi js/absensi.js, kosong kalau aman) -->
+              <div id="peringatan-hadir"></div>
               <div class="tab-modul" role="tablist" aria-label="Bagian modul Absensi">
                 <button type="button" role="tab" data-tab="sesi" class="aktif"><img src="assets/icons/attendance-32.png" alt="">SESI</button>
                 <button type="button" role="tab" data-tab="rekap"><img src="assets/icons/tasks-32.png" alt="">REKAP</button>
@@ -717,9 +719,10 @@
                   </label>
                   <label class="kolom cari-surat">Cari <input id="rekap-cari" type="search" placeholder="nama atau NIM"></label>
                   <label class="kolom">Tandai di bawah (%) <input id="rekap-batas" type="number" min="0" max="100" value="75"></label>
+                  <label class="centang-kolom"><input id="rekap-rendah" type="checkbox"> Hanya yang di bawah batas</label>
                   <button id="rekap-excel" class="tombol tombol-hijau" type="button">UNDUH EXCEL</button>
                 </div>
-                <p class="catatan-kecil">Rekap dari semua sesi yang sudah dibuka. Persentase = (Hadir + Terlambat) ÷ jumlah sesi. Izin dan kehadiran TIDAK VALID (di luar radius) tidak dihitung hadir. Sesi pengurus memakai NIM yang diisi pengurus di PROFIL.</p>
+                <p class="catatan-kecil">Rekap dari semua sesi yang sudah dibuka. Persentase = (Hadir + Terlambat) ÷ jumlah sesi. Izin dan kehadiran TIDAK VALID (di luar radius) tidak dihitung hadir. Sesi pengurus memakai NIM yang diisi pengurus di PROFIL. Peringatan kehadiran rendah muncul di atas setelah ada minimal 3 sesi.</p>
                 <div class="panel"><div id="daftar-rekap"></div></div>
               </div>
             </div>
