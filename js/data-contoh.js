@@ -37,9 +37,9 @@ const DATA_CONTOH = {
 
   // Tabel "tenggat": Quest Log. prioritas 1–3 (jumlah petir).
   tenggat: [
-    { id: 1, judul: "Kirim surat peminjaman Aula Barat", tanggal: tanggalGeser(-2), kategori: "Surat", pic: "Deo", prioritas: 3, selesai: false },
+    { id: 1, judul: "Kirim surat peminjaman Aula Barat", tanggal: tanggalGeser(-2), kategori: "Surat", pic: "Deo", prioritas: 3, selesai: false, status: "proses", publik: true, deskripsi: "Surat untuk acara Malam Keakraban. Aula Barat dikelola Sarpras." },
     { id: 2, judul: "Rekap absensi rapat pleno", tanggal: tanggalGeser(0), kategori: "Absensi", pic: "Nadia", prioritas: 2, selesai: false },
-    { id: 3, judul: "Finalisasi notulen rapat BP", tanggal: tanggalGeser(1), kategori: "Notulen", pic: "Raka", prioritas: 2, selesai: false },
+    { id: 3, judul: "Finalisasi notulen rapat BP", tanggal: tanggalGeser(1), kategori: "Notulen", pic: "Raka", prioritas: 2, selesai: false, publik: false, deskripsi: "Tugas internal: tidak tampil untuk guest." },
     { id: 4, judul: "Isi data massa yang belum lengkap", tanggal: tanggalGeser(4), kategori: "Anggota", pic: "Salsa", prioritas: 1, selesai: false },
     { id: 5, judul: "Proposal sponsor acara akhir tahun", tanggal: tanggalGeser(9), kategori: "Surat", pic: "Deo", prioritas: 3, selesai: false },
     { id: 6, judul: "Upload LPJ ke arsip", tanggal: tanggalGeser(-5), kategori: "Arsip", pic: "Bima", prioritas: 1, selesai: true },
@@ -136,6 +136,19 @@ const DATA_CONTOH = {
   anggota_sensitif: [
     { anggota_id: 1, agama: "Hindu", golongan_darah: "O", penyakit_bawaan: "-", alergi: "Udang", kontak_darurat: "+6281300000001 _ IBU" },
     { anggota_id: 8, agama: "Islam", golongan_darah: "A", penyakit_bawaan: "Asma", alergi: "-", kontak_darurat: "+6281300000008 _ AYAH" },
+  ],
+
+  // ----- Tugas: checklist per tugas + template alur birokrasi -----
+  checklist: [
+    { id: 1, tenggat_id: 1, teks: "Cek ketersediaan ruang dan tanggal", selesai: true, urut: 1 },
+    { id: 2, tenggat_id: 1, teks: "Buat surat peminjaman (modul Surat)", selesai: true, urut: 2 },
+    { id: 3, tenggat_id: 1, teks: "Minta tanda tangan Ketua Angkatan", selesai: false, urut: 3 },
+    { id: 4, tenggat_id: 1, teks: "Ajukan surat ke Sarana Prasarana", selesai: false, urut: 4 },
+  ],
+  template_checklist: [
+    { id: 1, nama: "Peminjaman Ruang", urut: 1, langkah: ["Cek ketersediaan ruang dan tanggal", "Buat surat peminjaman (modul Surat, template Peminjaman Ruang)", "Minta tanda tangan Ketua Angkatan", "Ajukan surat ke pengelola ruang / Sarana Prasarana", "Konfirmasi peminjaman disetujui", "Bagikan info ruang ke panitia", "Kembalikan ruang dalam keadaan bersih"] },
+    { id: 2, nama: "Izin Kegiatan", urut: 2, langkah: ["Susun rundown dan daftar panitia", "Buat surat izin kegiatan (modul Surat)", "Minta tanda tangan Ketua Angkatan", "Ajukan ke Kemahasiswaan / pihak berwenang", "Simpan surat izin yang sudah disetujui ke Arsip"] },
+    { id: 3, nama: "Rapat Angkatan", urut: 3, langkah: ["Tentukan agenda dan waktu", "Pesan tempat / buat link rapat", "Umumkan ke massa", "Siapkan sesi absensi", "Tulis notulen", "Bagikan notulen dan action item"] },
   ],
 
   // ----- Absensi (tabel sesi_absen + kehadiran) -----

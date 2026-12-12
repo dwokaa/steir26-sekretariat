@@ -4,23 +4,23 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026, iterasi loop 1
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 2
 
 **Selesai sejak rekap terakhir** (bisa dicoba di website)
-- Menu **Absensi** (CHECK-IN): buat sesi → QR yang berganti tiap 30 detik (+ LAYAR PENUH untuk proyektor) → peserta scan, ketik NIM, selesai. Aktif setelah PR 1.
-- Cek lokasi opsional (tombol "PAKAI LOKASI SAYA SEKARANG" saat membuat sesi), status Hadir/Terlambat otomatis dari jam.
-- Peserta bisa **ajukan izin** sendiri; pengurus bisa ubah status manual, **cetak daftar hadir** (PDF lewat print), dan **unduh Excel**.
-- Tab **REKAP**: persentase kehadiran tiap anggota, yang di bawah 75% disorot.
-- ✅ modul-anggota.sql sudah terpasang (terdeteksi dari website).
+- Menu **Tugas** (QUEST BOARD): tampilan DAFTAR, **KANBAN** (seret kartu atau tombol ◀ ▶), **KALENDER**, dan **TEMPLATE CHECKLIST** (alur birokrasi: Peminjaman Ruang, Izin Kegiatan, Proposal Dana, Rapat Angkatan). Aktif penuh setelah PR 2.
+- Tugas = Quest Log beranda (data sama). Tugas bisa ditandai **INTERNAL**, sehingga tidak tampil untuk guest.
+- **Pengingat**: angka merah di menu Tugas, panel pengingat, dan dialog sekali sehari untuk tugas yang PIC-nya kamu dan tenggatnya ≤ 1 hari.
+- Menu **Kalender** (WORLD MAP) sekarang berfungsi untuk semua orang: tenggat + agenda dalam satu bulan.
+- **Angka di font pixel** sekarang pakai Silkscreen. Sebelumnya "12 Desember 2026" terbaca "18 Desember 2086" dan "LV 26" terbaca "LV 86". Lihat pertanyaan **V1**.
 
 **PR untuk Deo (urut)**
 1. **Pasang modul Absensi (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-absensi.sql` → **Run** → harus "Success. No rows returned".
-   Sudah diuji Claude di Postgres lokal (token salah ditolak, cek lokasi, izin, kolom rahasia tidak terbaca).
-2. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi butuh data ini (NIM dicocokkan dengan tabel anggota).
-3. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
-4. **(Opsional)** Bagikan **https://steir26-sekretariat.vercel.app/#isi-data** ke massa yang belum mengisi data.
-5. **Tes RESET PW:** tunggu ada akun kedua, lalu reset password akun itu dari menu Admin.
-6. **Jawab pertanyaan** di bawah kapan saja. Paling penting: **S1** (nomor surat terakhir) dan **U1** (admin kedua).
+2. **Pasang modul Tugas (±1 menit):** sama, dengan file `supabase/modul-tugas.sql`. Urutan 1 dan 2 bebas. Keduanya sudah diuji Claude di Postgres lokal.
+3. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi butuh data ini.
+4. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
+5. **(Opsional)** Bagikan **https://steir26-sekretariat.vercel.app/#isi-data** ke massa yang belum mengisi data.
+6. **Tes RESET PW:** tunggu ada akun kedua, lalu reset password akun itu dari menu Admin.
+7. **Jawab pertanyaan** di bawah kapan saja. Paling penting: **V1** (font angka), **S1** (nomor surat terakhir), **U1** (admin kedua), **T1** (alur birokrasi asli).
 
 **Catatan**
 - ✅ Sudah selesai: Vercel live, akun admin `dwdeo.oka`, modul-surat.sql terpasang (5 template, bucket ttd, 37 policy).
@@ -29,6 +29,22 @@
 
 **Pertanyaan umum**
 - **U1. Admin kedua:** siapa? Sebaiknya ada, supaya ada yang bisa mereset password admin lain.
+- **V1. Font angka.** Di Pixelify Sans ukuran kecil, angka 2 mirip 8 dan 5 mirip S (tanggal & NIM salah baca). Sekarang angka 0–9 di seluruh website pakai Silkscreen (font pixel lain, lebih jelas tapi lebih lebar).
+  - A. Pakai Silkscreen untuk semua angka ⭐ (sekarang begini)  B. Silkscreen hanya untuk angka kecil; angka besar Party Stats tetap Pixelify  C. Kembali ke Pixelify semua
+
+---
+
+## ❓ Pertanyaan modul Tugas
+
+**T1. Alur birokrasi asli**
+4 template checklist sekarang berisi alur umum yang Claude susun (bukan alur resmi kampus). Kalau kamu tahu alur aslinya (misalnya peminjaman ruang di Jatinangor: ke siapa, berapa hari sebelumnya), tulis di sini atau langsung ubah di tab TEMPLATE CHECKLIST.
+
+**T2. Tugas baru default tampil di beranda (bisa dilihat guest)?**
+- A. Ya, kecuali dicentang INTERNAL ⭐ (sekarang begini)  B. Default internal
+
+**T3. Pengingat lewat email** (BRIEF: "nanti")
+Sekarang pengingat hanya di website (lencana + dialog). Email butuh layanan kirim email (misalnya Resend) dan Edge Function.
+- A. Website saja dulu ⭐  B. Siapkan email
 
 ---
 

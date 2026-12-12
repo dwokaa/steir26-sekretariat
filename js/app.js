@@ -312,6 +312,7 @@ function teksSisaHari(t) {
 }
 
 function tampilkanQuest() {
+  if (typeof perbaruiPengingatTugas === "function") perbaruiPengingatTugas(); // lencana menu Tugas (js/tugas.js)
   // Urutan: belum selesai dulu (tanggal terdekat di atas), yang selesai di bawah
   const daftar = [...data.tenggat].sort((a, b) =>
     (a.selesai - b.selesai) || a.tanggal.localeCompare(b.tanggal));
@@ -444,10 +445,10 @@ const INFO_MODUL = {
   "isi-data": { judul: "CHARACTER SHEET", sub: "Isi data diri", ket: "" },
   absensi:  { judul: "CHECK-IN",     sub: "Absensi",  ket: "" },
   absen:    { judul: "ABSEN",        sub: "Absen",    ket: "" },
-  tugas:    { judul: "QUEST BOARD",  sub: "Tugas",    ket: "Daftar, Kanban, kalender, prioritas ⚡, dan checklist birokrasi." },
+  tugas:    { judul: "QUEST BOARD",  sub: "Tugas",    ket: "" },
   notulen:  { judul: "SAVE FILE",    sub: "Notulen",  ket: "Template notulen, peserta dari absensi, dan action item jadi tugas. Khusus pengurus." },
   arsip:    { judul: "VAULT",        sub: "Arsip",    ket: "Penyimpanan berkas per kategori, dengan kompresi dan indikator kuota." },
-  kalender: { judul: "WORLD MAP",    sub: "Kalender", ket: "Kalender bulanan berisi tenggat dan agenda." },
+  kalender: { judul: "WORLD MAP",    sub: "Kalender", ket: "" },
   log:      { judul: "SYSTEM LOG",   sub: "Log aktivitas", ket: "" },
   admin:    { judul: "PARTY LEADER", sub: "Admin",    ket: "" },
 };
@@ -459,6 +460,8 @@ const LAYAR_JADI = {
   "isi-data": ["layar-isi-data", () => bukaIsiData()], // js/anggota.js (untuk massa, tanpa login)
   absensi: ["layar-absensi", () => bukaAbsensi()],     // js/absensi.js (pengurus)
   absen:   ["layar-absen",   () => bukaAbsen()],       // js/absensi.js (peserta scan QR, tanpa login)
+  tugas:    ["layar-tugas",    () => bukaTugas()],     // js/tugas.js (pengurus)
+  kalender: ["layar-kalender", () => bukaKalenderUmum()], // js/tugas.js (semua orang)
   log:   ["layar-log",   () => bukaLog()],   // js/admin.js
   admin: ["layar-admin", () => bukaAdmin()], // js/admin.js
 };
@@ -578,6 +581,7 @@ async function mulaiWebsite() {
   pasangAdmin();       // panel admin + log (js/admin.js)
   pasangAnggota();     // modul Anggota + form isi data (js/anggota.js)
   pasangAbsensi();     // modul Absensi + halaman absen peserta (js/absensi.js)
+  pasangTugas();       // modul Tugas + Kalender (js/tugas.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status

@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/surat.css">
   <link rel="stylesheet" href="css/anggota.css">
   <link rel="stylesheet" href="css/absensi.css">
+  <link rel="stylesheet" href="css/tugas.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -85,7 +86,7 @@
           <li><a href="#surat"    data-layar="surat"><img src="assets/icons/letters-32.png" alt=""><span>Surat</span></a></li>
           <li><a href="#anggota"  data-layar="anggota"><img src="assets/icons/members-32.png" alt=""><span>Anggota</span></a></li>
           <li><a href="#absensi"  data-layar="absensi"><img src="assets/icons/attendance-32.png" alt=""><span>Absensi</span></a></li>
-          <li><a href="#tugas"    data-layar="tugas"><img src="assets/icons/tasks-32.png" alt=""><span>Tugas</span></a></li>
+          <li><a href="#tugas"    data-layar="tugas"><img src="assets/icons/tasks-32.png" alt=""><span>Tugas</span><span id="lencana-tugas" class="lencana-menu" hidden></span></a></li>
           <li><a href="#notulen"  data-layar="notulen"><img src="assets/icons/minutes-32.png" alt=""><span>Notulen</span></a></li>
           <li><a href="#arsip"    data-layar="arsip"><img src="assets/icons/archive-32.png" alt=""><span>Arsip</span></a></li>
           <li><a href="#kalender" data-layar="kalender"><img src="assets/icons/calendar-32.png" alt=""><span>Kalender</span></a></li>
@@ -759,6 +760,117 @@
           <p class="qr-penuh-petunjuk">Scan QR, lalu ketik NIM · klik di mana saja untuk keluar</p>
         </div>
 
+        <!-- ===================== TUGAS / QUEST BOARD (js/tugas.js) ===================== -->
+        <div id="layar-tugas" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">QUEST BOARD <small>Tugas: daftar, kanban, kalender, checklist birokrasi</small></h2>
+
+            <div id="tugas-terkunci" class="panel layar-segera" hidden>
+              <div id="sprite-tugas-kunci" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">KHUSUS PENGURUS</p>
+                <p class="teks-isi">Tugas publik bisa dilihat di Quest Log beranda. Halaman ini untuk pengurus yang mengatur tugas.</p>
+                <div class="aksi-surat">
+                  <a href="#beranda" data-layar="beranda" class="tombol tombol-kuning">LIHAT QUEST LOG</a>
+                  <button id="tugas-tombol-masuk" class="tombol tombol-biru" type="button">MASUK</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="tugas-isi" hidden>
+              <!-- Pengingat tenggat (lewat / dekat) -->
+              <div id="pengingat-tugas"></div>
+
+              <div class="tab-modul" role="tablist" aria-label="Tampilan tugas">
+                <button type="button" role="tab" data-tab="daftar" class="aktif"><img src="assets/icons/tasks-32.png" alt="">DAFTAR</button>
+                <button type="button" role="tab" data-tab="kanban"><img src="assets/icons/quest-32.png" alt="">KANBAN</button>
+                <button type="button" role="tab" data-tab="kalender"><img src="assets/icons/calendar-32.png" alt="">KALENDER</button>
+                <button type="button" role="tab" data-tab="template"><img src="assets/icons/minutes-32.png" alt="">TEMPLATE CHECKLIST</button>
+              </div>
+
+              <!-- Alat cari & filter (dipakai DAFTAR, KANBAN, KALENDER) -->
+              <div id="alat-tugas" class="panel alat-agenda">
+                <label class="kolom cari-surat">Cari <input id="t-cari" type="search" placeholder="judul, kategori, PIC..."></label>
+                <label class="kolom">PIC <select id="t-filter-pic"><option value="">Semua</option></select></label>
+                <label class="centang-kolom"><input id="t-sembunyi-selesai" type="checkbox"> Sembunyikan yang selesai</label>
+                <button id="tugas-baru" class="tombol tombol-hijau" type="button">+ TUGAS BARU</button>
+              </div>
+
+              <!-- Form tambah / ubah tugas -->
+              <form id="form-tugas" class="panel form-surat" hidden novalidate>
+                <p id="judul-form-tugas" class="judul-segera">TUGAS BARU</p>
+                <div class="grid-isian">
+                  <label class="kolom">Judul * <input id="tg-judul" maxlength="120"></label>
+                  <label class="kolom">Tenggat * <input id="tg-tanggal" type="date"></label>
+                  <label class="kolom">Kategori <input id="tg-kategori" list="daftar-kategori" placeholder="Surat, Acara, ..."></label>
+                  <label class="kolom">PIC <input id="tg-pic" list="daftar-pic" placeholder="nama penanggung jawab"></label>
+                  <label class="kolom">Status
+                    <select id="tg-status"><option value="belum">Belum</option><option value="proses">Proses</option><option value="selesai">Selesai</option></select>
+                  </label>
+                  <fieldset class="pilih-prioritas">
+                    <legend>Prioritas</legend>
+                    <label><input type="radio" name="tg-prioritas" value="1"> ⚡</label>
+                    <label><input type="radio" name="tg-prioritas" value="2"> ⚡⚡</label>
+                    <label><input type="radio" name="tg-prioritas" value="3"> ⚡⚡⚡</label>
+                  </fieldset>
+                </div>
+                <label class="kolom">Catatan <textarea id="tg-deskripsi" rows="3"></textarea></label>
+                <label class="centang-kolom"><input id="tg-publik" type="checkbox"> Tampil di Quest Log beranda (bisa dilihat guest)</label>
+
+                <fieldset>
+                  <legend>CHECKLIST <small id="tg-progres"></small></legend>
+                  <ul id="tg-checklist" class="daftar-checklist"></ul>
+                  <div class="tambah-checklist">
+                    <input id="tg-langkah-baru" placeholder="langkah baru, lalu Enter" aria-label="Langkah checklist baru">
+                    <button id="tg-tambah-langkah" class="tombol tombol-kecil" type="button">+ LANGKAH</button>
+                  </div>
+                  <div class="tambah-checklist">
+                    <select id="tg-pilih-template" aria-label="Template checklist"><option value="">— pakai template checklist —</option></select>
+                    <button id="tg-pakai-template" class="tombol tombol-kecil tombol-biru" type="button">PAKAI</button>
+                  </div>
+                </fieldset>
+                <p id="pesan-tugas" class="pesan-error" role="alert"></p>
+                <div class="aksi-surat">
+                  <button id="tugas-batal" class="tombol" type="button">TUTUP</button>
+                  <button id="tugas-hapus" class="tombol tombol-merah" type="button">HAPUS</button>
+                  <button id="tugas-simpan" class="tombol tombol-hijau" type="submit">SIMPAN</button>
+                </div>
+                <datalist id="daftar-kategori"><option>Surat</option><option>Acara</option><option>Absensi</option><option>Notulen</option><option>Anggota</option><option>Arsip</option><option>Dana</option></datalist>
+                <datalist id="daftar-pic"></datalist>
+              </form>
+
+              <div id="tab-tg-daftar" class="tab-isi"><div class="panel"><div id="daftar-tugas"></div></div></div>
+              <div id="tab-tg-kanban" class="tab-isi" hidden><div id="papan-kanban" class="papan-kanban"></div></div>
+              <div id="tab-tg-kalender" class="tab-isi" hidden><div class="panel"><div id="kalender-tugas"></div></div></div>
+              <div id="tab-tg-template" class="tab-isi" hidden>
+                <div class="panel form-surat">
+                  <p class="teks-isi">Template checklist = urutan langkah birokrasi yang sering dipakai (misalnya peminjaman ruang). Satu langkah per baris.</p>
+                  <div class="aksi-surat"><button id="tpl-baru" class="tombol tombol-hijau" type="button">+ TEMPLATE BARU</button></div>
+                  <form id="form-tpl" hidden novalidate>
+                    <label class="kolom">Nama template <input id="tpl-nama"></label>
+                    <label class="kolom">Langkah (satu per baris) <textarea id="tpl-langkah" rows="8"></textarea></label>
+                    <p id="pesan-tpl" class="pesan-error" role="alert"></p>
+                    <div class="aksi-surat">
+                      <button id="tpl-batal" class="tombol" type="button">TUTUP</button>
+                      <button id="tpl-hapus" class="tombol tombol-merah" type="button">HAPUS</button>
+                      <button id="tpl-simpan" class="tombol tombol-hijau" type="submit">SIMPAN</button>
+                    </div>
+                  </form>
+                  <div id="daftar-tpl" class="grid-template"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===================== KALENDER / WORLD MAP (js/tugas.js, terbuka untuk semua) ===================== -->
+        <div id="layar-kalender" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">WORLD MAP <small>Kalender: tenggat quest dan agenda angkatan</small></h2>
+            <div class="panel"><div id="kalender-umum"></div></div>
+          </section>
+        </div>
+
         <!-- ===================== LOG AKTIVITAS (js/admin.js) ===================== -->
         <div id="layar-log" hidden>
           <section class="bagian">
@@ -783,6 +895,7 @@
                     <option value="template_surat">Template surat</option>
                     <option value="tanda_tangan">Tanda tangan</option>
                     <option value="sesi_absen">Sesi absen</option>
+                    <option value="template_checklist">Template checklist</option>
                     <option value="anggota">Anggota</option>
                     <option value="anggota_sensitif">Anggota (sensitif)</option>
                     <option value="profiles">Akun</option>
@@ -940,6 +1053,7 @@
   <script src="js/admin.js"></script>
   <script src="js/anggota.js"></script>
   <script src="js/absensi.js"></script>
+  <script src="js/tugas.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>

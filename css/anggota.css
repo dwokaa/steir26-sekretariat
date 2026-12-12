@@ -16,8 +16,8 @@
   border-top: 6px solid var(--warna-stat);
   box-shadow: 4px 4px 0 var(--bayangan);
 }
-.angka-stat { font: 700 32px/1 "Pixelify Sans", monospace; color: var(--warna-stat); }
-.label-stat { margin-top: 4px; font: 700 14px "Pixelify Sans", monospace; letter-spacing: 1px; color: var(--teks-redup); }
+.angka-stat { font: 700 32px/1 "Angka Pixel", "Pixelify Sans", monospace; color: var(--warna-stat); }
+.label-stat { margin-top: 4px; font: 700 14px "Angka Pixel", "Pixelify Sans", monospace; letter-spacing: 1px; color: var(--teks-redup); }
 .stat-emas  { --warna-stat: var(--emas); }
 .stat-biru  { --warna-stat: #6FB6EA; }
 .stat-merah { --warna-stat: #FF6B68; }

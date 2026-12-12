@@ -1,0 +1,110 @@
+/* ============================================================
+   tugas.css — Modul Tugas (QUEST BOARD) + Kalender (WORLD MAP)
+   ============================================================ */
+
+/* Lencana angka di menu Tugas (jumlah tugas mendesak) */
+.lencana-menu {
+  min-width: 22px;
+  margin-left: auto;
+  padding: 1px 5px 0;
+  font: 700 14px "Angka Pixel", "Pixelify Sans", monospace;
+  text-align: center;
+  color: #fff;
+  background: var(--merah);
+  border: 2px solid var(--tinta);
+}
+.lencana-menu[hidden] { display: none; }
+
+/* Teks dialog boleh berisi baris baru (daftar pengingat) */
+#dialog-teks { white-space: pre-line; }
+
+/* ---------- Pengingat ---------- */
+.pengingat { margin-bottom: 20px; border-left: 6px solid var(--merah); }
+.judul-pengingat { margin: 0 0 6px; font: 700 17px "Angka Pixel", "Pixelify Sans", monospace; color: #FF6B68; }
+[data-mode="siang"] .judul-pengingat { color: var(--merah); }
+.pengingat ul { margin: 0; padding-left: 20px; }
+.tautan-tugas { padding: 0; font: inherit; font-weight: 700; color: var(--teks); text-decoration: underline dotted; background: none; border: 0; cursor: pointer; }
+
+/* ---------- Daftar ---------- */
+.sel-petir { white-space: nowrap; letter-spacing: -2px; }
+.baris-selesai td { opacity: .6; }
+.baris-selesai b { text-decoration: line-through; }
+.baris-lewat td:first-child { color: #FF6B68; font-weight: 700; }
+[data-mode="siang"] .baris-lewat td:first-child { color: var(--merah); }
+
+/* ---------- Form ---------- */
+.pilih-prioritas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 12px; padding: 4px 10px 8px; border: 2px dashed var(--garis); }
+.pilih-prioritas legend { padding: 0 4px; font: 700 15px "Angka Pixel", "Pixelify Sans", monospace; color: var(--judul); }
+.pilih-prioritas label { cursor: pointer; white-space: nowrap; }
+.daftar-checklist { margin: 0 0 10px; padding: 0; list-style: none; }
+.daftar-checklist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 2px dashed var(--garis); }
+.daftar-checklist label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.daftar-checklist input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--hijau); }
+.langkah-selesai span { text-decoration: line-through; opacity: .65; }
+.hapus-langkah { flex-shrink: 0; padding: 2px 8px; color: var(--teks-redup); background: none; border: 2px solid var(--garis); cursor: pointer; }
+.hapus-langkah:hover { color: #fff; background: var(--merah); }
+.tambah-checklist { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.tambah-checklist input, .tambah-checklist select {
+  flex: 1;
+  min-width: 180px;
+  padding: 8px 10px;
+  font: 16px "Plus Jakarta Sans", sans-serif;
+  color: var(--teks);
+  background: var(--latar);
+  border: 3px solid var(--tinta);
+}
+
+/* ---------- Kanban ---------- */
+.papan-kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.judul-kanban { display: flex; justify-content: space-between; margin: 0 0 10px; font: 700 18px "Angka Pixel", "Pixelify Sans", monospace; letter-spacing: 2px; color: var(--judul); }
+.jumlah-kanban { min-width: 28px; text-align: center; color: var(--tinta); background: var(--emas); }
+.isi-kanban { display: flex; flex-direction: column; gap: 10px; min-height: 80px; }
+.kanban-sorot { outline: 3px dashed var(--emas); outline-offset: 4px; }
+.kartu-tugas { padding: 10px 12px; background: var(--latar); border: 3px solid var(--tinta); box-shadow: 3px 3px 0 var(--bayangan); cursor: grab; }
+.kartu-tugas:focus-visible { outline: 3px solid var(--emas); }
+.kartu-lewat { border-left: 6px solid var(--merah); }
+.judul-kartu-tugas { margin: 0 0 4px; font-weight: 700; }
+.kartu-tugas .meta-quest { margin: 0; }
+.geser-kartu { display: flex; justify-content: space-between; margin-top: 8px; }
+.kanban-kosong { margin: 0; color: var(--teks-redup); text-align: center; }
+
+/* ---------- Kalender ---------- */
+.kepala-kal { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.judul-kal { margin: 0; font: 700 20px "Angka Pixel", "Pixelify Sans", monospace; letter-spacing: 2px; color: var(--judul); }
+.grid-kal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.nama-hari-kal { padding: 4px; font: 700 14px "Angka Pixel", "Pixelify Sans", monospace; text-align: center; color: var(--teks-redup); }
+.hari-kal { display: flex; flex-direction: column; gap: 3px; min-height: 92px; padding: 4px; overflow: hidden; background: var(--latar); border: 2px solid var(--garis); }
+.kosong-kal { background: transparent; border-style: dashed; }
+.hari-ini { border: 3px solid var(--emas); }
+.angka-kal { font: 700 15px "Angka Pixel", "Pixelify Sans", monospace; color: var(--teks-redup); }
+.hari-ini .angka-kal { color: var(--judul); }
+.acara-kal {
+  display: block;
+  width: 100%;
+  padding: 1px 4px;
+  overflow: hidden;
+  font: 600 13px/1.4 "Plus Jakarta Sans", sans-serif;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tinta);
+  border: 0;
+}
+button.acara-kal { cursor: pointer; }
+.acara-belum   { background: var(--emas); }
+.acara-proses  { background: #6FB6EA; }
+.acara-selesai { background: var(--sorot); color: var(--teks-redup); text-decoration: line-through; }
+.acara-agenda  { background: var(--hijau); }
+.keterangan-kal { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.keterangan-kal .acara-kal { width: auto; }
+
+/* ---------- Layar sempit ---------- */
+@media (max-width: 1180px) {
+  .papan-kanban { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  .hari-kal { min-height: 52px; }
+  /* Di HP, acara jadi titik warna supaya kotak tanggal tidak penuh; detail ada di tab DAFTAR */
+  .grid-kal .acara-kal { height: 8px; padding: 0; font-size: 0; }
+  .tabel-tugas td[data-label="Checklist"] { display: none; }
+}

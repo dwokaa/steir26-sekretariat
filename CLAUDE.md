@@ -66,7 +66,11 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   dijalankan di Supabase (sudah diuji di Postgres lokal). Form massa tanpa login di #isi-data. SQL-nya sudah terpasang.
 - 12 Des 2026: Modul Absensi dibuat (js/absensi.js, css/absensi.css, supabase/modul-absensi.sql, BELUM dijalankan).
   Token QR = fungsi database md5(rahasia + jendela 30 detik), bukan Edge Function (⭐ B1). Halaman peserta: ?s=ID&t=TOKEN#absen.
-  Berikutnya: Tugas.
+- 12 Des 2026: Modul Tugas dibuat (js/tugas.js, css/tugas.css, supabase/modul-tugas.sql, BELUM dijalankan).
+  Tugas = tabel tenggat (Quest Log) + kolom status/deskripsi/publik; trigger menyelaraskan status <-> selesai.
+  Menu Kalender (WORLD MAP) ikut jadi (tenggat + agenda, publik). Berikutnya: Notulen.
+- 12 Des 2026 (⭐ V1, belum dijawab): angka 0-9 pakai Silkscreen lewat @font-face "Angka Pixel" + unicode-range
+  (Pixelify Sans: 2 mirip 8, 5 mirip S). Font stack di CSS: "Angka Pixel", "Pixelify Sans", monospace.
 - Tes SQL lokal: brew postgresql@16 + scratchpad/pg-mulai.sh (tiruan auth/storage Supabase).
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.

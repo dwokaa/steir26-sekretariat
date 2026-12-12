@@ -38,6 +38,7 @@ js/surat.js             modul Surat (Mail Room)
 js/admin.js             panel admin + halaman log
 js/anggota.js           modul Anggota (Party Roster) + form isi data
 js/absensi.js           modul Absensi (Check-in) + halaman absen peserta
+js/tugas.js             modul Tugas (Quest Board) + Kalender (World Map)
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -93,6 +94,14 @@ Jalankan `supabase/modul-absensi.sql` di SQL Editor (setelah modul-anggota.sql).
 - QR berisi alamat `/?s=<sesi>&t=<kode>#absen`. Kodenya berganti tiap 30 detik dan dibuat oleh fungsi database `token_absen`, jadi tidak bisa ditebak.
 - Peserta mengetik NIM. Kalau sesi memakai lokasi, browser meminta izin lokasi dan server memeriksa jaraknya.
 - Izin: tombol **SALIN LINK IZIN** menghasilkan link tanpa kode, yang hanya bisa dipakai untuk mengajukan izin.
+
+## Modul Tugas
+
+Jalankan `supabase/modul-tugas.sql` di SQL Editor. File ini menambah kolom ke tabel `tenggat`, jadi Quest Log di beranda dan modul Tugas memakai data yang sama. Guest hanya melihat tugas publik.
+
+- Tampilan: DAFTAR, KANBAN, KALENDER, dan TEMPLATE CHECKLIST.
+- Pengingat ada di website: angka di menu Tugas, panel di atas daftar, dan dialog sekali sehari untuk PIC.
+- Menu **Kalender** menggabungkan tenggat dan agenda, dan terbuka untuk semua orang.
 
 ## Deploy ke Vercel
 

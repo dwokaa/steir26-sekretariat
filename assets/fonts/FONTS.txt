@@ -13,3 +13,9 @@ FONT YANG DIPAKAI (semua gratis, lisensi SIL Open Font License)
 
 Tautan Google Fonts untuk website:
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+
+4. Silkscreen (Jason Kottke, lisensi SIL Open Font License): KHUSUS angka 0-9 di website
+   https://fonts.google.com/specimen/Silkscreen
+   File: silkscreen-angka-400.woff2, silkscreen-angka-700.woff2 (subset Latin dari Google Fonts)
+   Alasan: di Pixelify Sans ukuran kecil, angka 2 mirip 8 dan 5 mirip S.
+   Dipasang di css/style.css bagian 0 dengan unicode-range U+0030-0039.
