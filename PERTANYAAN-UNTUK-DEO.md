@@ -4,13 +4,13 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026, iterasi loop 6
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 7
 
 **Selesai sejak rekap terakhir** (bisa dicoba di website)
-- **Pencarian global** (fitur wajib BRIEF): tombol 🔍 di bar atas, atau tekan **Ctrl+K** / **/**. Satu kotak mencari di tugas, agenda, pengumuman, dan (untuk pengurus) surat, anggota, notulen, arsip. Klik hasil → langsung ke modulnya (surat/anggota/arsip tersaring, notulen & tugas langsung terbuka).
-- 🐞 **Bug diperbaiki:** kotak cari di Arsip tidak berfungsi dan malah mengganggu kotak cari Anggota (id elemen dobel). Sekarang aman.
-- Bar atas di HP dirapikan supaya ikon baru 🔍 tidak mendorong tombol MASUK ke baris kedua.
-- **Notifikasi lonceng (bagian database) siap:** `supabase/modul-notifikasi.sql` otomatis memberi notifikasi untuk akun baru, akun disetujui, jadi PIC tugas, surat perlu/sudah disetujui, dan izin absensi. Tampilan lonceng di website menyusul iterasi berikutnya.
+- **Notifikasi lonceng 🔔** (fitur wajib BRIEF) muncul di bar atas setelah login: angka merah = belum dibaca, klik notifikasi → langsung ke modulnya, ada TANDAI DIBACA. Dicek ulang otomatis tiap 60 detik. Isinya dibuat otomatis oleh `supabase/modul-notifikasi.sql` (PR 2): akun baru (ke admin), akun disetujui, jadi PIC tugas, surat perlu/sudah disetujui, izin absensi.
+- **Pencarian global** (iterasi sebelumnya): tombol 🔍 atau **Ctrl+K**.
+- Bar atas dirapikan untuk 4 ikon: di laptop ≤1366 px teks "XP %" disembunyikan (bar XP tetap), di HP kata "QUEST" disembunyikan (angka tetap).
+- Berikutnya: **edit profil & avatar** (fitur wajib BRIEF terakhir yang belum ada).
 
 **PR untuk Deo (urut)**
 1. **Pasang modul Arsip (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-arsip.sql` → **Run** → harus "Success. No rows returned". Sudah diuji Claude di Postgres lokal. (File ini sekarang sudah ada di GitHub.)

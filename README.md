@@ -42,6 +42,7 @@ js/tugas.js             modul Tugas (Quest Board) + Kalender (World Map)
 js/notulen.js           modul Notulen (Save File) + draf AI
 js/arsip.js             modul Arsip (Vault) + kompresi foto + kuota
 js/cari.js              pencarian global (Ctrl+K)
+js/notifikasi.js        lonceng notifikasi
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -129,6 +130,10 @@ Jalankan `supabase/modul-arsip.sql` di SQL Editor. File ini membuat tabel `berka
 ## Pencarian global
 
 Tombol 🔍 di bar atas (atau Ctrl+K / tombol "/") membuka satu kotak cari untuk semua modul. Guest hanya mencari data publik. Kodenya ada di `js/cari.js`. Sumber data per modul diatur di daftar `SUMBER_CARI`, jadi modul baru cukup ditambah satu entri.
+
+## Notifikasi lonceng
+
+Jalankan `supabase/modul-notifikasi.sql` di SQL Editor (setelah modul Surat, Absensi, dan Tugas). Trigger database membuat notifikasi otomatis; website (`js/notifikasi.js`) hanya membaca dan menandai dibaca. Setiap orang hanya bisa membaca notifikasinya sendiri.
 
 ## Deploy ke Vercel
 

@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/notulen.css">
   <link rel="stylesheet" href="css/arsip.css">
   <link rel="stylesheet" href="css/cari.css">
+  <link rel="stylesheet" href="css/notifikasi.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -69,6 +70,20 @@
       <button id="tombol-cari" class="tombol-ikon" type="button" aria-label="Cari di semua modul (Ctrl+K)" title="Cari (Ctrl+K)">
         <img src="assets/icons/search-32.png" width="32" height="32" alt="">
       </button>
+      <!-- Lonceng notifikasi (js/notifikasi.js), hanya untuk yang sudah login -->
+      <span class="bungkus-lonceng">
+        <button id="tombol-lonceng" class="tombol-ikon" type="button" aria-label="Notifikasi" aria-expanded="false" aria-controls="panel-notif" hidden>
+          <img src="assets/icons/notification-32.png" width="32" height="32" alt="">
+          <span id="jumlah-notif" class="lencana-notif" hidden></span>
+        </button>
+        <div id="panel-notif" class="panel panel-notif" hidden>
+          <div class="kepala-notif">
+            <b>NOTIFIKASI</b>
+            <button id="notif-baca-semua" class="tombol tombol-kecil" type="button">TANDAI DIBACA</button>
+          </div>
+          <div id="daftar-notif" class="daftar-notif"></div>
+        </div>
+      </span>
       <button id="tombol-suara" class="tombol-ikon" type="button" aria-label="Suara">
         <img src="assets/icons/sound-on-32.png" width="32" height="32" alt="">
       </button>
@@ -1228,6 +1243,7 @@
   <script src="js/notulen.js"></script>
   <script src="js/arsip.js"></script>
   <script src="js/cari.js"></script>
+  <script src="js/notifikasi.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>

@@ -222,4 +222,11 @@ const DATA_CONTOH = {
     { id: 4, nama: "Foto Gathering.jpg", kategori: "Dokumentasi", angkatan: "2026", keterangan: "Lapangan Saraga", path: "contoh/4.jpg", tipe: "image/jpeg", ukuran: 640000, ukuran_asli: 4200000, dibuat: tanggalGeser(-7) + "T12:00:00Z" },
     { id: 5, nama: "RAB Gathering.xlsx", kategori: "RAB", angkatan: "2026", keterangan: null, path: "contoh/5.xlsx", tipe: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ukuran: 24000, ukuran_asli: 24000, dibuat: tanggalGeser(-9) + "T12:00:00Z" },
   ],
+
+  // ----- Notifikasi lonceng (tabel notifikasi) -----
+  notifikasi: [
+    { id: 3, pesan: "Kamu jadi PIC tugas: Proposal sponsor acara akhir tahun (tenggat 21-12-2026)", tautan: "#tugas", dibaca: false, dibuat: new Date(Date.now() - 20 * 60000).toISOString() },
+    { id: 2, pesan: "Izin baru di \"Rapat Pleno Angkatan\": Dewi Anggraini — Sakit demam", tautan: "#absensi", dibaca: false, dibuat: new Date(Date.now() - 3 * 3600000).toISOString() },
+    { id: 1, pesan: "Akun baru menunggu persetujuan: Salsa (@salsa)", tautan: "#admin", dibaca: true, dibuat: new Date(Date.now() - 26 * 3600000).toISOString() },
+  ],
 };

@@ -70,6 +70,7 @@ function bukaUlangLayar() {
 }
 
 function perbaruiBarPengguna() {
+  if (typeof perbaruiLonceng === "function") perbaruiLonceng(); // lonceng ikut login/keluar (js/notifikasi.js)
   const nama = document.querySelector(".nama-pengguna");
   const tombol = $("tombol-masuk");
   const avatar = $("avatar-pengguna");

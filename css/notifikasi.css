@@ -1,0 +1,74 @@
+/* ============================================================
+   notifikasi.css — Lonceng & panel notifikasi di bar atas
+   ============================================================ */
+
+.bungkus-lonceng { position: relative; }
+.tombol-ikon[hidden] { display: none; }
+#tombol-lonceng { position: relative; }
+
+/* Angka merah di pojok lonceng */
+.lencana-notif {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  padding: 1px 4px 0;
+  font: 700 12px "Angka Pixel", "Pixelify Sans", monospace;
+  color: #fff;
+  background: var(--merah);
+  border: 2px solid var(--tinta);
+}
+.lencana-notif[hidden] { display: none; }
+
+/* Panel daftar notifikasi (melayang di bawah lonceng).
+   Pakai ".panel.panel-notif" supaya mengalahkan ".panel:not(dialog) { position: relative }" di style.css */
+.panel.panel-notif {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 50;
+  width: min(380px, calc(100vw - 24px));
+  padding: 12px;
+}
+.panel.panel-notif[hidden] { display: none; }
+.kepala-notif { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.kepala-notif b { font: 700 16px "Pixelify Sans", monospace; letter-spacing: 1px; color: var(--judul); }
+.daftar-notif { max-height: min(60vh, 420px); overflow-y: auto; }
+.satu-notif {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 8px 8px 12px;
+  font: 15px/1.45 "Plus Jakarta Sans", sans-serif;
+  text-align: left;
+  color: var(--teks-redup);
+  background: none;
+  border: 0;
+  border-bottom: 2px dashed var(--garis);
+  cursor: pointer;
+}
+.satu-notif small { font-size: 14px; }
+.satu-notif:hover, .satu-notif:focus-visible { background: var(--sorot); outline: 2px solid var(--emas); outline-offset: -2px; }
+/* Belum dibaca: teks terang + garis kuning di kiri */
+.satu-notif.belum-dibaca { color: var(--teks); font-weight: 600; box-shadow: inset 4px 0 0 var(--emas); }
+
+/* HP: panel menempel di kanan layar, bukan di lonceng */
+@media (max-width: 820px) {
+  .bungkus-lonceng { position: static; }
+  .panel.panel-notif { top: 100%; right: 12px; }
+}
+/* HP sempit: kata "QUEST" disembunyikan (ikon + angka tetap) supaya ada tempat untuk lonceng */
+@media (max-width: 420px) {
+  .quest-count { font-size: 0; gap: 4px; }
+  .quest-count b { font-size: 15px; }
+}
+
+/* Laptop (≤1366 px): bar atas sekarang punya 4 ikon. Teks "XP 17%" disembunyikan
+   (bar XP tetap tampil dan tetap terbaca pembaca layar), teks penting tidak boleh terlipat,
+   dan nama pengguna yang panjang dipotong dengan "..." */
+.nama-situs, .hud .lv, .quest-count { white-space: nowrap; }
+.nama-pengguna { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1366px) {
+  .xp-teks { display: none; }
+}
