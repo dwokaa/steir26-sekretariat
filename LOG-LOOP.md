@@ -16,3 +16,4 @@
 2026-12-12 14:42 | pita koneksi (offline/gagal muat), 4 tabel beranda paralel (28s→7s saat gagal) | eafd8e0, 0b91a87
 2026-12-12 15:11 | pesanGagal() pesan error ramah (17 tempat + halaman absen), cek fungsi tak terpakai: 0 | fec21b5
 2026-12-12 15:40 | uji regresi penuh (6 kombinasi: 0 error/0 luber, reduced-motion 0 animasi), gulir halus ikut reduced-motion | f00d875
+2026-12-12 16:10 | cek ringan: repo tanpa perubahan, migrasi absen_lokasi belum terpasang (PGRST202), keep-alive sukses | -
