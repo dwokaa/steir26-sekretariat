@@ -53,6 +53,21 @@ function jamWIB() {
 let data = { kartu: [], tenggat: [], agenda: [], pengumuman: [] };
 
 // Ambil semua baris satu tabel. Kalau gagal, kembalikan daftar kosong (website tetap tampil).
+// Terjemahkan error Supabase/jaringan ke kalimat yang ramah (dipakai semua modul saat menyimpan gagal)
+function pesanGagal(error) {
+  const m = String(error?.message || error || "");
+  const kode = error?.code || "";
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m))
+    return "Gagal tersambung ke server. Cek internetmu, lalu coba lagi.";
+  if (/jwt|token.*expired|not authenticated/i.test(m)) return "Sesi login sudah habis. Keluar, lalu masuk lagi.";
+  if (kode === "42501" || /row-level security|permission denied/i.test(m))
+    return "Kamu tidak punya izin untuk ini (khusus pengurus/admin).";
+  if (kode === "23505") return "Data itu sudah ada (ganda). Periksa lagi isiannya.";
+  if (kode === "23514") return "Ada isian yang formatnya tidak sesuai aturan. Periksa lagi.";
+  if (kode === "23503") return "Data ini masih dipakai di bagian lain, jadi belum bisa diubah/dihapus.";
+  return "Gagal: " + (m || "kesalahan tidak dikenal");
+}
+
 // true kalau ada tabel beranda yang gagal dibaca (biasanya karena internet putus)
 let gagalMuat = false;
 

@@ -389,7 +389,7 @@ async function simpanTugas(e) {
   } else {
     const kueri = id ? sb.from("tenggat").update(isi).eq("id", id) : sb.from("tenggat").insert(isi);
     const { data: hasil, error } = await kueri.select().single();
-    if (error) { pesan.textContent = "Gagal: " + error.message; Suara.batal(); return; }
+    if (error) { pesan.textContent = pesanGagal(error); Suara.batal(); return; }
     id = hasil.id;
     data.tenggat = data.tenggat.filter((t) => t.id !== id).concat(hasil);
     // Checklist: hapus yang lama, simpan daftar yang baru (cara paling sederhana)
@@ -423,7 +423,7 @@ async function hapusTugas() {
   if (!ya) return;
   if (!MODE_PRATINJAU) {
     const { error } = await sb.from("tenggat").delete().eq("id", t.id);
-    if (error) { $("pesan-tugas").textContent = "Gagal: " + error.message; return; }
+    if (error) { $("pesan-tugas").textContent = pesanGagal(error); return; }
   }
   data.tenggat = data.tenggat.filter((x) => x.id !== t.id);
   if (MODE_PRATINJAU) DATA_CONTOH.tenggat = data.tenggat;
@@ -476,7 +476,7 @@ async function simpanTemplateChecklist(e) {
   } else {
     const kueri = tplAktif ? sb.from("template_checklist").update(isi).eq("id", tplAktif.id) : sb.from("template_checklist").insert({ ...isi, urut: dataTugas.template.length + 1 });
     const { data: hasil, error } = await kueri.select().single();
-    if (error) { $("pesan-tpl").textContent = "Gagal: " + error.message; return; }
+    if (error) { $("pesan-tpl").textContent = pesanGagal(error); return; }
     dataTugas.template = dataTugas.template.filter((x) => x.id !== hasil.id).concat(hasil);
   }
   $("form-tpl").hidden = true;
@@ -489,7 +489,7 @@ async function hapusTemplateChecklist() {
   if (!(await dialogRPG({ judul: "HAPUS TEMPLATE?", teks: `Template "${tplAktif.nama}" dihapus. Checklist di tugas yang sudah ada tidak ikut terhapus.`, konfirmasi: true }))) return;
   if (!MODE_PRATINJAU) {
     const { error } = await sb.from("template_checklist").delete().eq("id", tplAktif.id);
-    if (error) { $("pesan-tpl").textContent = "Gagal: " + error.message; return; }
+    if (error) { $("pesan-tpl").textContent = pesanGagal(error); return; }
   }
   dataTugas.template = dataTugas.template.filter((x) => x.id !== tplAktif.id);
   $("form-tpl").hidden = true;

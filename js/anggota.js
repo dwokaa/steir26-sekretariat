@@ -399,7 +399,7 @@ async function simpanAnggota(e) {
       ? await sb.from("anggota").update(umum).eq("id", id).select().single()
       : await sb.from("anggota").insert({ ...umum, sumber: "manual" }).select().single();
     if (hasil.error) {
-      pesan.textContent = hasil.error.code === "23505" ? "NIM itu sudah terdaftar." : "Gagal: " + hasil.error.message;
+      pesan.textContent = hasil.error.code === "23505" ? "NIM itu sudah terdaftar." : pesanGagal(hasil.error);
       Suara.batal();
       return;
     }
@@ -425,7 +425,7 @@ async function verifikasiAnggota() {
   if (!a) return;
   if (!MODE_PRATINJAU) {
     const { error } = await sb.from("anggota").update({ terverifikasi: true }).eq("id", a.id);
-    if (error) { $("pesan-anggota").textContent = "Gagal: " + error.message; Suara.batal(); return; }
+    if (error) { $("pesan-anggota").textContent = pesanGagal(error); Suara.batal(); return; }
   }
   a.terverifikasi = true;
   Suara.klik();
@@ -442,7 +442,7 @@ async function hapusAnggota() {
   if (!ya) return;
   if (!MODE_PRATINJAU) {
     const { error } = await sb.from("anggota").delete().eq("id", a.id);
-    if (error) { $("pesan-anggota").textContent = "Gagal: " + error.message; Suara.batal(); return; }
+    if (error) { $("pesan-anggota").textContent = pesanGagal(error); Suara.batal(); return; }
   }
   dataAnggota.daftar = dataAnggota.daftar.filter((x) => x.id !== a.id);
   kabar("DIHAPUS");
@@ -573,7 +573,7 @@ async function mulaiImpor() {
     }
   } else {
     const { data, error } = await sb.rpc("impor_anggota", { p_baris: baris });
-    if (error) { $("pesan-impor").textContent = "Gagal: " + error.message; $("impor-mulai").disabled = false; Suara.batal(); return; }
+    if (error) { $("pesan-impor").textContent = pesanGagal(error); $("impor-mulai").disabled = false; Suara.batal(); return; }
     hasil = data;
     await muatDataAnggota();
   }

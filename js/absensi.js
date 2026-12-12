@@ -319,7 +319,7 @@ async function simpanSesi(e) {
   } else {
     const kueri = id ? sb.from("sesi_absen").update(isi).eq("id", id) : sb.from("sesi_absen").insert(isi);
     const { data, error } = await kueri.select(KOLOM_SESI).single();
-    if (error) { pesan.textContent = "Gagal: " + error.message; return; }
+    if (error) { pesan.textContent = pesanGagal(error); return; }
     tersimpan = data;
   }
   dataAbsensi.sesi = [tersimpan, ...dataAbsensi.sesi.filter((s) => s.id !== tersimpan.id)]
@@ -338,7 +338,7 @@ async function hapusSesi() {
   if (!ya) return;
   if (!MODE_PRATINJAU) {
     const { error } = await sb.from("sesi_absen").delete().eq("id", id);
-    if (error) { $("pesan-sesi").textContent = "Gagal: " + error.message; return; }
+    if (error) { $("pesan-sesi").textContent = pesanGagal(error); return; }
   }
   dataAbsensi.sesi = dataAbsensi.sesi.filter((x) => x.id !== id);
   dataAbsensi.hadir = dataAbsensi.hadir.filter((h) => h.sesi_id !== id);
@@ -699,7 +699,7 @@ async function bukaAbsen() {
     info = s && { judul: s.judul, lokasi: s.lokasi_nama, cek_lokasi: s.lat != null, mulai: s.mulai, batas_terlambat: s.batas_terlambat, selesai: s.selesai, buka: keadaanSesi(s) === "buka" };
   } else {
     const { data, error } = await sb.rpc("info_sesi", { p_sesi: sesiId });
-    if (error) { $("absen-judul").textContent = "ABSENSI BELUM SIAP"; $("absen-info").textContent = error.message; return; }
+    if (error) { $("absen-judul").textContent = "SESI GAGAL DIMUAT"; $("absen-info").textContent = pesanGagal(error) + " (Buka lagi link absennya.)"; return; }
     info = data;
   }
   if (!info) { $("absen-judul").textContent = "SESI TIDAK DITEMUKAN"; $("absen-info").textContent = "Mungkin sesinya sudah dihapus. Tanyakan ke pengurus."; return; }
@@ -777,7 +777,7 @@ async function kirimAbsen(e) {
     }
     tampilkanHasilAbsen(hasil.status, hasil.nama, catatan, hasil.valid);
   } catch (err) {
-    pesan.textContent = err.message;
+    pesan.textContent = pesanGagal(err); // internet putus → kalimat ramah
   } finally {
     $("absen-kirim").disabled = false;
   }
@@ -808,7 +808,7 @@ async function kirimIzin(e) {
     $("absen-izin").hidden = true;
     tampilkanHasilAbsen("izin", hasil.nama, "Izinmu sudah tercatat.");
   } catch (err) {
-    pesan.textContent = err.message;
+    pesan.textContent = pesanGagal(err); // internet putus → kalimat ramah
   } finally {
     $("izin-kirim").disabled = false;
   }

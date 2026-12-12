@@ -57,7 +57,7 @@ function pesanErrorAkun(error) {
     return "Username sudah dipakai. Coba username lain.";
   if (m.includes("password")) return "Password minimal 8 karakter.";
   if (m.includes("email")) return "Username ditolak sistem login. Laporkan ke admin.";
-  return "Gagal: " + (error?.message || "kesalahan tidak dikenal");
+  return pesanGagal(error);
 }
 
 

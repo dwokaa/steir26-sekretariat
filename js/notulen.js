@@ -172,7 +172,7 @@ async function simpanNotulen(e) {
   } else {
     const kueri = id ? sb.from("notulen").update(isi).eq("id", id) : sb.from("notulen").insert(isi);
     const r = await kueri.select().single();
-    if (r.error) { pesan.textContent = "Gagal: " + r.error.message; Suara.batal(); return false; }
+    if (r.error) { pesan.textContent = pesanGagal(r.error); Suara.batal(); return false; }
     hasil = r.data;
   }
   dataNotulen.daftar = [hasil, ...dataNotulen.daftar.filter((n) => n.id !== hasil.id)]
@@ -193,7 +193,7 @@ async function hapusNotulen() {
   if (!confirm(`Hapus notulen "${n.judul}"? Tindakan ini tidak bisa dibatalkan.`)) return;
   if (!MODE_PRATINJAU) {
     const { error } = await sb.from("notulen").delete().eq("id", n.id);
-    if (error) { $("pesan-notulen").textContent = "Gagal: " + error.message; Suara.batal(); return; }
+    if (error) { $("pesan-notulen").textContent = pesanGagal(error); Suara.batal(); return; }
   }
   dataNotulen.daftar = dataNotulen.daftar.filter((x) => x.id !== n.id);
   dataNotulen.aktif = null;
@@ -353,7 +353,7 @@ async function buatDrafAi() {
         const belumAda = !isi || isi.kode === "belum_dipasang" || error?.name === "FunctionsFetchError" || error?.context?.status === 404;
         pesan.textContent = belumAda
           ? "AI belum dipasang di server. Pakai tombol SALIN PROMPT (gratis lewat claude.ai)."
-          : "Gagal: " + (isi?.error || error.message);
+          : (isi?.error ? "Gagal: " + isi.error : pesanGagal(error));
         Suara.batal();
         return;
       }

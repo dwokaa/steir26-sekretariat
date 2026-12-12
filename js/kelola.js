@@ -164,7 +164,7 @@ async function simpanKelola(e) {
     const kueri = dataKelola.aktif ? sb.from(c.tabel).update(isi).eq("id", dataKelola.aktif.id) : sb.from(c.tabel).insert(isi);
     const { data: hasil, error } = await kueri.select().single();
     $("kelola-simpan").disabled = false;
-    if (error) { pesan.textContent = "Gagal: " + error.message; Suara.batal(); return; }
+    if (error) { pesan.textContent = pesanGagal(error); Suara.batal(); return; }
     tersimpan = hasil;
     // Jam dari database berbentuk "19:00:00" → "19:00" (sama seperti di app.js)
     if (c.tabel === "agenda") { tersimpan.mulai = (tersimpan.mulai || "").slice(0, 5); tersimpan.selesai = (tersimpan.selesai || "").slice(0, 5); }
@@ -181,7 +181,7 @@ async function hapusKelola() {
   if (!(await dialogRPG({ judul: "HAPUS?", teks: `${c.nama[0].toUpperCase() + c.nama.slice(1)} "${nama}" akan dihapus dari beranda.`, konfirmasi: true, pose: "panic" }))) return;
   if (!MODE_PRATINJAU) {
     const { error } = await sb.from(c.tabel).delete().eq("id", x.id);
-    if (error) { $("pesan-kelola").textContent = "Gagal: " + error.message; Suara.batal(); return; }
+    if (error) { $("pesan-kelola").textContent = pesanGagal(error); Suara.batal(); return; }
   }
   data[c.tabel] = data[c.tabel].filter((y) => y.id !== x.id);
   setelahBerubah("DIHAPUS");
