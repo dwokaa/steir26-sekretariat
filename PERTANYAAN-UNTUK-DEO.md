@@ -78,7 +78,10 @@ Dicatat oleh Claude chat. Setelah diterapkan, pindahkan ke "Keputusan tambahan" 
 - R1 = A: PDF tidak dikompres di website. Beri petunjuk singkat ke ilovepdf.com saat file > 50 MB.
 - R2 = A: arsip warisan diunggah Deo sendiri lewat menu Arsip.
 
-**Belum dijawab (tetap pakai ⭐):** alamat kop S5, konfirmasi angka S1 (asumsi 023 → 024).
+- S5: alamat kop diganti ke kampus Ganesha: **Jl. Ganesa No. 10, Bandung 40132** (bukan alamat Jatinangor). Logo dan teks kop lainnya tetap.
+- S1: DIKONFIRMASI. Nomor terakhir 023, jadi surat berikutnya 024. Buat SQL satu barisnya, dan Claude chat yang akan memasangnya.
+
+**Semua pertanyaan sudah dijawab** (kecuali S7, yang menunggu arsip angkatan 25).
 
 ---
 

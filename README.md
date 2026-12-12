@@ -93,12 +93,13 @@ Jalankan `supabase/modul-anggota.sql` di SQL Editor (sekali saja). Setelah itu:
 
 ## Modul Absensi
 
-Jalankan `supabase/modul-absensi.sql` di SQL Editor (setelah modul-anggota.sql).
+Jalankan `supabase/modul-absensi.sql`, lalu `supabase/migrasi-absensi-lokasi.sql` di SQL Editor (setelah modul-anggota.sql).
 
-- Pengurus membuat sesi di menu **Absensi**, lalu menampilkan QR (tombol **LAYAR PENUH** untuk proyektor).
-- QR berisi alamat `/?s=<sesi>&t=<kode>#absen`. Kodenya berganti tiap 30 detik dan dibuat oleh fungsi database `token_absen`, jadi tidak bisa ditebak.
-- Peserta mengetik NIM. Kalau sesi memakai lokasi, browser meminta izin lokasi dan server memeriksa jaraknya.
-- Izin: tombol **SALIN LINK IZIN** menghasilkan link tanpa kode, yang hanya bisa dipakai untuk mengajukan izin.
+- Pengurus membuat sesi di menu **Absensi**: jam dibuka, batas terlambat, jam ditutup, lalu titik lokasi (GPS HP atau **PILIH DI PETA**) dan radius (bawaan 100 m).
+- QR dan link sesi statis: `/?s=<sesi>#absen`. Boleh dibagikan sebelum acara; absen hanya diterima saat sesi dibuka (dicek fungsi database `absen_lokasi`).
+- Peserta mengetik NIM, dan lokasi HP-nya dicatat. Di dalam radius = **VALID**. Di luar radius atau izin lokasi ditolak = tetap tercatat, tapi **TIDAK VALID**. Pengurus bisa mengubah tandanya di daftar hadir.
+- Link yang sama dipakai untuk mengajukan izin.
+- Sesi **Pengurus** memakai NIM yang diisi tiap pengurus di dialog PROFIL. Tab REKAP bisa menampilkan sesi massa atau sesi pengurus.
 
 ## Modul Tugas
 

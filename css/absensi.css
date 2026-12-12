@@ -16,8 +16,6 @@
 .qr-gambar { width: 100%; max-width: 320px; margin: 0 auto; aspect-ratio: 1; background: #fff; }
 .qr-gambar svg { display: block; width: 100%; height: 100%; }
 .qr-mati .qr-gambar { display: none; }
-.qr-waktu { height: 10px; margin: 12px auto 6px; max-width: 320px; background: var(--latar); border: 2px solid var(--tinta); }
-.qr-waktu span { display: block; height: 100%; width: 100%; background: var(--emas); transition: width 1s linear; }
 .kotak-qr .aksi-surat { justify-content: center; }
 
 /* Form catat manual di atas daftar hadir */
@@ -53,7 +51,6 @@
 }
 .qr-penuh[hidden] { display: none; }
 .qr-penuh .qr-gambar { width: min(80vh, 90vw); max-width: none; }
-.qr-penuh .qr-waktu { width: min(80vh, 90vw); max-width: none; }
 #qr-penuh-judul { margin: 0; font: 700 clamp(22px, 4vw, 40px) "Angka Pixel", "Pixelify Sans", monospace; text-align: center; }
 .qr-penuh-petunjuk { margin: 0; font-size: 18px; color: #444; }
 
@@ -66,6 +63,7 @@
 .hasil-status { font: 700 28px "Angka Pixel", "Pixelify Sans", monospace; letter-spacing: 2px; }
 .hasil-hadir     { background: color-mix(in srgb, var(--hijau) 25%, transparent); }
 .hasil-terlambat { background: color-mix(in srgb, var(--emas) 25%, transparent); }
+.hasil-tidak-valid { background: color-mix(in srgb, var(--merah) 22%, transparent); }
 .hasil-izin      { background: color-mix(in srgb, #6FB6EA 25%, transparent); }
 #form-izin { margin-top: 10px; }
 
@@ -86,8 +84,13 @@
 }
 @media (max-width: 820px) {
   .tabel-rekap td[data-label="Hadir"], .tabel-rekap td[data-label="Terlambat"],
-  .tabel-rekap td[data-label="Izin"], .tabel-rekap td[data-label="Tanpa Ket."] { display: none; }
+  .tabel-rekap td[data-label="Izin"], .tabel-rekap td[data-label="Tdk valid"], .tabel-rekap td[data-label="Tanpa Ket."] { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .qr-waktu span { transition: none; }
-}
+
+/* Peta pilih lokasi sesi (Leaflet) */
+.peta-sesi { height: 320px; margin-top: 10px; border: 3px solid var(--tinta); }
+.peta-sesi[hidden] { display: none; }
+
+/* Pilihan VALID / TIDAK VALID di daftar hadir */
+.pilih-valid.valid-ya    { color: var(--hijau); font-weight: 700; }
+.pilih-valid.valid-tidak { color: var(--merah); font-weight: 700; }

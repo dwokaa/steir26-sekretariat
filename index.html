@@ -629,12 +629,12 @@
         <!-- Sesuai BRIEF: modul absensi tanpa unsur game (tanpa karakter/suara di layar QR & peserta) -->
         <div id="layar-absensi" hidden>
           <section class="bagian">
-            <h2 class="judul-bagian">CHECK-IN <small>Absensi: QR berganti tiap 30 detik, cek lokasi, rekap</small></h2>
+            <h2 class="judul-bagian">CHECK-IN <small>Absensi: link/QR sesi, cek lokasi, rekap</small></h2>
 
             <div id="absensi-terkunci" class="panel layar-segera" hidden>
               <div>
                 <p class="judul-segera">KHUSUS PENGURUS</p>
-                <p class="teks-isi">Peserta tidak perlu membuka halaman ini: cukup scan QR yang ditampilkan pengurus saat kegiatan.</p>
+                <p class="teks-isi">Peserta tidak perlu membuka halaman ini: cukup buka link atau scan QR absensi yang dibagikan pengurus.</p>
                 <button id="absensi-tombol-masuk" class="tombol tombol-biru" type="button">MASUK</button>
               </div>
             </div>
@@ -655,7 +655,7 @@
               <!-- ---------- TAB SESI ---------- -->
               <div id="tab-ab-sesi" class="tab-isi">
                 <div class="panel alat-agenda">
-                  <p class="teks-isi isi-lebar">Buat sesi, lalu tampilkan QR-nya di proyektor/HP. Peserta scan QR dan mengetik NIM.</p>
+                  <p class="teks-isi isi-lebar">Buat sesi (jam dibuka–ditutup + titik lokasi), lalu bagikan link atau QR-nya. Peserta mengetik NIM; lokasinya dicek otomatis.</p>
                   <button id="sesi-baru" class="tombol tombol-hijau" type="button">+ SESI BARU</button>
                 </div>
 
@@ -667,22 +667,26 @@
                       <select id="s-untuk"><option value="massa">Massa (semua anggota)</option><option value="pengurus">Pengurus</option></select>
                     </label>
                     <label class="kolom">Tanggal * <input id="s-tanggal" type="date"></label>
-                    <label class="kolom">Mulai * <input id="s-mulai" type="time"></label>
+                    <label class="kolom">Dibuka * <input id="s-mulai" type="time"></label>
                     <label class="kolom">Terlambat setelah * <input id="s-terlambat" type="time"></label>
                     <label class="kolom">Ditutup * <input id="s-selesai" type="time"></label>
                   </div>
                   <fieldset>
-                    <legend>CEK LOKASI <small>(kosongkan kalau tidak perlu, misalnya rapat online)</small></legend>
+                    <legend>CEK LOKASI <small>(kosongkan kalau tidak perlu, misalnya rapat online). Di luar radius = tetap tercatat, tapi TIDAK VALID.</small></legend>
                     <div class="grid-isian">
                       <label class="kolom">Nama tempat <input id="s-lokasi" placeholder="contoh: GKU 1 Jatinangor"></label>
                       <label class="kolom">Latitude <input id="s-lat" inputmode="decimal" placeholder="-6.92..."></label>
                       <label class="kolom">Longitude <input id="s-lng" inputmode="decimal" placeholder="107.77..."></label>
-                      <label class="kolom">Radius (meter) <input id="s-radius" type="number" min="20" max="5000" value="150"></label>
+                      <label class="kolom">Radius (meter) <input id="s-radius" type="number" min="20" max="5000" value="100"></label>
                     </div>
                     <div class="aksi-surat">
                       <button id="s-pakai-lokasi" class="tombol tombol-kecil tombol-biru" type="button">PAKAI LOKASI SAYA SEKARANG</button>
+                      <button id="s-pilih-peta" class="tombol tombol-kecil tombol-biru" type="button">PILIH DI PETA</button>
                       <button id="s-hapus-lokasi" class="tombol tombol-kecil" type="button">TANPA CEK LOKASI</button>
                     </div>
+                    <!-- Peta (Leaflet). Klik di peta = titik lokasi; lingkaran biru = radius -->
+                    <div id="s-peta" class="peta-sesi" hidden></div>
+                    <p class="catatan-kecil">Saran radius 100 m: GPS di dalam gedung bisa meleset 20–50 m.</p>
                   </fieldset>
                   <p id="pesan-sesi" class="pesan-error" role="alert"></p>
                   <div class="aksi-surat">
@@ -707,11 +711,10 @@
                   <div class="grid-sesi">
                     <div id="kotak-qr" class="panel kotak-qr">
                       <div id="qr-gambar" class="qr-gambar" role="img" aria-label="Kode QR absensi"></div>
-                      <div class="qr-waktu"><span id="qr-batang"></span></div>
                       <p id="qr-status" class="catatan-kecil"></p>
                       <div class="aksi-surat">
                         <button id="qr-layar-penuh" class="tombol tombol-kuning" type="button">LAYAR PENUH</button>
-                        <button id="qr-salin-izin" class="tombol tombol-kecil" type="button">SALIN LINK IZIN</button>
+                        <button id="qr-salin-izin" class="tombol tombol-kecil" type="button">SALIN LINK ABSEN</button>
                       </div>
                     </div>
                     <div>
@@ -722,6 +725,7 @@
                           <select id="hadir-filter">
                             <option value="">Semua</option><option value="hadir">Hadir</option><option value="terlambat">Terlambat</option>
                             <option value="izin">Izin</option><option value="alpa">Tanpa Keterangan</option>
+                            <option value="tidak-valid">Lokasi TIDAK VALID</option>
                           </select>
                         </label>
                         <button id="hadir-cetak" class="tombol tombol-biru" type="button">CETAK DAFTAR HADIR</button>
@@ -738,11 +742,14 @@
               <!-- ---------- TAB REKAP ---------- -->
               <div id="tab-ab-rekap" class="tab-isi" hidden>
                 <div class="panel alat-agenda">
+                  <label class="kolom">Rekap
+                    <select id="rekap-untuk"><option value="massa">Sesi massa</option><option value="pengurus">Sesi pengurus</option></select>
+                  </label>
                   <label class="kolom cari-surat">Cari <input id="rekap-cari" type="search" placeholder="nama atau NIM"></label>
                   <label class="kolom">Tandai di bawah (%) <input id="rekap-batas" type="number" min="0" max="100" value="75"></label>
                   <button id="rekap-excel" class="tombol tombol-hijau" type="button">UNDUH EXCEL</button>
                 </div>
-                <p class="catatan-kecil">Rekap dari semua sesi <b>massa</b> yang sudah dimulai. Persentase = (Hadir + Terlambat) ÷ jumlah sesi. Izin tidak dihitung hadir.</p>
+                <p class="catatan-kecil">Rekap dari semua sesi yang sudah dibuka. Persentase = (Hadir + Terlambat) ÷ jumlah sesi. Izin dan kehadiran TIDAK VALID (di luar radius) tidak dihitung hadir. Sesi pengurus memakai NIM yang diisi pengurus di PROFIL.</p>
                 <div class="panel"><div id="daftar-rekap"></div></div>
               </div>
             </div>
@@ -759,7 +766,7 @@
 
               <form id="form-absen" hidden novalidate>
                 <label class="kolom">NIM <input id="absen-nim" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 angka"></label>
-                <p id="absen-lokasi-info" class="catatan-kecil" hidden>Sesi ini memeriksa lokasi: browser akan meminta izin lokasi.</p>
+                <p id="absen-lokasi-info" class="catatan-kecil" hidden>Sesi ini memeriksa lokasi: izinkan akses lokasi saat diminta browser. Kalau ditolak atau kamu di luar lokasi, kehadiran tetap tercatat tapi ditandai TIDAK VALID.</p>
                 <button id="absen-kirim" class="tombol tombol-hijau tombol-besar" type="submit">HADIR</button>
               </form>
 
@@ -782,7 +789,6 @@
         <div id="qr-penuh" class="qr-penuh" hidden>
           <p id="qr-penuh-judul"></p>
           <div id="qr-penuh-gambar" class="qr-gambar"></div>
-          <div class="qr-waktu"><span id="qr-penuh-batang"></span></div>
           <p class="qr-penuh-petunjuk">Scan QR, lalu ketik NIM · klik di mana saja untuk keluar</p>
         </div>
 
@@ -1219,6 +1225,7 @@
       </div>
       <label class="kolom">Nama tampilan <input id="pf-nama" maxlength="40" autocomplete="nickname"></label>
       <p class="catatan-kecil">Nama ini dipakai untuk mencocokkan kolom PIC tugas (dan notifikasinya).</p>
+      <label class="kolom">NIM (8 angka, opsional) <input id="pf-nim" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="untuk rekap absensi pengurus"></label>
       <fieldset class="pilih-avatar">
         <legend>Avatar</legend>
           <label><input type="radio" name="pf-avatar" value="ganesha"><img src="assets/characters/ganesha/ganesha-avatar-1x.png" alt="Ganesha"></label>

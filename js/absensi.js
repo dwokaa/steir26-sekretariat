@@ -2,27 +2,30 @@
 // absensi.js — Modul Absensi ("CHECK-IN") + halaman absen peserta
 // ------------------------------------------------------------
 // Pengurus (#absensi):
-//   Tab SESI  : buat sesi, tampilkan QR (berganti tiap 30 detik), daftar hadir,
-//               ubah status manual, cetak daftar hadir (PDF), unduh Excel
-//   Tab REKAP : persentase kehadiran tiap anggota dari semua sesi massa
-// Peserta (#absen?s=..&t=..): scan QR → ketik NIM → HADIR. Bisa juga ajukan izin.
+//   Tab SESI  : buat sesi (waktu buka/tutup + titik lokasi & radius), QR/link statis,
+//               daftar hadir dengan tanda VALID / TIDAK VALID, ubah status manual,
+//               cetak daftar hadir (PDF), unduh Excel
+//   Tab REKAP : persentase kehadiran tiap orang (sesi massa atau sesi pengurus)
+// Peserta (#absen?s=ID): buka link/scan QR → ketik NIM → HADIR. Lokasi HP dicatat.
+//   Di luar radius atau izin lokasi ditolak = tetap tercatat, tapi TIDAK VALID.
+//   Bisa juga ajukan izin.
 //
 // Sesuai BRIEF: modul ini TANPA unsur game (tanpa karakter & suara).
-// Kode QR dibuat & diperiksa di server (supabase/modul-absensi.sql).
+// Aturan dicek di server: supabase/migrasi-absensi-lokasi.sql (fungsi absen_lokasi).
 // ============================================================
 
 const NAMA_STATUS = { hadir: "Hadir", terlambat: "Terlambat", izin: "Izin", alpa: "Tanpa Keterangan" };
 const WARNA_STATUS = { hadir: "lencana-hijau", terlambat: "lencana-emas", izin: "lencana-biru", alpa: "lencana-merah" };
-// Kolom sesi yang boleh dibaca (kolom "rahasia" sengaja tidak pernah diambil)
 const KOLOM_SESI = "id, judul, untuk, mulai, batas_terlambat, selesai, lokasi_nama, lat, lng, radius_m";
+const RADIUS_BAWAAN = 100; // meter (GPS di dalam gedung bisa meleset 20–50 m)
 
 const dataAbsensi = {
   sesi: [],          // semua sesi
   hadir: [],         // semua baris kehadiran
+  pengurus: [],      // profil pengurus yang punya NIM (untuk sesi "Pengurus")
   aktif: null,       // sesi yang sedang dibuka detailnya
-  token: "",         // kode QR saat ini
-  sisa: 30,          // detik sampai kode berganti
-  pewaktu: null,     // setInterval untuk QR
+  pewaktu: null,     // setInterval untuk memperbarui daftar hadir
+  versiBaru: true,   // false = migrasi-absensi-lokasi.sql belum dipasang di Supabase
 };
 
 
@@ -84,10 +87,15 @@ function gambarQr(teks) {
   return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
 }
 
-// Alamat yang dibuka peserta saat scan QR
-function alamatAbsen(sesiId, token) {
-  const dasar = location.origin + location.pathname;
-  return token ? `${dasar}?s=${sesiId}&t=${token}#absen` : `${dasar}?s=${sesiId}#absen`;
+// Alamat yang dibuka peserta (isi QR dan link). Statis: tidak berganti.
+function alamatAbsen(sesiId) {
+  return `${location.origin + location.pathname}?s=${sesiId}#absen`;
+}
+
+// Teks tanda lokasi: VALID / TIDAK VALID / kosong (sesi tanpa cek lokasi)
+function teksValid(h) {
+  if (!h || h.valid == null) return "";
+  return h.valid ? "VALID" : "TIDAK VALID";
 }
 
 
@@ -99,6 +107,7 @@ async function muatDataAbsensi() {
     if (!dataAbsensi.sesi.length) {
       dataAbsensi.sesi = structuredClone(DATA_CONTOH.sesi_absen);
       dataAbsensi.hadir = structuredClone(DATA_CONTOH.kehadiran);
+      dataAbsensi.pengurus = DATA_CONTOH.profiles.filter((p) => p.nim && p.role !== "menunggu");
     }
     return true;
   }
@@ -107,6 +116,11 @@ async function muatDataAbsensi() {
     if (sesi.error) throw sesi.error;
     dataAbsensi.sesi = sesi.data;
     dataAbsensi.hadir = await ambilSemuaBaris(() => sb.from("kehadiran").select("*").order("id"));
+    // Pengurus yang sudah mengisi NIM di PROFIL (kolom nim ada setelah migrasi-absensi-lokasi.sql)
+    const prof = await sb.from("profiles").select("display_name, nim, role").in("role", ["admin", "pengurus"]).not("nim", "is", null);
+    dataAbsensi.pengurus = prof.error ? [] : prof.data;
+    // Kolom kehadiran.valid ada = migrasi-absensi-lokasi.sql sudah dipasang
+    dataAbsensi.versiBaru = !(await sb.from("kehadiran").select("valid").limit(1)).error;
     return true;
   } catch (err) {
     console.error("Absensi:", err.message);
@@ -114,7 +128,7 @@ async function muatDataAbsensi() {
   }
 }
 
-// Muat ulang kehadiran satu sesi saja (dipakai saat layar QR terbuka)
+// Muat ulang kehadiran satu sesi saja (dipakai saat detail sesi terbuka)
 async function muatHadirSesi(sesiId) {
   if (MODE_PRATINJAU) return;
   const { data, error } = await sb.from("kehadiran").select("*").eq("sesi_id", sesiId);
@@ -154,7 +168,7 @@ function gantiTabAbsensi(nama) {
 function tampilkanDaftarSesi() {
   $("detail-sesi").hidden = true;
   $("wadah-daftar-sesi").hidden = false;
-  hentikanQr();
+  hentikanPembaruan();
   const daftar = dataAbsensi.sesi;
   if (daftar.length === 0) {
     $("daftar-sesi").innerHTML = `<p class="teks-isi">Belum ada sesi. Klik <b>+ SESI BARU</b>.</p>`;
@@ -197,7 +211,8 @@ function bukaFormSesi(sesi) {
   $("s-lokasi").value = sesi?.lokasi_nama || "";
   $("s-lat").value = sesi?.lat ?? "";
   $("s-lng").value = sesi?.lng ?? "";
-  $("s-radius").value = sesi?.radius_m || 150;
+  $("s-radius").value = sesi?.radius_m || RADIUS_BAWAAN;
+  $("s-peta").hidden = true;
   $("sesi-hapus").hidden = !sesi;
   $("pesan-sesi").textContent = "";
   f.dataset.id = sesi?.id || "";
@@ -214,10 +229,61 @@ function pakaiLokasiSaya() {
       $("s-lat").value = pos.coords.latitude.toFixed(6);
       $("s-lng").value = pos.coords.longitude.toFixed(6);
       pesan.textContent = `Lokasi terisi (akurasi ±${Math.round(pos.coords.accuracy)} m).`;
+      perbaruiPeta();
     },
-    (err) => { pesan.textContent = "Gagal mengambil lokasi: " + err.message; },
+    (err) => { pesan.textContent = "Gagal mengambil lokasi: " + err.message + ". Coba PILIH DI PETA."; },
     { enableHighAccuracy: true, timeout: 15000 }
   );
+}
+
+// ----- Peta pilih lokasi (Leaflet + OpenStreetMap, dimuat dari CDN saat dibutuhkan) -----
+const peta = { leaflet: null, penanda: null, lingkaran: null };
+
+function muatLeaflet() {
+  if (window.L) return Promise.resolve();
+  const css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";
+  document.head.appendChild(css);
+  return new Promise((berhasil, gagal) => {
+    const skrip = document.createElement("script");
+    skrip.src = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+    skrip.onload = berhasil;
+    skrip.onerror = () => gagal(new Error("Gagal memuat peta. Cek internet."));
+    document.head.appendChild(skrip);
+  });
+}
+
+// Tampilkan peta; klik di peta = pindahkan titik lokasi
+async function bukaPeta() {
+  const wadah = $("s-peta");
+  wadah.hidden = false;
+  try { await muatLeaflet(); } catch (err) { $("pesan-sesi").textContent = err.message; return; }
+  if (!peta.leaflet) {
+    peta.leaflet = L.map(wadah).setView([-6.9277, 107.7699], 16); // awal: ITB Jatinangor
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: "© OpenStreetMap",
+    }).addTo(peta.leaflet);
+    peta.leaflet.on("click", (e) => {
+      $("s-lat").value = e.latlng.lat.toFixed(6);
+      $("s-lng").value = e.latlng.lng.toFixed(6);
+      perbaruiPeta();
+    });
+  }
+  peta.leaflet.invalidateSize(); // peta yang tadinya tersembunyi perlu dihitung ulang ukurannya
+  perbaruiPeta(true);
+}
+
+// Gambar ulang titik + lingkaran radius sesuai isian
+function perbaruiPeta(pusatkan) {
+  if (!peta.leaflet || $("s-peta").hidden) return;
+  const lat = Number($("s-lat").value), lng = Number($("s-lng").value);
+  if (peta.penanda) { peta.penanda.remove(); peta.lingkaran.remove(); peta.penanda = null; }
+  if ($("s-lat").value === "" || Number.isNaN(lat) || Number.isNaN(lng)) return;
+  const radius = Number($("s-radius").value) || RADIUS_BAWAAN;
+  peta.penanda = L.circleMarker([lat, lng], { radius: 6, color: "#CF2D2C", fillOpacity: 1 }).addTo(peta.leaflet);
+  peta.lingkaran = L.circle([lat, lng], { radius, color: "#2F8ACC", fillOpacity: 0.15 }).addTo(peta.leaflet);
+  if (pusatkan) peta.leaflet.setView([lat, lng], 17);
 }
 
 async function simpanSesi(e) {
@@ -233,12 +299,12 @@ async function simpanSesi(e) {
     lokasi_nama: $("s-lokasi").value.trim() || null,
     lat: $("s-lat").value.trim() === "" ? null : Number($("s-lat").value),
     lng: $("s-lng").value.trim() === "" ? null : Number($("s-lng").value),
-    radius_m: Number($("s-radius").value) || 150,
+    radius_m: Number($("s-radius").value) || RADIUS_BAWAAN,
   };
   // Pemeriksaan sederhana sebelum dikirim
   if (!isi.judul) { pesan.textContent = "Nama kegiatan wajib diisi."; return; }
   if (!tgl || !$("s-mulai").value || !$("s-terlambat").value || !$("s-selesai").value) { pesan.textContent = "Tanggal dan ketiga jam wajib diisi."; return; }
-  if (!(isi.mulai <= isi.batas_terlambat && isi.batas_terlambat <= isi.selesai)) { pesan.textContent = "Urutan jam harus: mulai ≤ terlambat ≤ ditutup."; return; }
+  if (!(isi.mulai <= isi.batas_terlambat && isi.batas_terlambat <= isi.selesai)) { pesan.textContent = "Urutan jam harus: dibuka ≤ terlambat ≤ ditutup."; return; }
   if ((isi.lat === null) !== (isi.lng === null) || Number.isNaN(isi.lat) || Number.isNaN(isi.lng)) { pesan.textContent = "Isi latitude dan longitude dua-duanya (atau kosongkan dua-duanya)."; return; }
   if (isi.radius_m < 20 || isi.radius_m > 5000) { pesan.textContent = "Radius 20–5000 meter."; return; }
 
@@ -291,8 +357,10 @@ function bukaDetailSesi(id) {
   $("detail-judul").textContent = s.judul;
   $("detail-waktu").textContent = waktuSesi(s) + (s.lokasi_nama ? ` · ${s.lokasi_nama}` : "") +
     (s.lat != null ? ` · cek lokasi radius ${s.radius_m} m` : " · tanpa cek lokasi");
+  $("hadir-cari").value = "";
+  $("hadir-filter").value = "";
   tampilkanDaftarHadir();
-  mulaiQr();
+  tampilkanQr();
 }
 
 function tutupDetailSesi() {
@@ -300,20 +368,30 @@ function tutupDetailSesi() {
   tampilkanDaftarSesi();
 }
 
-// Baris daftar hadir sesi aktif: gabungan anggota + catatan kehadiran
+// Daftar orang yang "seharusnya" hadir: massa = semua anggota, pengurus = profil pengurus ber-NIM
+function daftarPeserta(untuk) {
+  if (untuk === "pengurus") return dataAbsensi.pengurus.map((p) => ({ nim: p.nim, nama: p.display_name }));
+  return dataAbsensi.daftarAnggota();
+}
+dataAbsensi.daftarAnggota = () => dataAnggota.daftar; // dari js/anggota.js
+
+// Nama dari NIM: cari di anggota, lalu di profil pengurus
+function namaDariNim(nim) {
+  return dataAbsensi.daftarAnggota().find((a) => a.nim === nim)?.nama ||
+    dataAbsensi.pengurus.find((p) => p.nim === nim)?.display_name || "(tidak ada di data anggota)";
+}
+
+// Baris daftar hadir sesi aktif: gabungan peserta + catatan kehadiran
+// (yang tidak tercatat = Tanpa Keterangan)
 function barisHadir() {
   const s = dataAbsensi.aktif;
   const catatan = new Map(dataAbsensi.hadir.filter((h) => h.sesi_id === s.id).map((h) => [h.nim, h]));
-  const anggota = new Map(dataAbsensi.daftarAnggota().map((a) => [a.nim, a]));
-  // Sesi massa: semua anggota (yang tidak tercatat = Tanpa Keterangan).
-  // Sesi pengurus: hanya yang tercatat (daftar pengurus belum punya NIM).
-  const nimDaftar = s.untuk === "massa" ? [...new Set([...anggota.keys(), ...catatan.keys()])] : [...catatan.keys()];
+  const nimDaftar = [...new Set([...daftarPeserta(s.untuk).map((p) => p.nim), ...catatan.keys()])];
   return nimDaftar.map((nim) => {
     const h = catatan.get(nim);
-    return { nim, nama: anggota.get(nim)?.nama || "(tidak ada di data anggota)", status: h?.status || "alpa", catatan: h };
+    return { nim, nama: namaDariNim(nim), status: h?.status || "alpa", catatan: h };
   }).sort((a, b) => a.nama.localeCompare(b.nama));
 }
-dataAbsensi.daftarAnggota = () => dataAnggota.daftar; // dari js/anggota.js
 
 function tampilkanDaftarHadir() {
   const s = dataAbsensi.aktif;
@@ -325,16 +403,28 @@ function tampilkanDaftarHadir() {
     ["TERLAMBAT", hitung("terlambat"), "emas"],
     ["IZIN", hitung("izin"), "biru"],
   ];
-  if (s.untuk === "massa") {
-    kotak.push(["TANPA KET.", hitung("alpa"), "merah"]);
-    kotak.push(["KEHADIRAN", (semua.length ? Math.round((datang / semua.length) * 100) : 0) + "%", "emas"]);
-  }
+  kotak.push(["TANPA KET.", hitung("alpa"), "merah"]);
+  if (s.lat != null) kotak.push(["TIDAK VALID", semua.filter((b) => b.catatan?.valid === false).length, "merah"]);
+  kotak.push(["KEHADIRAN", (semua.length ? Math.round((datang / semua.length) * 100) : 0) + "%", "emas"]);
   $("statistik-sesi").innerHTML = kotak.map(([label, angka, warna]) =>
     `<div class="kotak-stat stat-${warna}"><span class="angka-stat">${angka}</span><span class="label-stat">${label}</span></div>`).join("");
 
   const cari = $("hadir-cari").value.trim().toLowerCase();
   const filter = $("hadir-filter").value;
-  const tampil = semua.filter((b) => (!filter || b.status === filter) && (!cari || (b.nim + " " + b.nama).toLowerCase().includes(cari)));
+  const cocokFilter = (b) => !filter || (filter === "tidak-valid" ? b.catatan?.valid === false : b.status === filter);
+  const tampil = semua.filter((b) => cocokFilter(b) && (!cari || (b.nim + " " + b.nama).toLowerCase().includes(cari)));
+  const cekLokasi = s.lat != null;
+  // Pilihan VALID / TIDAK VALID (hanya untuk yang hadir/terlambat di sesi ber-lokasi)
+  const selValid = (b) => {
+    if (!cekLokasi || !b.catatan || !["hadir", "terlambat"].includes(b.status)) return "—";
+    const v = b.catatan.valid;
+    const jarak = b.catatan.jarak_m != null ? ` <small>${b.catatan.jarak_m} m</small>` : b.catatan.lewat === "link" && v === false ? " <small>lokasi ditolak</small>" : "";
+    return `<select class="input-sel pilih-valid ${v === false ? "valid-tidak" : "valid-ya"}" aria-label="Lokasi ${aman(b.nama)}">
+        <option value="ya" ${v !== false ? "selected" : ""}>VALID</option>
+        <option value="tidak" ${v === false ? "selected" : ""}>TIDAK VALID</option>
+      </select>${jarak}`;
+  };
+  const lewat = { link: " · link", qr: " · QR", manual: " · manual" };
 
   const pilihan = (st) => Object.entries(NAMA_STATUS).map(([k, v]) => `<option value="${k}" ${k === st ? "selected" : ""}>${v}</option>`).join("");
   $("daftar-hadir").innerHTML = `
@@ -345,14 +435,15 @@ function tampilkanDaftarHadir() {
     </form>
     ${tampil.length === 0 ? `<p class="teks-isi">${semua.length ? "Tidak ada yang cocok." : "Belum ada yang absen."}</p>` : `
     <table class="tabel-surat tabel-hadir">
-      <thead><tr><th>NIM</th><th>Nama</th><th>Status</th><th>Waktu / alasan</th></tr></thead>
+      <thead><tr><th>NIM</th><th>Nama</th><th>Status</th>${cekLokasi ? "<th>Lokasi</th>" : ""}<th>Waktu / alasan</th></tr></thead>
       <tbody>
         ${tampil.map((b) => `
           <tr data-nim="${aman(b.nim)}">
             <td data-label="NIM" class="sel-nomor">${aman(b.nim)}</td>
             <td data-label="Nama">${aman(b.nama)}</td>
             <td data-label="Status"><select class="input-sel pilih-status status-${b.status}" aria-label="Status ${aman(b.nama)}">${pilihan(b.status)}</select></td>
-            <td data-label="Waktu / alasan">${b.catatan ? `${jamDari(b.catatan.waktu)}${b.catatan.lewat === "qr" ? " · QR" : b.catatan.lewat === "manual" ? " · manual" : ""}${b.catatan.alasan ? ` · <i>${aman(b.catatan.alasan)}</i>` : ""}` : "—"}</td>
+            ${cekLokasi ? `<td data-label="Lokasi">${selValid(b)}</td>` : ""}
+            <td data-label="Waktu / alasan">${b.catatan ? `${jamDari(b.catatan.waktu)}${lewat[b.catatan.lewat] || ""}${b.catatan.alasan ? ` · <i>${aman(b.catatan.alasan)}</i>` : ""}` : "—"}</td>
           </tr>`).join("")}
       </tbody>
     </table>`}`;
@@ -365,6 +456,8 @@ async function ubahStatusHadir(nim, status) {
   if (!/^\d{8}$/.test(nim)) { kabar("NIM HARUS 8 ANGKA"); return; }
   const lama = dataAbsensi.hadir.find((h) => h.sesi_id === s.id && h.nim === nim);
   const baris = { sesi_id: s.id, nim, status, waktu: new Date().toISOString(), lewat: "manual", alasan: lama?.alasan || null };
+  // Dicatat manual oleh pengurus = dianggap valid (kolom valid ada setelah migrasi)
+  if (s.lat != null && dataAbsensi.versiBaru) baris.valid = ["hadir", "terlambat"].includes(status) ? true : null;
 
   if (!MODE_PRATINJAU) {
     if (status === "alpa" && lama) {
@@ -386,80 +479,57 @@ async function ubahStatusHadir(nim, status) {
 }
 
 
-// ---------- 7. QR YANG BERGANTI ----------
-
-async function ambilToken() {
+// Pengurus mengubah tanda lokasi VALID / TIDAK VALID
+async function ubahValid(nim, valid) {
   const s = dataAbsensi.aktif;
-  if (MODE_PRATINJAU) {
-    // Tiruan: kode berubah tiap 30 detik (di server memakai md5 + rahasia sesi)
-    const detik = Date.now() / 1000;
-    dataAbsensi.token = "demo" + Math.floor(detik / 30);
-    dataAbsensi.sisa = 30 - (Math.floor(detik) % 30);
-    return;
+  const h = dataAbsensi.hadir.find((x) => x.sesi_id === s.id && x.nim === nim);
+  if (!h) return;
+  if (!MODE_PRATINJAU) {
+    const { error } = await sb.from("kehadiran").update({ valid }).eq("id", h.id);
+    if (error) { kabar("GAGAL"); console.error(error.message); tampilkanDaftarHadir(); return; }
   }
-  const { data, error } = await sb.rpc("token_absen", { p_sesi: s.id });
-  if (error) throw error;
-  dataAbsensi.token = data.token;
-  dataAbsensi.sisa = data.sisa;
+  h.valid = valid;
+  kabar(valid ? "DITANDAI VALID" : "DITANDAI TIDAK VALID");
+  tampilkanDaftarHadir();
 }
 
-async function gambarUlangQr() {
-  const s = dataAbsensi.aktif;
-  await muatPustakaQr();
-  const svg = gambarQr(alamatAbsen(s.id, dataAbsensi.token));
-  $("qr-gambar").innerHTML = svg;
-  $("qr-penuh-gambar").innerHTML = svg;
-}
 
-async function mulaiQr() {
-  hentikanQr();
+// ---------- 7. QR & LINK STATIS ----------
+
+// QR berisi link sesi yang TIDAK berganti, jadi boleh dibagikan/dicetak sebelum acara.
+// Absen tetap hanya diterima antara jam dibuka dan ditutup (dicek di server).
+async function tampilkanQr() {
+  hentikanPembaruan();
   const s = dataAbsensi.aktif;
   const keadaan = keadaanSesi(s);
-  $("kotak-qr").classList.toggle("qr-mati", keadaan !== "buka");
-  $("qr-layar-penuh").disabled = keadaan !== "buka";
-  if (keadaan !== "buka") {
-    $("qr-gambar").innerHTML = "";
-    $("qr-batang").style.width = "0";
-    $("qr-status").textContent = keadaan === "belum"
-      ? `QR muncul saat sesi dimulai (${jamDari(s.mulai)} WIB).`
-      : "Sesi sudah ditutup. Status masih bisa diubah manual di daftar.";
-    if (keadaan === "belum") dataAbsensi.pewaktu = setInterval(() => { if (keadaanSesi(s) === "buka") mulaiQr(); }, 5000);
-    return;
-  }
-
+  $("kotak-qr").classList.toggle("qr-mati", keadaan === "tutup");
   try {
-    await ambilToken();
-    await gambarUlangQr();
+    await muatPustakaQr();
+    const svg = gambarQr(alamatAbsen(s.id));
+    $("qr-gambar").innerHTML = svg;
+    $("qr-penuh-gambar").innerHTML = svg;
   } catch (err) {
     $("qr-status").textContent = "Gagal membuat QR: " + err.message;
     return;
   }
+  $("qr-status").textContent = {
+    belum: `Absen dibuka ${jamDari(s.mulai)}–${jamDari(s.selesai)} WIB. QR & link boleh dibagikan dari sekarang.`,
+    buka: `Absen sedang dibuka sampai ${jamDari(s.selesai)} WIB.`,
+    tutup: "Sesi sudah ditutup. Status masih bisa diubah manual di daftar.",
+  }[keadaan];
+  if (keadaan === "tutup") return;
 
-  let detikMuatUlang = 0;
-  const detik = async () => {
-    // Berhenti kalau layar QR sudah ditinggalkan
-    if ($("detail-sesi").hidden || $("layar-absensi").hidden || dataAbsensi.aktif?.id !== s.id) { hentikanQr(); return; }
-    if (keadaanSesi(s) !== "buka") { mulaiQr(); return; }
-    dataAbsensi.sisa -= 1;
-    if (dataAbsensi.sisa <= 0) {
-      try { await ambilToken(); await gambarUlangQr(); } catch { /* coba lagi detik berikutnya */ }
-    }
-    const lebar = `${(dataAbsensi.sisa / 30) * 100}%`;
-    $("qr-batang").style.width = lebar;
-    $("qr-penuh-batang").style.width = lebar;
-    $("qr-status").textContent = `Kode berganti dalam ${dataAbsensi.sisa} detik · ditutup ${jamDari(s.selesai)} WIB`;
-    // Daftar hadir diperbarui tiap 10 detik supaya scan peserta langsung terlihat
-    detikMuatUlang += 1;
-    if (detikMuatUlang >= 10) {
-      detikMuatUlang = 0;
-      await muatHadirSesi(s.id);
-      if (!document.activeElement?.closest("#daftar-hadir")) tampilkanDaftarHadir(); // jangan ganggu yang sedang mengetik
-    }
-  };
-  dataAbsensi.pewaktu = setInterval(detik, 1000);
+  // Selama sesi belum ditutup: daftar hadir diperbarui tiap 10 detik
+  dataAbsensi.pewaktu = setInterval(async () => {
+    // Berhenti kalau detail sesi sudah ditinggalkan
+    if ($("detail-sesi").hidden || $("layar-absensi").hidden || dataAbsensi.aktif?.id !== s.id) { hentikanPembaruan(); return; }
+    if (keadaanSesi(s) !== keadaan) { tampilkanQr(); return; }
+    await muatHadirSesi(s.id);
+    if (!document.activeElement?.closest("#daftar-hadir")) tampilkanDaftarHadir(); // jangan ganggu yang sedang mengetik
+  }, 10000);
 }
 
-function hentikanQr() {
+function hentikanPembaruan() {
   clearInterval(dataAbsensi.pewaktu);
   dataAbsensi.pewaktu = null;
 }
@@ -474,8 +544,10 @@ function tutupQrPenuh() {
   if (document.fullscreenElement) document.exitFullscreen();
 }
 
+// Satu link untuk absen hadir DAN izin (dibagikan ke grup WA)
 async function salinLinkIzin() {
-  const teks = `Izin tidak hadir "${dataAbsensi.aktif.judul}": ${alamatAbsen(dataAbsensi.aktif.id)}`;
+  const s = dataAbsensi.aktif;
+  const teks = `Absensi "${s.judul}" (${jamDari(s.mulai)}–${jamDari(s.selesai)} WIB). Hadir atau izin lewat link ini: ${alamatAbsen(s.id)}`;
   try { await navigator.clipboard.writeText(teks); kabar("LINK DISALIN"); }
   catch { dialogRPG({ judul: "LINK IZIN", teks }); }
 }
@@ -493,7 +565,7 @@ function cetakDaftarHadir() {
       <table class="dh-tabel">
         <thead><tr><th>No</th><th>NIM</th><th>Nama</th><th>Keterangan</th><th>Paraf</th></tr></thead>
         <tbody>${baris.map((b, i) => `<tr><td>${i + 1}</td><td>${aman(b.nim)}</td><td>${aman(b.nama)}</td>
-          <td>${NAMA_STATUS[b.status]}${b.catatan?.alasan ? ` (${aman(b.catatan.alasan)})` : ""}</td><td></td></tr>`).join("")}</tbody>
+          <td>${NAMA_STATUS[b.status]}${b.catatan?.valid === false ? " · TIDAK VALID" : ""}${b.catatan?.alasan ? ` (${aman(b.catatan.alasan)})` : ""}</td><td></td></tr>`).join("")}</tbody>
       </table>
       <p class="dh-catatan">Dicetak ${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB · Sekretariat Angkatan STEI-R 2026</p>
     </div>`;
@@ -504,7 +576,8 @@ function excelDaftarHadir() {
   const s = dataAbsensi.aktif;
   const baris = barisHadir().map((b, i) => ({
     No: i + 1, NIM: b.nim, Nama: b.nama, Status: NAMA_STATUS[b.status],
-    "Jam (WIB)": b.catatan ? jamDari(b.catatan.waktu) : "", Lewat: b.catatan?.lewat || "", Alasan: b.catatan?.alasan || "",
+    "Jam (WIB)": b.catatan ? jamDari(b.catatan.waktu) : "", Lewat: b.catatan?.lewat || "",
+    Lokasi: teksValid(b.catatan), "Jarak (m)": b.catatan?.jarak_m ?? "", Alasan: b.catatan?.alasan || "",
   }));
   unduhTabel(`Absensi_${s.judul.replace(/[^\w-]+/g, "_")}_${tanggalDari(s.mulai)}`, baris, "xlsx"); // js/anggota.js
 }
@@ -512,41 +585,51 @@ function excelDaftarHadir() {
 
 // ---------- 9. REKAP ----------
 
+// Rekap untuk "massa" atau "pengurus" (pilihan di tab REKAP).
+// Hadir yang ditandai TIDAK VALID tidak dihitung hadir (dihitung di kolom sendiri).
 function hitungRekap() {
-  const sesiMassa = dataAbsensi.sesi.filter((s) => s.untuk === "massa" && keadaanSesi(s) !== "belum");
-  const idSesi = new Set(sesiMassa.map((s) => s.id));
+  const untuk = $("rekap-untuk").value;
+  const sesiDipakai = dataAbsensi.sesi.filter((s) => s.untuk === untuk && keadaanSesi(s) !== "belum");
+  const idSesi = new Set(sesiDipakai.map((s) => s.id));
+  const kosong = () => ({ hadir: 0, terlambat: 0, izin: 0, tidakValid: 0 });
   const perNim = {};
-  dataAbsensi.hadir.filter((h) => idSesi.has(h.sesi_id)).forEach((h) => {
-    perNim[h.nim] = perNim[h.nim] || { hadir: 0, terlambat: 0, izin: 0, alpa: 0 };
-    perNim[h.nim][h.status] += 1;
+  dataAbsensi.hadir.filter((h) => idSesi.has(h.sesi_id) && h.status !== "alpa").forEach((h) => {
+    perNim[h.nim] = perNim[h.nim] || kosong();
+    if (h.valid === false && h.status !== "izin") perNim[h.nim].tidakValid += 1;
+    else perNim[h.nim][h.status] += 1;
   });
-  const jumlah = sesiMassa.length;
+  const jumlah = sesiDipakai.length;
   return {
     jumlah,
-    baris: dataAbsensi.daftarAnggota().map((a) => {
-      const c = perNim[a.nim] || { hadir: 0, terlambat: 0, izin: 0, alpa: 0 };
-      const tanpaKet = jumlah - c.hadir - c.terlambat - c.izin; // yang tidak tercatat = tanpa keterangan
+    baris: daftarPeserta(untuk).map((a) => {
+      const c = perNim[a.nim] || kosong();
+      const tanpaKet = jumlah - c.hadir - c.terlambat - c.izin - c.tidakValid; // yang tidak tercatat = tanpa keterangan
       return { nim: a.nim, nama: a.nama, ...c, alpa: tanpaKet, persen: jumlah ? Math.round(((c.hadir + c.terlambat) / jumlah) * 100) : 0 };
     }).sort((x, y) => x.persen - y.persen || x.nama.localeCompare(y.nama)),
   };
 }
 
 function tampilkanRekap() {
+  const untuk = $("rekap-untuk").value;
   const { jumlah, baris } = hitungRekap();
   const batas = Number($("rekap-batas").value) || 0;
   const cari = $("rekap-cari").value.trim().toLowerCase();
   const tampil = baris.filter((b) => !cari || (b.nim + " " + b.nama).toLowerCase().includes(cari));
-  if (jumlah === 0) { $("daftar-rekap").innerHTML = `<p class="teks-isi">Belum ada sesi massa yang sudah dimulai.</p>`; return; }
+  if (jumlah === 0) { $("daftar-rekap").innerHTML = `<p class="teks-isi">Belum ada sesi ${untuk} yang sudah dimulai.</p>`; return; }
+  if (baris.length === 0) {
+    $("daftar-rekap").innerHTML = `<p class="teks-isi">Belum ada pengurus yang mengisi NIM. Minta setiap pengurus klik avatarnya di kanan atas → isi <b>NIM</b> → SIMPAN.</p>`;
+    return;
+  }
   const rendah = baris.filter((b) => b.persen < batas).length;
   $("daftar-rekap").innerHTML = `
-    <p class="catatan-kecil">${jumlah} sesi · ${rendah} anggota di bawah ${batas}%.</p>
+    <p class="catatan-kecil">${jumlah} sesi · ${baris.length} orang · ${rendah} di bawah ${batas}%.</p>
     <table class="tabel-surat tabel-rekap">
-      <thead><tr><th>NIM</th><th>Nama</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Tanpa Ket.</th><th>Kehadiran</th></tr></thead>
+      <thead><tr><th>NIM</th><th>Nama</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Tdk valid</th><th>Tanpa Ket.</th><th>Kehadiran</th></tr></thead>
       <tbody>${tampil.map((b) => `
         <tr class="${b.persen < batas ? "baris-rendah" : ""}">
           <td data-label="NIM" class="sel-nomor">${aman(b.nim)}</td><td data-label="Nama">${aman(b.nama)}</td>
           <td data-label="Hadir">${b.hadir}</td><td data-label="Terlambat">${b.terlambat}</td>
-          <td data-label="Izin">${b.izin}</td><td data-label="Tanpa Ket.">${b.alpa}</td>
+          <td data-label="Izin">${b.izin}</td><td data-label="Tdk valid">${b.tidakValid}</td><td data-label="Tanpa Ket.">${b.alpa}</td>
           <td data-label="Kehadiran"><span class="batang-persen"><span style="width:${b.persen}%"></span></span> <b>${b.persen}%</b></td>
         </tr>`).join("")}
       </tbody>
@@ -555,8 +638,9 @@ function tampilkanRekap() {
 
 function excelRekap() {
   const { baris } = hitungRekap();
-  unduhTabel(`Rekap_Absensi_STEIR26_${tanggalHariIniWIB()}`, baris.map((b, i) => ({
-    No: i + 1, NIM: b.nim, Nama: b.nama, Hadir: b.hadir, Terlambat: b.terlambat, Izin: b.izin, "Tanpa Keterangan": b.alpa, "Kehadiran (%)": b.persen,
+  unduhTabel(`Rekap_Absensi_${$("rekap-untuk").value}_STEIR26_${tanggalHariIniWIB()}`, baris.map((b, i) => ({
+    No: i + 1, NIM: b.nim, Nama: b.nama, Hadir: b.hadir, Terlambat: b.terlambat, Izin: b.izin,
+    "Tidak valid (lokasi)": b.tidakValid, "Tanpa Keterangan": b.alpa, "Kehadiran (%)": b.persen,
   })), "xlsx");
 }
 
@@ -564,9 +648,7 @@ function excelRekap() {
 // ---------- 10. HALAMAN ABSEN PESERTA (#absen) ----------
 
 async function bukaAbsen() {
-  const p = new URLSearchParams(location.search);
-  const sesiId = Number(p.get("s"));
-  const token = p.get("t") || "";
+  const sesiId = Number(new URLSearchParams(location.search).get("s"));
   $("absen-pesan").textContent = "";
   $("absen-hasil").hidden = true;
   $("form-absen").hidden = true;
@@ -576,8 +658,8 @@ async function bukaAbsen() {
   $("izin-nim").value = nimTersimpan;
 
   if (!sesiId) {
-    $("absen-judul").textContent = "SCAN QR DULU";
-    $("absen-info").textContent = "Halaman ini dibuka dari QR absensi yang ditampilkan pengurus saat kegiatan.";
+    $("absen-judul").textContent = "BUKA LINK ABSEN DULU";
+    $("absen-info").textContent = "Halaman ini dibuka dari link atau QR absensi yang dibagikan pengurus.";
     return;
   }
 
@@ -595,16 +677,16 @@ async function bukaAbsen() {
   $("absen-judul").textContent = info.judul;
   $("absen-info").textContent = waktuSesi(info) + (info.lokasi ? ` · ${info.lokasi}` : "");
   const tutup = Date.now() > new Date(info.selesai);
-  if (info.buka && token) {
+  dataAbsensi.infoPeserta = { id: sesiId, cekLokasi: info.cek_lokasi };
+  if (info.buka) {
     $("form-absen").hidden = false;
     $("absen-lokasi-info").hidden = !info.cek_lokasi;
-    dataAbsensi.infoPeserta = { id: sesiId, token, cekLokasi: info.cek_lokasi };
   } else if (!tutup) {
-    $("absen-pesan").textContent = info.buka ? "Untuk absen hadir, scan QR yang sedang tampil." : "Absensi belum dibuka.";
+    $("absen-pesan").textContent = `Absen hadir baru dibuka ${jamDari(info.mulai)} WIB. Buka lagi link ini nanti.`;
   } else {
     $("absen-pesan").textContent = "Absensi sesi ini sudah ditutup.";
   }
-  if (!tutup) { $("absen-izin").hidden = false; dataAbsensi.infoPeserta = { ...(dataAbsensi.infoPeserta || {}), id: sesiId }; }
+  if (!tutup) $("absen-izin").hidden = false;
 }
 
 // Ambil lokasi peserta (kalau sesi memeriksa lokasi)
@@ -613,7 +695,7 @@ function ambilLokasiPeserta() {
     if (!navigator.geolocation) { gagal(new Error("Browser ini tidak mendukung lokasi.")); return; }
     navigator.geolocation.getCurrentPosition(
       (pos) => berhasil(pos.coords),
-      () => gagal(new Error("Izin lokasi ditolak atau lokasi tidak ditemukan. Aktifkan lokasi lalu coba lagi.")),
+      () => gagal(new Error("Izin lokasi ditolak atau lokasi tidak ditemukan.")),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   });
@@ -626,25 +708,44 @@ async function kirimAbsen(e) {
   if (!/^\d{8}$/.test(nim)) { pesan.textContent = "NIM harus 8 angka."; return; }
   const info = dataAbsensi.infoPeserta;
   $("absen-kirim").disabled = true;
-  pesan.textContent = info.cekLokasi ? "Mengambil lokasi..." : "Mengirim...";
   try {
-    let lat = null, lng = null;
-    if (info.cekLokasi) { const c = await ambilLokasiPeserta(); lat = c.latitude; lng = c.longitude; pesan.textContent = "Mengirim..."; }
+    // Lokasi diambil kalau sesi memeriksa lokasi. Kalau ditolak, absen TETAP dikirim
+    // (server menandainya TIDAK VALID).
+    let lat = null, lng = null, akurasi = null;
+    if (info.cekLokasi) {
+      pesan.textContent = "Mengambil lokasi...";
+      try {
+        const c = await ambilLokasiPeserta();
+        lat = c.latitude; lng = c.longitude; akurasi = Math.round(c.accuracy);
+      } catch { /* lanjut tanpa lokasi */ }
+    }
+    pesan.textContent = "Mengirim...";
     let hasil;
     if (MODE_PRATINJAU) {
       const a = DATA_CONTOH.anggota.find((x) => x.nim === nim);
       if (!a) throw new Error(`NIM ${nim} tidak terdaftar. Hubungi sekretariat.`);
-      hasil = { status: "hadir", nama: a.nama, sudah: false };
+      hasil = { status: "hadir", nama: a.nama, sudah: false, valid: info.cekLokasi ? lat != null : null, jarak: null, radius: RADIUS_BAWAAN };
     } else {
-      const { data, error } = await sb.rpc("absen_qr", { p_sesi: info.id, p_token: info.token, p_nim: nim, p_lat: lat, p_lng: lng });
-      if (error) throw error;
+      const { data, error } = await sb.rpc("absen_lokasi", { p_sesi: info.id, p_nim: nim, p_lat: lat, p_lng: lng, p_akurasi: akurasi });
+      if (error) {
+        // Fungsi belum ada = migrasi belum dipasang admin
+        if (/absen_lokasi|function/i.test(error.message)) throw new Error("Absensi versi baru belum dipasang. Minta pengurus mencatat kehadiranmu manual.");
+        throw error;
+      }
       hasil = data;
     }
     localStorage.setItem("steir26-nim", nim);
     pesan.textContent = "";
     $("form-absen").hidden = true;
     $("absen-izin").hidden = true;
-    tampilkanHasilAbsen(hasil.status, hasil.nama, hasil.sudah ? "Kamu sudah tercatat sebelumnya." : "");
+    // Penjelasan lokasi untuk peserta
+    let catatan = hasil.sudah ? "Kamu sudah tercatat sebelumnya." : "";
+    if (hasil.valid === false) {
+      catatan += (catatan ? " " : "") + (hasil.jarak != null
+        ? `Lokasimu ${hasil.jarak} m dari tempat kegiatan (batas ${hasil.radius} m), jadi ditandai TIDAK VALID. Kalau kamu sudah di lokasi, buka lagi link ini dan coba lagi.`
+        : "Izin lokasi ditolak, jadi kehadiranmu ditandai TIDAK VALID. Aktifkan lokasi lalu coba lagi.");
+    }
+    tampilkanHasilAbsen(hasil.status, hasil.nama, catatan, hasil.valid);
   } catch (err) {
     pesan.textContent = err.message;
   } finally {
@@ -683,13 +784,13 @@ async function kirimIzin(e) {
   }
 }
 
-function tampilkanHasilAbsen(status, nama, catatan) {
+function tampilkanHasilAbsen(status, nama, catatan, valid) {
   const hasil = $("absen-hasil");
   hasil.hidden = false;
-  hasil.className = `hasil-absen hasil-${status}`;
+  hasil.className = `hasil-absen hasil-${valid === false ? "tidak-valid" : status}`;
   hasil.innerHTML = `
-    <p class="hasil-tanda">✔</p>
-    <p class="hasil-status">${NAMA_STATUS[status].toUpperCase()}</p>
+    <p class="hasil-tanda">${valid === false ? "!" : "✔"}</p>
+    <p class="hasil-status">${NAMA_STATUS[status].toUpperCase()}${valid === false ? " · TIDAK VALID" : ""}</p>
     <p class="teks-isi"><b>${aman(nama)}</b><br>${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB${catatan ? "<br>" + aman(catatan) : ""}</p>`;
 }
 
@@ -707,7 +808,9 @@ function pasangAbsensi() {
   $("sesi-batal").addEventListener("click", () => { $("form-sesi").hidden = true; });
   $("sesi-hapus").addEventListener("click", hapusSesi);
   $("s-pakai-lokasi").addEventListener("click", pakaiLokasiSaya);
-  $("s-hapus-lokasi").addEventListener("click", () => { $("s-lat").value = ""; $("s-lng").value = ""; });
+  $("s-hapus-lokasi").addEventListener("click", () => { $("s-lat").value = ""; $("s-lng").value = ""; perbaruiPeta(); });
+  $("s-pilih-peta").addEventListener("click", bukaPeta);
+  ["s-lat", "s-lng", "s-radius"].forEach((id) => $(id).addEventListener("input", () => perbaruiPeta()));
   $("daftar-sesi").addEventListener("click", (e) => {
     const baris = e.target.closest("tr[data-id]");
     if (baris) bukaDetailSesi(Number(baris.dataset.id));
@@ -727,6 +830,8 @@ function pasangAbsensi() {
   $("daftar-hadir").addEventListener("change", (e) => {
     const pilih = e.target.closest(".pilih-status");
     if (pilih) ubahStatusHadir(pilih.closest("tr").dataset.nim, pilih.value);
+    const valid = e.target.closest(".pilih-valid");
+    if (valid) ubahValid(valid.closest("tr").dataset.nim, valid.value === "ya");
   });
   $("daftar-hadir").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -737,6 +842,7 @@ function pasangAbsensi() {
   $("rekap-cari").addEventListener("input", tampilkanRekap);
   $("rekap-batas").addEventListener("input", tampilkanRekap);
   $("rekap-excel").addEventListener("click", excelRekap);
+  $("rekap-untuk").addEventListener("change", tampilkanRekap);
 
   // Peserta
   $("form-absen").addEventListener("submit", kirimAbsen);
