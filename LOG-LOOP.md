@@ -18,3 +18,4 @@
 2026-12-12 15:40 | uji regresi penuh (6 kombinasi: 0 error/0 luber, reduced-motion 0 animasi), gulir halus ikut reduced-motion | f00d875
 2026-12-12 16:10 | cek ringan: repo tanpa perubahan, migrasi absen_lokasi belum terpasang (PGRST202), keep-alive sukses | -
 2026-12-12 16:39 | cek ringan: tanpa perubahan, migrasi belum terpasang | -
+2026-12-12 17:09 | cek ringan: tanpa perubahan, migrasi belum terpasang | -
