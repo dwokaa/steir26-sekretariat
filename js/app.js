@@ -458,9 +458,13 @@ function bukaLayar(nama) {
   });
 
   const info = INFO_MODUL[nama];
+  const surat = nama === "surat"; // modul yang sudah berfungsi punya layarnya sendiri
   $("layar-beranda").hidden = !!info;
-  $("layar-modul").hidden = !info;
-  if (info) {
+  $("layar-surat").hidden = !surat;
+  $("layar-modul").hidden = !info || surat;
+  if (surat) {
+    bukaSurat(); // js/surat.js
+  } else if (info) {
     $("modul-judul").textContent = info.judul;
     $("modul-sub").textContent = info.sub;
     $("modul-ket").textContent = info.ket;
@@ -553,6 +557,7 @@ async function mulaiWebsite() {
   tampilkanPengumuman();
 
   pasangMenu();
+  pasangSurat();       // tombol-tombol modul Surat (js/surat.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status

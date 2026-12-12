@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
 
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/surat.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -161,6 +162,261 @@
           </section>
         </div>
 
+        <!-- ===================== MODUL SURAT (MAIL ROOM) ===================== -->
+        <!-- Logika di js/surat.js, tampilan di css/surat.css -->
+        <div id="layar-surat" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">MAIL ROOM <small>Surat: tulis, beri nomor, cetak, dan catat di buku agenda</small></h2>
+
+            <!-- Untuk guest / akun menunggu -->
+            <div id="surat-terkunci" class="panel layar-segera" hidden>
+              <div id="sprite-surat-kunci" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">KHUSUS PENGURUS</p>
+                <p class="teks-isi">Surat bisa berisi data pribadi, jadi hanya pengurus yang sudah disetujui admin yang bisa membuka Mail Room.</p>
+                <button id="surat-tombol-masuk" class="tombol tombol-biru" type="button">MASUK</button>
+              </div>
+            </div>
+
+            <!-- Pesan kalau tabel modul belum dipasang di Supabase -->
+            <div id="surat-belum-siap" class="panel layar-segera" hidden>
+              <div id="sprite-surat-siap" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">MODUL BELUM DIPASANG</p>
+                <p class="teks-isi">Tabel modul Surat belum ada di database. Admin perlu menjalankan <code>supabase/modul-surat.sql</code> di SQL Editor Supabase.</p>
+              </div>
+            </div>
+
+            <div id="surat-isi" hidden>
+              <!-- Tab menu -->
+              <div class="tab-modul" role="tablist" aria-label="Bagian modul Surat">
+                <button type="button" role="tab" data-tab="tulis" class="aktif"><img src="assets/icons/edit-32.png" alt="">TULIS</button>
+                <button type="button" role="tab" data-tab="agenda"><img src="assets/icons/letters-32.png" alt="">BUKU AGENDA</button>
+                <button type="button" role="tab" data-tab="template"><img src="assets/icons/minutes-32.png" alt="">TEMPLATE</button>
+                <button type="button" role="tab" data-tab="ttd"><img src="assets/icons/profile-32.png" alt="">TANDA TANGAN</button>
+              </div>
+
+              <!-- ========== TAB TULIS ========== -->
+              <div id="tab-tulis" class="tab-isi" role="tabpanel">
+                <div class="panel status-surat">
+                  <span id="status-nomor" class="lencana">DRAF</span>
+                  <span id="status-setuju" class="lencana" hidden></span>
+                  <span id="status-teks" class="teks-status"></span>
+                  <span class="pengisi"></span>
+                  <button id="surat-baru" class="tombol tombol-kecil tombol-biru" type="button">+ BARU</button>
+                </div>
+
+                <div class="tulis-grid">
+                  <!-- Formulir -->
+                  <form id="form-surat" class="panel form-surat" novalidate>
+                    <fieldset>
+                      <legend>TEMPLATE</legend>
+                      <label class="kolom">Pilih template
+                        <select id="f-template"></select>
+                      </label>
+                    </fieldset>
+
+                    <fieldset>
+                      <legend>KOP &amp; NOMOR</legend>
+                      <label class="kolom">Nama pengirim (di kop)
+                        <input id="f-pengirim">
+                      </label>
+                      <div class="dua">
+                        <label class="kolom">Tempat
+                          <input id="f-tempat">
+                        </label>
+                        <label class="kolom">Tanggal surat
+                          <input id="f-tanggal" type="date">
+                        </label>
+                      </div>
+                      <label class="kolom">Hal (perihal)
+                        <input id="f-perihal" required>
+                      </label>
+                      <label class="kolom">Lampiran <small>(kosongkan kalau tidak ada)</small>
+                        <input id="f-lampiran">
+                      </label>
+                    </fieldset>
+
+                    <fieldset>
+                      <legend>TUJUAN</legend>
+                      <label class="kolom">Kepada Yth.
+                        <input id="f-kepada" placeholder="contoh: Kepala Unit Sarana dan Prasarana">
+                      </label>
+                      <label class="kolom">Baris di bawahnya
+                        <input id="f-alamat" placeholder="di Tempat">
+                      </label>
+                      <label class="kolom">Nama kegiatan <small>(mengisi {{acara}})</small>
+                        <input id="f-acara">
+                      </label>
+                    </fieldset>
+
+                    <fieldset>
+                      <legend>ISI</legend>
+                      <label class="kolom">Pembuka
+                        <input id="f-pembuka">
+                      </label>
+                      <label class="kolom">Paragraf utama
+                        <textarea id="f-isi" rows="5"></textarea>
+                      </label>
+                      <label class="centang-kolom">
+                        <input id="f-pakai-rincian" type="checkbox"> Tampilkan rincian (Hari/Tanggal, Waktu, Tempat, Peserta)
+                      </label>
+                      <div id="kolom-rincian">
+                        <label class="kolom">Hari/Tanggal <input id="f-hari" placeholder="Jumat, 19 Desember 2026"></label>
+                        <div class="dua">
+                          <label class="kolom">Waktu <input id="f-waktu" placeholder="18.30 – 20.30 WIB"></label>
+                          <label class="kolom">Tempat <input id="f-lokasi"></label>
+                        </div>
+                        <label class="kolom">Peserta <input id="f-peserta"></label>
+                      </div>
+                      <label class="kolom">Narahubung (kontak PJ)
+                        <input id="f-kontak" placeholder="Nama (jabatan) – nomor HP">
+                      </label>
+                      <label class="kolom">Penutup
+                        <textarea id="f-penutup" rows="3"></textarea>
+                      </label>
+                    </fieldset>
+
+                    <fieldset>
+                      <legend>TANDA TANGAN</legend>
+                      <div class="dua">
+                        <div>
+                          <p class="sub-kolom">Kolom kiri</p>
+                          <label class="kolom">Gambar TTD <select id="f-ttd-kiri"></select></label>
+                          <label class="kolom">Jabatan <input id="f-jabatan-kiri"></label>
+                          <label class="kolom">Nama <input id="f-nama-kiri"></label>
+                        </div>
+                        <div>
+                          <p class="sub-kolom">Kolom kanan</p>
+                          <label class="kolom">Gambar TTD <select id="f-ttd-kanan"></select></label>
+                          <label class="kolom">Jabatan <input id="f-jabatan-kanan"></label>
+                          <label class="kolom">Nama <input id="f-nama-kanan"></label>
+                        </div>
+                      </div>
+                      <label class="centang-kolom">
+                        <input id="f-persetujuan" type="checkbox"> Perlu persetujuan admin sebelum dikirim
+                      </label>
+                    </fieldset>
+
+                    <fieldset>
+                      <legend>MAIL MERGE <small>(opsional)</small></legend>
+                      <p class="catatan-kecil">Unggah CSV (dari Excel: Save As &gt; CSV). Baris pertama = nama kolom.
+                        Tulis <code>{{nama_kolom}}</code> di kolom mana pun, misalnya Kepada: <code>{{nama}}</code>.</p>
+                      <label class="kolom">File CSV <input id="f-csv" type="file" accept=".csv,text/csv"></label>
+                      <p id="info-merge" class="catatan-kecil" aria-live="polite"></p>
+                      <button id="hapus-merge" class="tombol tombol-kecil tombol-merah" type="button" hidden>HAPUS DATA MERGE</button>
+                    </fieldset>
+
+                    <p id="pesan-surat" class="pesan-error" role="alert"></p>
+                    <div class="aksi-surat">
+                      <button id="surat-simpan" class="tombol tombol-biru" type="button">SIMPAN</button>
+                      <button id="surat-nomor" class="tombol tombol-kuning" type="button">AMBIL NOMOR</button>
+                      <button id="surat-setujui" class="tombol tombol-hijau" type="button" hidden>SETUJUI</button>
+                      <button id="surat-cetak" class="tombol tombol-biru" type="button">CETAK / PDF</button>
+                      <button id="surat-word" class="tombol tombol-biru" type="button">UNDUH WORD</button>
+                      <button id="surat-hapus" class="tombol tombol-merah" type="button">HAPUS</button>
+                    </div>
+                  </form>
+
+                  <!-- Pratinjau kertas -->
+                  <div class="kolom-pratinjau">
+                    <div class="kepala-pratinjau">
+                      <span class="judul-pratinjau">PRATINJAU</span>
+                      <span id="navigasi-merge" hidden>
+                        <button id="merge-sebelum" class="tombol tombol-kecil tombol-biru" type="button" aria-label="Penerima sebelumnya">◀</button>
+                        <span id="merge-posisi">1 / 1</span>
+                        <button id="merge-sesudah" class="tombol tombol-kecil tombol-biru" type="button" aria-label="Penerima berikutnya">▶</button>
+                      </span>
+                    </div>
+                    <div id="pratinjau-surat" class="wadah-kertas"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ========== TAB BUKU AGENDA ========== -->
+              <div id="tab-agenda" class="tab-isi" role="tabpanel" hidden>
+                <div class="panel alat-agenda">
+                  <div class="filter-arah" role="group" aria-label="Saring surat">
+                    <button type="button" data-arah="semua" class="aktif">SEMUA</button>
+                    <button type="button" data-arah="keluar">KELUAR</button>
+                    <button type="button" data-arah="masuk">MASUK</button>
+                  </div>
+                  <label class="kolom cari-surat">Cari
+                    <input id="cari-surat" type="search" placeholder="nomor, hal, tujuan, pengirim...">
+                  </label>
+                  <button id="tombol-surat-masuk" class="tombol tombol-hijau" type="button">+ CATAT SURAT MASUK</button>
+                </div>
+
+                <!-- Form surat masuk (tersembunyi sampai tombol ditekan) -->
+                <form id="form-masuk-surat" class="panel form-surat" hidden novalidate>
+                  <p class="judul-segera" id="judul-form-masuk">CATAT SURAT MASUK</p>
+                  <div class="dua">
+                    <label class="kolom">Nomor surat (dari pengirim) <input id="m-nomor"></label>
+                    <label class="kolom">Tanggal diterima <input id="m-tanggal" type="date"></label>
+                  </div>
+                  <label class="kolom">Dari <input id="m-dari"></label>
+                  <label class="kolom">Hal <input id="m-perihal"></label>
+                  <label class="kolom">Keterangan <input id="m-keterangan" placeholder="misal: sudah diteruskan ke grup"></label>
+                  <p id="pesan-masuk" class="pesan-error" role="alert"></p>
+                  <div class="aksi-surat">
+                    <button id="m-batal" class="tombol tombol-merah" type="button">BATAL</button>
+                    <button id="m-hapus" class="tombol tombol-merah" type="button" hidden>HAPUS</button>
+                    <button id="m-simpan" class="tombol tombol-hijau" type="button">SIMPAN</button>
+                  </div>
+                </form>
+
+                <div class="panel">
+                  <div id="daftar-surat" class="daftar-surat"></div>
+                </div>
+              </div>
+
+              <!-- ========== TAB TEMPLATE ========== -->
+              <div id="tab-template" class="tab-isi" role="tabpanel" hidden>
+                <div class="template-grid">
+                  <div class="panel">
+                    <ul id="daftar-template" class="daftar-pilihan"></ul>
+                    <button id="template-baru" class="tombol tombol-kecil tombol-biru" type="button">+ TEMPLATE BARU</button>
+                  </div>
+                  <form id="form-template" class="panel form-surat" novalidate>
+                    <label class="kolom">Nama template <input id="t-nama"></label>
+                    <label class="kolom">Hal (perihal) awal <input id="t-perihal"></label>
+                    <label class="kolom">Pembuka <input id="t-pembuka"></label>
+                    <label class="kolom">Paragraf utama <small>(boleh pakai {{acara}}, {{kepada}}, atau kolom CSV)</small>
+                      <textarea id="t-isi" rows="5"></textarea>
+                    </label>
+                    <label class="centang-kolom"><input id="t-rincian" type="checkbox"> Pakai blok rincian</label>
+                    <label class="kolom">Penutup <textarea id="t-penutup" rows="3"></textarea></label>
+                    <label class="kolom">Lampiran awal <input id="t-lampiran"></label>
+                    <p id="pesan-template" class="pesan-error" role="alert"></p>
+                    <div class="aksi-surat">
+                      <button id="template-hapus" class="tombol tombol-merah" type="button">HAPUS</button>
+                      <button id="template-simpan" class="tombol tombol-hijau" type="button">SIMPAN TEMPLATE</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <!-- ========== TAB TANDA TANGAN ========== -->
+              <div id="tab-ttd" class="tab-isi" role="tabpanel" hidden>
+                <div class="template-grid">
+                  <form id="form-ttd" class="panel form-surat" novalidate>
+                    <p class="judul-segera">TAMBAH TANDA TANGAN</p>
+                    <label class="kolom">Nama <input id="d-nama"></label>
+                    <label class="kolom">Jabatan <input id="d-jabatan"></label>
+                    <label class="kolom">Gambar (PNG latar transparan, maks. 500 KB) <input id="d-berkas" type="file" accept="image/png,image/jpeg"></label>
+                    <label class="centang-kolom"><input id="d-izin" type="checkbox"> Pemilik tanda tangan sudah mengizinkan dipakai otomatis</label>
+                    <p id="pesan-ttd" class="pesan-error" role="alert"></p>
+                    <button id="ttd-simpan" class="tombol tombol-hijau" type="button">SIMPAN</button>
+                  </form>
+                  <div class="panel">
+                    <div id="daftar-ttd" class="daftar-ttd"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
         <!-- ===================== LAYAR MODUL (sementara: layar desain) ===================== -->
         <div id="layar-modul" hidden>
           <section class="bagian">
@@ -265,6 +521,9 @@
   <script src="js/suara.js"></script>
   <script src="js/karakter.js"></script>
   <script src="js/akun.js"></script>
+  <script src="js/surat.js"></script>
   <script src="js/app.js"></script>
+  <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
+  <div id="area-cetak"></div>
 </body>
 </html>

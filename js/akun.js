@@ -150,6 +150,7 @@ async function kirimFormMasuk(e) {
   await muatProfil();
   perbaruiBarPengguna();
   tampilkanQuest(); // tampilan centang bisa berubah sesuai peran
+  if (location.hash === "#surat") bukaSurat(); // buka ulang modul sesuai peran baru
   if (profilSaya?.role === "menunggu") tampilkanMenunggu();
 }
 
@@ -171,6 +172,8 @@ async function klikTombolAkun() {
       profilSaya = null;
       perbaruiBarPengguna();
       tampilkanQuest();
+      dataSurat.aktif = null; // jangan tinggalkan surat terbuka setelah keluar
+      if (location.hash === "#surat") bukaSurat();
     }
     return;
   }
