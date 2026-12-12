@@ -214,7 +214,7 @@ function bukaFormArsip() {
   $("ar-antrean").innerHTML = "";
   $("pesan-arsip").textContent = "";
   $("form-arsip").hidden = false;
-  $("form-arsip").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("form-arsip").scrollIntoView({ behavior: KURANGI_GERAK ? "auto" : "smooth", block: "start" });
 }
 
 async function unggahArsip(e) {

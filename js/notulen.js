@@ -132,7 +132,7 @@ function bukaFormNotulen(n) {
   tampilkanAction();
   $("form-notulen").hidden = false;
   $("nt-judul").focus();
-  $("form-notulen").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("form-notulen").scrollIntoView({ behavior: KURANGI_GERAK ? "auto" : "smooth", block: "start" });
 }
 
 // Kumpulkan isi form jadi satu objek (sama dengan kolom tabel notulen)

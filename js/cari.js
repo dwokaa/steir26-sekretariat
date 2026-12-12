@@ -45,7 +45,7 @@ const SUMBER_CARI = [
     ket: (p) => String(p.isi || "").slice(0, 90),
     buka: async () => {
       await pindahKe("beranda");
-      $("daftar-pengumuman").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("daftar-pengumuman").scrollIntoView({ behavior: KURANGI_GERAK ? "auto" : "smooth", block: "center" });
     },
   },
   {
@@ -176,7 +176,7 @@ function isiKotakCari(id, teks) {
   const kotak = $(id);
   kotak.value = teks;
   kotak.dispatchEvent(new Event("input"));
-  kotak.scrollIntoView({ behavior: "smooth", block: "center" });
+  kotak.scrollIntoView({ behavior: KURANGI_GERAK ? "auto" : "smooth", block: "center" });
 }
 
 async function bukaHasil(i) {
