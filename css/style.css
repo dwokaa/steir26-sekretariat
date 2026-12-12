@@ -808,3 +808,11 @@ img { max-width: 100%; }
 fieldset { min-width: 0; }   /* bawaan browser: fieldset tidak mau menyempit */
 .tabel-surat td { overflow-wrap: anywhere; }  /* tabel: URL panjang di sel tidak melebarkan tabel */
 select { max-width: 100%; }
+
+/* ---------- 11. PITA KONEKSI (internet putus / data gagal dimuat) ---------- */
+.pita-koneksi {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px;
+  padding: 8px 16px; color: #fff; background: #972121; border-bottom: 3px solid var(--tinta);
+}
+.pita-koneksi p { margin: 0; font-weight: 700; }
+.pita-koneksi[hidden] { display: none; }

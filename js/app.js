@@ -53,10 +53,30 @@ function jamWIB() {
 let data = { kartu: [], tenggat: [], agenda: [], pengumuman: [] };
 
 // Ambil semua baris satu tabel. Kalau gagal, kembalikan daftar kosong (website tetap tampil).
+// true kalau ada tabel beranda yang gagal dibaca (biasanya karena internet putus)
+let gagalMuat = false;
+
 async function ambilTabel(nama) {
   const { data: baris, error } = await sb.from(nama).select("*");
-  if (error) { console.error(`Gagal membaca tabel ${nama}:`, error.message); return []; }
+  if (error) { console.error(`Gagal membaca tabel ${nama}:`, error.message); gagalMuat = true; return []; }
   return baris;
+}
+
+// Pita di bawah bar atas: beri tahu kalau internet putus atau data gagal dimuat,
+// supaya daftar yang kosong tidak disangka "memang belum ada isinya".
+function tampilkanPitaKoneksi() {
+  let teks = "";
+  if (!navigator.onLine) teks = "KONEKSI TERPUTUS. Data yang tampil mungkin belum terbaru, dan perubahan belum bisa disimpan.";
+  else if (gagalMuat) teks = "DATA GAGAL DIMUAT. Cek internetmu, lalu klik MUAT ULANG.";
+  $("pita-teks").textContent = teks;
+  $("pita-koneksi").hidden = !teks;
+}
+
+function pasangPitaKoneksi() {
+  window.addEventListener("offline", tampilkanPitaKoneksi);
+  window.addEventListener("online", tampilkanPitaKoneksi); // tersambung lagi: pita hilang (atau minta muat ulang)
+  $("pita-muat-ulang").addEventListener("click", () => location.reload());
+  tampilkanPitaKoneksi();
 }
 
 async function muatData() {
@@ -568,6 +588,7 @@ function dialogRPG({ judul, teks, konfirmasi = false, karakter = karakterAcak(),
 async function mulaiWebsite() {
   await pasangAkun();   // cek apakah sudah login (akun.js)
   await muatData();     // ambil data (contoh / Supabase)
+  pasangPitaKoneksi();  // pesan kalau internet putus / data gagal dimuat
 
   isiTanggal();
   isiJumlahQuest();
