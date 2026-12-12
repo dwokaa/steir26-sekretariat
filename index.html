@@ -459,9 +459,8 @@
               <div>
                 <p class="judul-segera">KHUSUS PENGURUS</p>
                 <p class="teks-isi">Data massa berisi data pribadi (NIM, nomor HP, alamat), jadi hanya pengurus yang bisa membukanya.</p>
-                <p class="teks-isi">Kamu massa STEI-R 26 dan belum mengisi data diri? Isi lewat form di bawah.</p>
+                <p class="teks-isi">Data massa dikumpulkan lewat Google Form angkatan, lalu diimpor pengurus.</p>
                 <div class="aksi-surat">
-                  <a href="#isi-data" data-layar="isi-data" class="tombol tombol-hijau">ISI DATA DIRI</a>
                   <button id="anggota-tombol-masuk" class="tombol tombol-biru" type="button">MASUK</button>
                 </div>
               </div>
@@ -581,45 +580,6 @@
                   </div>
                   <p class="catatan-kecil">File berisi data pribadi: simpan di tempat aman dan jangan diunggah ke GitHub atau grup umum.</p>
                 </div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <!-- ===================== FORM ISI DATA MANDIRI (untuk massa, tanpa login) ===================== -->
-        <div id="layar-isi-data" hidden>
-          <section class="bagian">
-            <h2 class="judul-bagian">CHARACTER SHEET <small>Isi data diri massa STEI-R 2026</small></h2>
-            <div class="panel layar-segera">
-              <div id="sprite-isi-data" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
-              <div>
-                <p class="judul-segera">HALO, MASSA STEI-R 26!</p>
-                <p class="teks-isi">Isi data dirimu sekali saja. Data ini hanya bisa dilihat pengurus sekretariat, dan bagian kesehatan &amp; kontak darurat hanya bisa dilihat admin.
-                  Kalau NIM-mu sudah terdaftar, kamu tidak perlu mengisi lagi.</p>
-              </div>
-            </div>
-            <form id="form-isi-data" class="panel form-surat" novalidate>
-              <fieldset>
-                <legend>DATA DIRI</legend>
-                <div id="isian-mandiri" class="grid-isian"></div>
-              </fieldset>
-              <fieldset>
-                <legend>KESEHATAN &amp; KONTAK DARURAT <small>(hanya admin)</small></legend>
-                <div id="isian-mandiri-sensitif" class="grid-isian"></div>
-              </fieldset>
-              <label class="centang-kolom"><input id="isi-setuju" type="checkbox">
-                Saya massa STEI-R 2026 dan setuju data ini disimpan sekretariat angkatan untuk keperluan angkatan.</label>
-              <p id="pesan-isi-data" class="pesan-error" role="alert"></p>
-              <div class="aksi-surat">
-                <button id="isi-kirim" class="tombol tombol-hijau" type="submit">KIRIM</button>
-              </div>
-            </form>
-            <div id="isi-data-selesai" class="panel layar-segera" hidden>
-              <div id="sprite-isi-selesai" class="sprite sprite-besar" role="img" aria-label="Karakter gajah senang"></div>
-              <div>
-                <p class="judul-segera">DATA TERSIMPAN!</p>
-                <p class="teks-isi">Terima kasih! Datamu sudah masuk dan akan dicek pengurus sekretariat.</p>
-                <a href="#beranda" data-layar="beranda" class="tombol tombol-kuning">KE BERANDA</a>
               </div>
             </div>
           </section>

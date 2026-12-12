@@ -442,7 +442,6 @@ function tampilkanPengumuman() {
 const INFO_MODUL = {
   surat:    { judul: "MAIL ROOM",    sub: "Surat",    ket: "" },
   anggota:  { judul: "PARTY ROSTER", sub: "Anggota",  ket: "" },
-  "isi-data": { judul: "CHARACTER SHEET", sub: "Isi data diri", ket: "" },
   absensi:  { judul: "CHECK-IN",     sub: "Absensi",  ket: "" },
   absen:    { judul: "ABSEN",        sub: "Absen",    ket: "" },
   tugas:    { judul: "QUEST BOARD",  sub: "Tugas",    ket: "" },
@@ -457,7 +456,6 @@ const INFO_MODUL = {
 const LAYAR_JADI = {
   surat: ["layar-surat", () => bukaSurat()], // js/surat.js
   anggota: ["layar-anggota", () => bukaAnggota()],     // js/anggota.js
-  "isi-data": ["layar-isi-data", () => bukaIsiData()], // js/anggota.js (untuk massa, tanpa login)
   absensi: ["layar-absensi", () => bukaAbsensi()],     // js/absensi.js (pengurus)
   absen:   ["layar-absen",   () => bukaAbsen()],       // js/absensi.js (peserta scan QR, tanpa login)
   tugas:    ["layar-tugas",    () => bukaTugas()],     // js/tugas.js (pengurus)
@@ -524,8 +522,8 @@ function pasangMenu() {
 
 function pasangLayarStart() {
   // Hanya sekali per sesi (sessionStorage hilang saat tab ditutup)
-  // Peserta yang datang dari QR absen / link isi data langsung ke formnya, tanpa layar PRESS START
-  const langsung = ["#absen", "#isi-data"].includes(location.hash);
+  // Peserta yang datang dari link/QR absen langsung ke formnya, tanpa layar PRESS START
+  const langsung = location.hash === "#absen";
   if (sessionStorage.getItem("steir26-start") || langsung) { paradeKarakter(); return; }
   const layar = $("layar-start");
   layar.hidden = false;

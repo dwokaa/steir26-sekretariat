@@ -1,47 +1,55 @@
 // ============================================================
-// anggota.js — Modul Anggota ("PARTY ROSTER") + form isi data mandiri
+// anggota.js — Modul Anggota ("PARTY ROSTER")
 // ------------------------------------------------------------
 // Tab DAFTAR : cari, filter, tambah/ubah/hapus anggota
 // Tab IMPOR  : unggah .xlsx/.csv data massa, cocokkan kolom, impor sekaligus
 // Tab CEK    : unggah respons Google Form → siapa yang BELUM isi/vote/TTD
 // Tab EKSPOR : pilih kolom → unduh Excel/CSV
-// Layar #isi-data : form untuk massa tanpa login (cek NIM ganda di server)
+// (Form isi data mandiri #isi-data DIMATIKAN 12 Des 2026, jawaban Deo A3: data hanya lewat impor.)
 //
 // Aturan akses dijaga server (supabase/modul-anggota.sql):
-// pengurus = data umum, admin = juga data sensitif, guest = hanya form isi data.
+// pengurus = data umum, admin = juga data sensitif, guest = tidak bisa apa-apa.
 // ============================================================
 
 // Daftar kolom anggota. Dipakai untuk form, tabel impor, dan ekspor sekaligus.
 //   k        = nama kolom di database
 //   kunci    = potongan kata di judul kolom file Excel/Google Form (untuk tebak otomatis)
 //   sensitif = hanya admin
-//   mandiri  = muncul di form isi data mandiri
 const KOLOM_ANGGOTA = [
-  { k: "nim",               label: "NIM",                    kunci: ["nim"], wajib: true, mandiri: true, ketik: "numeric", contoh: "16526xxx" },
-  { k: "nama",              label: "Nama lengkap",           kunci: ["nama"], wajib: true, mandiri: true },
-  { k: "jenis_kelamin",     label: "Jenis kelamin",          kunci: ["kelamin"], pilihan: ["Laki-Laki", "Perempuan"], mandiri: true },
-  { k: "tanggal_lahir",     label: "Tanggal lahir",          kunci: ["lahir"], mandiri: true, contoh: "17/08/2008" },
+  { k: "nim",               label: "NIM",                    kunci: ["nim"], wajib: true, ketik: "numeric", contoh: "16526xxx" },
+  { k: "nama",              label: "Nama lengkap",           kunci: ["nama"], wajib: true },
+  { k: "jenis_kelamin",     label: "Jenis kelamin",          kunci: ["kelamin"], pilihan: ["Laki-Laki", "Perempuan"] },
   { k: "jurusan",           label: "Jurusan",                kunci: ["jurusan", "prodi"], pilihan: ["EP", "ET", "EL", "EB"] },
-  { k: "jalur_masuk",       label: "Jalur masuk",            kunci: ["jalur"], mandiri: true, contoh: "SNBT / SNBP / IUP ..." },
-  { k: "asal_kota",         label: "Asal kota",              kunci: ["kota", "daerah"], mandiri: true },
-  { k: "asal_provinsi",     label: "Asal provinsi",          kunci: ["provinsi"], mandiri: true },
-  { k: "asal_sekolah",      label: "Asal sekolah",           kunci: ["sekolah"], mandiri: true },
-  { k: "alamat_jatinangor", label: "Alamat di Jatinangor",   kunci: ["alamat"], mandiri: true },
-  { k: "no_hp",             label: "Nomor HP / WA",          kunci: ["nomor hp", "no hp", "no. hp", "whatsapp", "nomor wa", "no wa"], mandiri: true, ketik: "tel", contoh: "+62812..." },
-  { k: "email",             label: "Email",                  kunci: ["email"], mandiri: true, ketik: "email" },
-  { k: "id_line",           label: "ID Line",                kunci: ["line"], mandiri: true },
-  { k: "instagram",         label: "Instagram",              kunci: ["instagram"], mandiri: true, contoh: "@username" },
-  { k: "mbti",              label: "MBTI",                   kunci: ["mbti"], mandiri: true },
+  { k: "jalur_masuk",       label: "Jalur masuk",            kunci: ["jalur"], contoh: "SNBT / SNBP / IUP ..." },
+  { k: "asal_kota",         label: "Asal kota",              kunci: ["kota", "daerah"] },
+  { k: "asal_provinsi",     label: "Asal provinsi",          kunci: ["provinsi"] },
+  { k: "asal_sekolah",      label: "Asal sekolah",           kunci: ["sekolah"] },
+  { k: "no_hp",             label: "Nomor HP / WA",          kunci: ["nomor hp", "no hp", "no. hp", "whatsapp", "nomor wa", "no wa"], ketik: "tel", contoh: "+62812..." },
+  { k: "email",             label: "Email",                  kunci: ["email"], ketik: "email" },
+  { k: "id_line",           label: "ID Line",                kunci: ["line"] },
+  { k: "instagram",         label: "Instagram",              kunci: ["instagram"], contoh: "@username" },
+  { k: "mbti",              label: "MBTI",                   kunci: ["mbti"] },
   { k: "foto",              label: "Tautan foto",            kunci: ["foto"] },
   { k: "catatan",           label: "Catatan pengurus",       kunci: [] },
   // ----- sensitif (hanya admin) -----
-  { k: "kontak_darurat",    label: "Kontak darurat (wali)",  kunci: ["darurat", "wali"], sensitif: true, mandiri: true, contoh: "+62812... _ IBU" },
-  { k: "agama",             label: "Agama",                  kunci: ["agama"], sensitif: true, mandiri: true },
-  { k: "golongan_darah",    label: "Golongan darah",         kunci: ["golongan darah", "gol. darah", "goldar"], sensitif: true, mandiri: true },
-  { k: "penyakit_bawaan",   label: "Penyakit bawaan",        kunci: ["penyakit"], sensitif: true, mandiri: true, contoh: "isi - kalau tidak ada" },
-  { k: "alergi",            label: "Alergi / pantangan makanan", kunci: ["alergi", "pantangan"], sensitif: true, mandiri: true, contoh: "isi - kalau tidak ada" },
+  // tanggal_lahir & alamat_jatinangor pindah ke sini (jawaban Deo A2, migrasi-anggota-sensitif.sql)
+  { k: "tanggal_lahir",     label: "Tanggal lahir",          kunci: ["lahir"], sensitif: true, pindahan: true, contoh: "17/08/2008" },
+  { k: "alamat_jatinangor", label: "Alamat di Jatinangor",   kunci: ["alamat"], sensitif: true, pindahan: true },
+  { k: "kontak_darurat",    label: "Kontak darurat (wali)",  kunci: ["darurat", "wali"], sensitif: true, contoh: "+62812... _ IBU" },
+  { k: "agama",             label: "Agama",                  kunci: ["agama"], sensitif: true },
+  { k: "golongan_darah",    label: "Golongan darah",         kunci: ["golongan darah", "gol. darah", "goldar"], sensitif: true },
+  { k: "penyakit_bawaan",   label: "Penyakit bawaan",        kunci: ["penyakit"], sensitif: true, contoh: "isi - kalau tidak ada" },
+  { k: "alergi",            label: "Alergi / pantangan makanan", kunci: ["alergi", "pantangan"], sensitif: true, contoh: "isi - kalau tidak ada" },
 ];
-const KOLOM_SENSITIF = KOLOM_ANGGOTA.filter((k) => k.sensitif).map((k) => k.k);
+let KOLOM_SENSITIF = KOLOM_ANGGOTA.filter((k) => k.sensitif).map((k) => k.k);
+
+// Kalau migrasi-anggota-sensitif.sql BELUM dipasang, kolom "pindahan" masih di tabel anggota biasa.
+// Fungsi ini mengembalikan kolom itu ke data umum supaya website tetap jalan.
+function aturKolomPindahan(sudahPindah) {
+  KOLOM_ANGGOTA.filter((k) => k.pindahan).forEach((k) => { k.sensitif = sudahPindah; });
+  KOLOM_SENSITIF = KOLOM_ANGGOTA.filter((k) => k.sensitif).map((k) => k.k);
+  buatFormAnggota();
+}
 
 // Kolom untuk preset ekspor
 const PRESET_EKSPOR = {
@@ -151,6 +159,10 @@ async function muatDataAnggota() {
   }
   const { data, error } = await sb.from("anggota").select("*").order("nama");
   if (error) { console.error("Anggota:", error.message); return false; }
+  // Cek apakah tanggal lahir & alamat sudah pindah ke data sensitif (error = kolomnya belum ada)
+  const cek = await sb.from("anggota_sensitif").select("tanggal_lahir").limit(1);
+  const pindahan = KOLOM_ANGGOTA.find((k) => k.pindahan);
+  if (pindahan.sensitif !== !cek.error) aturKolomPindahan(!cek.error);
   let daftar = data;
 
   // Admin: gabungkan data sensitif
@@ -271,7 +283,7 @@ function tampilkanDaftarAnggota() {
     </table>`;
 }
 
-// Buat isian form dari KOLOM_ANGGOTA (dipakai form pengurus & form mandiri)
+// Buat isian form dari KOLOM_ANGGOTA
 function buatIsian(kolom, awalan) {
   return kolom.map((k) => {
     const id = awalan + k.k;
@@ -655,56 +667,17 @@ function ekspor(jenis) {
 }
 
 
-// ---------- 8. FORM ISI DATA MANDIRI ----------
-
-function bukaIsiData() {
-  $("form-isi-data").hidden = false;
-  $("isi-data-selesai").hidden = true;
-  pasangSprite($("sprite-isi-data"), karakterAcak(), "wave");
-}
-
-async function kirimIsiData(e) {
-  e.preventDefault();
-  const pesan = $("pesan-isi-data");
-  const isi = {};
-  for (const k of KOLOM_ANGGOTA.filter((x) => x.mandiri)) isi[k.k] = bersih($("im-" + k.k).value);
-  isi.nim = hanyaAngka(isi.nim);
-  if (!/^\d{8}$/.test(isi.nim)) { pesan.textContent = "NIM harus 8 angka."; Suara.batal(); return; }
-  if (isi.nama.length < 3) { pesan.textContent = "Nama lengkap wajib diisi."; Suara.batal(); return; }
-  if (!$("isi-setuju").checked) { pesan.textContent = "Centang persetujuan dulu, ya."; Suara.batal(); return; }
-  isi.setuju = "true";
-
-  pesan.textContent = "Mengirim...";
-  $("isi-kirim").disabled = true;
-  let gagal = null;
-  if (MODE_PRATINJAU) {
-    if (DATA_CONTOH.anggota.some((a) => a.nim === isi.nim)) gagal = `NIM ${isi.nim} sudah terdaftar. Kalau ada data yang perlu diubah, hubungi sekretariat.`;
-  } else {
-    const { error } = await sb.rpc("isi_data_mandiri", { p: isi });
-    if (error) gagal = error.message;
-  }
-  $("isi-kirim").disabled = false;
-  if (gagal) { pesan.textContent = gagal; Suara.batal(); return; }
-
-  pesan.textContent = "";
-  $("form-isi-data").reset();
-  $("form-isi-data").hidden = true;
-  $("isi-data-selesai").hidden = false;
-  pasangSprite($("sprite-isi-selesai"), karakterAcak(), "happy");
-  Suara.selesai();
-  window.scrollTo({ top: 0 });
-}
-
-
-// ---------- 9. PASANG TOMBOL ----------
+// ---------- 8. PASANG TOMBOL ----------
 // Dipanggil sekali dari mulaiWebsite() di app.js
 
-function pasangAnggota() {
-  // Isian form dibuat dari daftar kolom
+// Isian form anggota dibuat dari daftar kolom (umum & sensitif)
+function buatFormAnggota() {
   $("isian-umum").innerHTML = buatIsian(KOLOM_ANGGOTA.filter((k) => !k.sensitif), "ag-");
   $("isian-sensitif").innerHTML = buatIsian(KOLOM_ANGGOTA.filter((k) => k.sensitif), "ag-");
-  $("isian-mandiri").innerHTML = buatIsian(KOLOM_ANGGOTA.filter((k) => k.mandiri && !k.sensitif), "im-");
-  $("isian-mandiri-sensitif").innerHTML = buatIsian(KOLOM_ANGGOTA.filter((k) => k.mandiri && k.sensitif), "im-");
+}
+
+function pasangAnggota() {
+  buatFormAnggota();
 
   document.querySelectorAll("#anggota-isi .tab-modul button").forEach((b) =>
     b.addEventListener("click", () => { Suara.pindah(); gantiTabAnggota(b.dataset.tab); }));
@@ -752,6 +725,4 @@ function pasangAnggota() {
   $("ekspor-xlsx").addEventListener("click", () => ekspor("xlsx"));
   $("ekspor-csv").addEventListener("click", () => ekspor("csv"));
 
-  // Form isi data mandiri
-  $("form-isi-data").addEventListener("submit", kirimIsiData);
 }

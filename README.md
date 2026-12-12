@@ -83,13 +83,13 @@ Isinya tabel surat, template, buku nomor (anti-bentrok), tanda tangan, dan bucke
 
 ## Modul Anggota
 
-Jalankan `supabase/modul-anggota.sql` di SQL Editor (sekali saja). Setelah itu:
+Jalankan `supabase/modul-anggota.sql`, lalu `supabase/migrasi-anggota-sensitif.sql` di SQL Editor (sekali saja). Setelah itu:
 
 - **IMPOR:** unggah `.xlsx`/`.csv` data massa. Kolom ditebak otomatis dari judul kolom Google Form.
 - **CEK BELUM ISI:** unggah respons Google Form, lalu unduh `Belum_<kegiatan>.xlsx` (No, NIM, Nama, Nomor WA, Link WA).
 - **EKSPOR:** pilih kolom, lalu unduh Excel/CSV.
-- Data sensitif (kesehatan, agama, kontak darurat) ada di tabel terpisah `anggota_sensitif` yang hanya bisa dibaca admin.
-- Form untuk massa tanpa login: `/#isi-data`.
+- Data sensitif (tanggal lahir, alamat Jatinangor, kesehatan, agama, kontak darurat) ada di tabel terpisah `anggota_sensitif` yang hanya bisa dibaca admin.
+- Tidak ada form isi data tanpa login: data massa hanya masuk lewat impor Google Form.
 
 ## Modul Absensi
 
