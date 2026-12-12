@@ -13,3 +13,4 @@
 2026-12-12 13:18 | cari bug: tombol COBA LAGI absen TIDAK VALID, fokus keyboard Siang, cek a11y otomatis | 83fe022..9bff2b3
 2026-12-12 13:43 | bug data INTERNAL tertinggal setelah keluar (muat ulang), logo 205 KB lossless, cache assets | 329d604, 9ddf53e
 2026-12-12 14:12 | anti luber teks/URL panjang di semua layar (uji 390 & 1280) | 53f3392
+2026-12-12 14:42 | pita koneksi (offline/gagal muat), 4 tabel beranda paralel (28s→7s saat gagal) | eafd8e0, 0b91a87
