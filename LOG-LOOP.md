@@ -3,3 +3,4 @@
 2026-12-12 08:46 | Modul Tugas (daftar/kanban/kalender/checklist/pengingat) + menu Kalender + font angka Silkscreen | ea26a5d
 2026-12-12 09:15 | Modul Notulen (template, peserta dari absensi, action item→tugas, salin WA, draf AI + cara gratis) | 77f049c
 2026-12-12 11:06 | Modul Arsip (unggah, kategori, kompres foto, kuota) — 6 modul BRIEF selesai | 33a8e86
+2026-12-12 11:43 | Pencarian global (Ctrl+K) + fix id dobel cari Arsip/Anggota | a13130e
