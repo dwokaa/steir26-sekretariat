@@ -84,6 +84,7 @@ html {
 
 body {
   margin: 0;
+  overflow-wrap: break-word;    /* kata/URL yang terlalu panjang dipotong ke baris baru, tidak meluber */
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: 16px;              /* teks isi minimal 15 px */
   line-height: 1.55;
@@ -798,3 +799,12 @@ img { max-width: 100%; }
   }
   .partikel, .burung { display: none; }
 }
+
+/* ---------- 10. ANTI LUBER ----------
+   Isi grid/flex boleh menyempit lebih kecil dari kata terpanjangnya (misalnya URL),
+   supaya teks panjang turun ke baris baru dan tidak mendorong layar melebar. */
+.dua-kolom > *, .quest > *, .hari > *, .acara > *, .pengumuman > *, .daftar-pengumuman > *,
+.dua > *, .tabel-surat td > *, .kartu-ttd > * { min-width: 0; }
+fieldset { min-width: 0; }   /* bawaan browser: fieldset tidak mau menyempit */
+.tabel-surat td { overflow-wrap: anywhere; }  /* tabel: URL panjang di sel tidak melebarkan tabel */
+select { max-width: 100%; }

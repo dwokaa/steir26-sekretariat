@@ -114,3 +114,6 @@ button.acara-kal { cursor: pointer; }
   .menu-rpg a { position: relative; }
   .menu-rpg .lencana-menu { position: absolute; top: 0; left: calc(50% + 8px); min-width: 18px; margin: 0; padding: 0 3px; font-size: 12px; }
 }
+
+/* Judul tugas berupa tombol: URL/kata sangat panjang tetap dipotong ke baris baru */
+.tautan-tugas { overflow-wrap: anywhere; text-align: left; }
