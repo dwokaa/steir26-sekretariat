@@ -63,12 +63,6 @@ function pesanErrorAkun(error) {
 
 // ---------- TAMPILAN BAR PENGGUNA ----------
 
-// Setelah masuk/keluar: buka ulang layar modul yang sedang tampil (Surat, Log, Admin)
-function bukaUlangLayar() {
-  const nama = location.hash.slice(1);
-  if (LAYAR_JADI[nama]) bukaLayar(nama);
-}
-
 function perbaruiBarPengguna() {
   if (typeof perbaruiLonceng === "function") perbaruiLonceng(); // lonceng ikut login/keluar (js/notifikasi.js)
   if (typeof perbaruiTombolKelola === "function") perbaruiTombolKelola(); // tombol ✎ KELOLA di beranda (js/kelola.js)
@@ -149,15 +143,12 @@ async function kirimFormMasuk(e) {
 
   if (hasil.error) { pesan.textContent = pesanErrorAkun(hasil.error); Suara.batal(); return; }
 
-  // Berhasil: tutup dialog, muat profil, segarkan tampilan
+  // Berhasil: muat ulang halaman, supaya SEMUA data diambil ulang sesuai peran baru
+  // (misalnya tugas INTERNAL baru terlihat setelah login). Layar yang sedang dibuka (#modul) tetap.
   $("dialog-masuk").close();
   form.reset();
-  Suara.start();
-  await muatProfil();
-  perbaruiBarPengguna();
-  tampilkanQuest(); // tampilan centang bisa berubah sesuai peran
-  bukaUlangLayar(); // buka ulang modul sesuai peran baru
-  if (profilSaya?.role === "menunggu") tampilkanMenunggu();
+  sessionStorage.setItem("steir26-baru-masuk", "ya"); // dibaca pasangAkun() setelah muat ulang
+  location.reload();
 }
 
 // Tombol MASUK / KELUAR di bar status
@@ -175,11 +166,9 @@ async function klikTombolAkun() {
     // Sedang login → konfirmasi keluar
     if (await dialogRPG({ judul: "KELUAR?", teks: "Yakin mau keluar dari akun ini?", konfirmasi: true })) {
       await sb.auth.signOut();
-      profilSaya = null;
-      perbaruiBarPengguna();
-      tampilkanQuest();
-      dataSurat.aktif = null; // jangan tinggalkan surat terbuka setelah keluar
-      bukaUlangLayar();
+      // Muat ulang halaman: data pengurus (anggota, notulen, tugas INTERNAL, dll.) yang masih
+      // tersimpan di memori ikut terhapus, jadi tidak terlihat oleh orang berikutnya di perangkat ini.
+      location.reload();
     }
     return;
   }
@@ -197,4 +186,10 @@ async function pasangAkun() {
 
   await muatProfil();
   perbaruiBarPengguna();
+
+  // Baru saja masuk/daftar (lihat kirimFormMasuk): sapa akun yang masih menunggu persetujuan
+  if (sessionStorage.getItem("steir26-baru-masuk")) {
+    sessionStorage.removeItem("steir26-baru-masuk");
+    if (profilSaya?.role === "menunggu") setTimeout(tampilkanMenunggu, 600);
+  }
 }
