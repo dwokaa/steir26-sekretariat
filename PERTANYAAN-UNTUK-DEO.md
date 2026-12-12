@@ -4,23 +4,23 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 1
 
 **Selesai sejak rekap terakhir** (bisa dicoba di website)
-- Menu **Admin** (hanya untuk admin): setujui pendaftar, ubah peran/jabatan, reset password.
-- Menu **Log**: siapa mengubah apa dan kapan, dengan filter + cari.
-- Menu **Anggota** (Party Roster): daftar + statistik, impor Excel/CSV, cek belum isi, ekspor. Aktif setelah PR 1 di bawah.
-- Halaman **#isi-data** untuk massa tanpa login (form data diri, NIM ganda ditolak).
-- Catatan internal (CLAUDE.md, rekap ini, SQL) tidak lagi ikut tayang di website.
+- Menu **Absensi** (CHECK-IN): buat sesi → QR yang berganti tiap 30 detik (+ LAYAR PENUH untuk proyektor) → peserta scan, ketik NIM, selesai. Aktif setelah PR 1.
+- Cek lokasi opsional (tombol "PAKAI LOKASI SAYA SEKARANG" saat membuat sesi), status Hadir/Terlambat otomatis dari jam.
+- Peserta bisa **ajukan izin** sendiri; pengurus bisa ubah status manual, **cetak daftar hadir** (PDF lewat print), dan **unduh Excel**.
+- Tab **REKAP**: persentase kehadiran tiap anggota, yang di bawah 75% disorot.
+- ✅ modul-anggota.sql sudah terpasang (terdeteksi dari website).
 
 **PR untuk Deo (urut)**
-1. **Pasang modul Anggota (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-anggota.sql` → **Run** → harus "Success. No rows returned".
-   Sudah diuji Claude di Postgres lokal: tanpa error, aturan akses benar.
-2. **Impor data massa (±3 menit):** website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` dari laptop → cek pencocokan kolom → **IMPOR SEKARANG**.
-   File hanya dibaca browser-mu lalu dikirim ke Supabase; tidak masuk GitHub. Di file itu ada 1 NIM 9 angka (akan dilewati, perbaiki manual lewat + TAMBAH) dan 1 NIM ganda.
-3. **(Opsional)** Bagikan **https://steir26-sekretariat.vercel.app/#isi-data** ke massa yang belum mengisi data.
-4. **Tes RESET PW:** tunggu sampai ada akun kedua (misalnya admin kedua mendaftar), lalu coba reset password akun itu dari menu Admin.
-5. **Jawab pertanyaan** di bawah kapan saja. Yang paling penting: **S1** (nomor surat terakhir di arsip) dan siapa **admin kedua**.
+1. **Pasang modul Absensi (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-absensi.sql` → **Run** → harus "Success. No rows returned".
+   Sudah diuji Claude di Postgres lokal (token salah ditolak, cek lokasi, izin, kolom rahasia tidak terbaca).
+2. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi butuh data ini (NIM dicocokkan dengan tabel anggota).
+3. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
+4. **(Opsional)** Bagikan **https://steir26-sekretariat.vercel.app/#isi-data** ke massa yang belum mengisi data.
+5. **Tes RESET PW:** tunggu ada akun kedua, lalu reset password akun itu dari menu Admin.
+6. **Jawab pertanyaan** di bawah kapan saja. Paling penting: **S1** (nomor surat terakhir) dan **U1** (admin kedua).
 
 **Catatan**
 - ✅ Sudah selesai: Vercel live, akun admin `dwdeo.oka`, modul-surat.sql terpasang (5 template, bucket ttd, 37 policy).
@@ -29,6 +29,25 @@
 
 **Pertanyaan umum**
 - **U1. Admin kedua:** siapa? Sebaiknya ada, supaya ada yang bisa mereset password admin lain.
+
+---
+
+## ❓ Pertanyaan modul Absensi
+
+**B1. Token QR dibuat fungsi database, bukan Edge Function** (BRIEF menyebut Edge Function)
+Hasilnya sama (kode berganti tiap 30 detik, hanya server yang bisa membuat), tapi cukup dipasang lewat SQL Editor tanpa deploy.
+- A. Pakai fungsi database ⭐ (sekarang begini)  B. Pindah ke Edge Function
+
+**B2. Kode QR lama masih diterima sampai ~60 detik** (supaya peserta sempat mengetik NIM)
+- A. 60 detik ⭐  B. Hanya 30 detik (lebih ketat)
+
+**B3. Sesi "Pengurus"**
+Profil pengurus belum punya NIM, jadi sesi pengurus hanya menampilkan yang sudah absen (tidak ada hitungan "Tanpa Keterangan"), dan rekap hanya menghitung sesi massa.
+- A. Cukup begini dulu ⭐  B. Tambah kolom NIM di profil pengurus supaya bisa direkap juga
+
+**B4. Izin**
+Siapa pun yang punya link izin bisa mengisi izin atas NIM mana pun (tidak ada login). Pengurus bisa mengubahnya manual.
+- A. Cukup begini ⭐  B. Izin hanya lewat pengurus
 
 ---
 

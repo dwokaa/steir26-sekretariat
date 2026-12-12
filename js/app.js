@@ -442,7 +442,8 @@ const INFO_MODUL = {
   surat:    { judul: "MAIL ROOM",    sub: "Surat",    ket: "" },
   anggota:  { judul: "PARTY ROSTER", sub: "Anggota",  ket: "" },
   "isi-data": { judul: "CHARACTER SHEET", sub: "Isi data diri", ket: "" },
-  absensi:  { judul: "CHECK-IN",     sub: "Absensi",  ket: "QR yang berganti tiap 30 detik, cek lokasi, rekap persentase, dan ekspor." },
+  absensi:  { judul: "CHECK-IN",     sub: "Absensi",  ket: "" },
+  absen:    { judul: "ABSEN",        sub: "Absen",    ket: "" },
   tugas:    { judul: "QUEST BOARD",  sub: "Tugas",    ket: "Daftar, Kanban, kalender, prioritas ⚡, dan checklist birokrasi." },
   notulen:  { judul: "SAVE FILE",    sub: "Notulen",  ket: "Template notulen, peserta dari absensi, dan action item jadi tugas. Khusus pengurus." },
   arsip:    { judul: "VAULT",        sub: "Arsip",    ket: "Penyimpanan berkas per kategori, dengan kompresi dan indikator kuota." },
@@ -456,6 +457,8 @@ const LAYAR_JADI = {
   surat: ["layar-surat", () => bukaSurat()], // js/surat.js
   anggota: ["layar-anggota", () => bukaAnggota()],     // js/anggota.js
   "isi-data": ["layar-isi-data", () => bukaIsiData()], // js/anggota.js (untuk massa, tanpa login)
+  absensi: ["layar-absensi", () => bukaAbsensi()],     // js/absensi.js (pengurus)
+  absen:   ["layar-absen",   () => bukaAbsen()],       // js/absensi.js (peserta scan QR, tanpa login)
   log:   ["layar-log",   () => bukaLog()],   // js/admin.js
   admin: ["layar-admin", () => bukaAdmin()], // js/admin.js
 };
@@ -515,7 +518,9 @@ function pasangMenu() {
 
 function pasangLayarStart() {
   // Hanya sekali per sesi (sessionStorage hilang saat tab ditutup)
-  if (sessionStorage.getItem("steir26-start")) { paradeKarakter(); return; }
+  // Peserta yang datang dari QR absen / link isi data langsung ke formnya, tanpa layar PRESS START
+  const langsung = ["#absen", "#isi-data"].includes(location.hash);
+  if (sessionStorage.getItem("steir26-start") || langsung) { paradeKarakter(); return; }
   const layar = $("layar-start");
   layar.hidden = false;
 
@@ -572,6 +577,7 @@ async function mulaiWebsite() {
   pasangSurat();       // tombol-tombol modul Surat (js/surat.js)
   pasangAdmin();       // panel admin + log (js/admin.js)
   pasangAnggota();     // modul Anggota + form isi data (js/anggota.js)
+  pasangAbsensi();     // modul Absensi + halaman absen peserta (js/absensi.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status

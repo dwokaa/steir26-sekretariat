@@ -138,6 +138,24 @@ const DATA_CONTOH = {
     { anggota_id: 8, agama: "Islam", golongan_darah: "A", penyakit_bawaan: "Asma", alergi: "-", kontak_darurat: "+6281300000008 _ AYAH" },
   ],
 
+  // ----- Absensi (tabel sesi_absen + kehadiran) -----
+  // Sesi 1 sedang berlangsung (QR bisa dicoba), sesi 2 sudah lewat.
+  sesi_absen: [
+    { id: 1, judul: "Rapat Pleno Angkatan", untuk: "massa", lokasi_nama: "GKU 1 Jatinangor", lat: null, lng: null, radius_m: 150,
+      mulai: new Date(Date.now() - 20 * 60000).toISOString(), batas_terlambat: new Date(Date.now() - 5 * 60000).toISOString(), selesai: new Date(Date.now() + 60 * 60000).toISOString() },
+    { id: 2, judul: "Gathering Angkatan", untuk: "massa", lokasi_nama: "Lapangan Saraga", lat: -6.887, lng: 107.611, radius_m: 200,
+      mulai: tanggalGeser(-7) + "T16:00:00+07:00", batas_terlambat: tanggalGeser(-7) + "T16:15:00+07:00", selesai: tanggalGeser(-7) + "T18:00:00+07:00" },
+  ],
+  kehadiran: [
+    { id: 1, sesi_id: 1, nim: "16526001", status: "hadir", waktu: new Date(Date.now() - 15 * 60000).toISOString(), lewat: "qr" },
+    { id: 2, sesi_id: 1, nim: "16526002", status: "terlambat", waktu: new Date(Date.now() - 2 * 60000).toISOString(), lewat: "qr" },
+    { id: 3, sesi_id: 1, nim: "16526004", status: "izin", alasan: "Sakit demam", waktu: new Date(Date.now() - 60 * 60000).toISOString(), lewat: "izin" },
+    { id: 4, sesi_id: 2, nim: "16526001", status: "hadir", waktu: tanggalGeser(-7) + "T16:05:00+07:00", lewat: "qr" },
+    { id: 5, sesi_id: 2, nim: "16526002", status: "hadir", waktu: tanggalGeser(-7) + "T16:08:00+07:00", lewat: "qr" },
+    { id: 6, sesi_id: 2, nim: "16526003", status: "terlambat", waktu: tanggalGeser(-7) + "T16:30:00+07:00", lewat: "qr" },
+    { id: 7, sesi_id: 2, nim: "16526005", status: "hadir", waktu: tanggalGeser(-7) + "T16:02:00+07:00", lewat: "manual" },
+  ],
+
   // ----- Admin & Log (tabel profiles, log) -----
   profiles: [
     { id: "u1", username: "dwdeo.oka", display_name: "Deo", jabatan: "Sekretaris Angkatan", avatar: "ganesha", role: "admin" },

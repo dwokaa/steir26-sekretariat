@@ -37,6 +37,7 @@ js/akun.js              login, register, peran
 js/surat.js             modul Surat (Mail Room)
 js/admin.js             panel admin + halaman log
 js/anggota.js           modul Anggota (Party Roster) + form isi data
+js/absensi.js           modul Absensi (Check-in) + halaman absen peserta
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -83,6 +84,15 @@ Jalankan `supabase/modul-anggota.sql` di SQL Editor (sekali saja). Setelah itu:
 - **EKSPOR:** pilih kolom, lalu unduh Excel/CSV.
 - Data sensitif (kesehatan, agama, kontak darurat) ada di tabel terpisah `anggota_sensitif` yang hanya bisa dibaca admin.
 - Form untuk massa tanpa login: `/#isi-data`.
+
+## Modul Absensi
+
+Jalankan `supabase/modul-absensi.sql` di SQL Editor (setelah modul-anggota.sql).
+
+- Pengurus membuat sesi di menu **Absensi**, lalu menampilkan QR (tombol **LAYAR PENUH** untuk proyektor).
+- QR berisi alamat `/?s=<sesi>&t=<kode>#absen`. Kodenya berganti tiap 30 detik dan dibuat oleh fungsi database `token_absen`, jadi tidak bisa ditebak.
+- Peserta mengetik NIM. Kalau sesi memakai lokasi, browser meminta izin lokasi dan server memeriksa jaraknya.
+- Izin: tombol **SALIN LINK IZIN** menghasilkan link tanpa kode, yang hanya bisa dipakai untuk mengajukan izin.
 
 ## Deploy ke Vercel
 

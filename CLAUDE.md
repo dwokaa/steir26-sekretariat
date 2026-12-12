@@ -63,7 +63,11 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   SQL-nya sudah dijalankan Claude chat.
 - 12 Des 2026: Panel admin (menu Admin) + halaman Log dibuat (js/admin.js).
 - 12 Des 2026: Modul Anggota dibuat (js/anggota.js, css/anggota.css, supabase/modul-anggota.sql), SQL BELUM
-  dijalankan di Supabase (sudah diuji di Postgres lokal). Form massa tanpa login di #isi-data. Berikutnya: Absensi.
+  dijalankan di Supabase (sudah diuji di Postgres lokal). Form massa tanpa login di #isi-data. SQL-nya sudah terpasang.
+- 12 Des 2026: Modul Absensi dibuat (js/absensi.js, css/absensi.css, supabase/modul-absensi.sql, BELUM dijalankan).
+  Token QR = fungsi database md5(rahasia + jendela 30 detik), bukan Edge Function (⭐ B1). Halaman peserta: ?s=ID&t=TOKEN#absen.
+  Berikutnya: Tugas.
+- Tes SQL lokal: brew postgresql@16 + scratchpad/pg-mulai.sh (tiruan auth/storage Supabase).
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.

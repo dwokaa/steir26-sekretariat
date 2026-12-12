@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/surat.css">
   <link rel="stylesheet" href="css/anggota.css">
+  <link rel="stylesheet" href="css/absensi.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -597,6 +598,167 @@
           </section>
         </div>
 
+        <!-- ===================== ABSENSI / CHECK-IN (js/absensi.js) ===================== -->
+        <!-- Sesuai BRIEF: modul absensi tanpa unsur game (tanpa karakter/suara di layar QR & peserta) -->
+        <div id="layar-absensi" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">CHECK-IN <small>Absensi: QR berganti tiap 30 detik, cek lokasi, rekap</small></h2>
+
+            <div id="absensi-terkunci" class="panel layar-segera" hidden>
+              <div>
+                <p class="judul-segera">KHUSUS PENGURUS</p>
+                <p class="teks-isi">Peserta tidak perlu membuka halaman ini: cukup scan QR yang ditampilkan pengurus saat kegiatan.</p>
+                <button id="absensi-tombol-masuk" class="tombol tombol-biru" type="button">MASUK</button>
+              </div>
+            </div>
+
+            <div id="absensi-belum-siap" class="panel layar-segera" hidden>
+              <div>
+                <p class="judul-segera">MODUL BELUM DIPASANG</p>
+                <p class="teks-isi">Tabel modul Absensi belum ada di database. Admin perlu menjalankan <code>supabase/modul-absensi.sql</code> di SQL Editor Supabase.</p>
+              </div>
+            </div>
+
+            <div id="absensi-isi" hidden>
+              <div class="tab-modul" role="tablist" aria-label="Bagian modul Absensi">
+                <button type="button" role="tab" data-tab="sesi" class="aktif"><img src="assets/icons/attendance-32.png" alt="">SESI</button>
+                <button type="button" role="tab" data-tab="rekap"><img src="assets/icons/tasks-32.png" alt="">REKAP</button>
+              </div>
+
+              <!-- ---------- TAB SESI ---------- -->
+              <div id="tab-ab-sesi" class="tab-isi">
+                <div class="panel alat-agenda">
+                  <p class="teks-isi isi-lebar">Buat sesi, lalu tampilkan QR-nya di proyektor/HP. Peserta scan QR dan mengetik NIM.</p>
+                  <button id="sesi-baru" class="tombol tombol-hijau" type="button">+ SESI BARU</button>
+                </div>
+
+                <form id="form-sesi" class="panel form-surat" hidden novalidate>
+                  <p id="judul-form-sesi" class="judul-segera">SESI BARU</p>
+                  <div class="grid-isian">
+                    <label class="kolom">Nama kegiatan * <input id="s-judul" placeholder="contoh: Rapat Pleno Angkatan"></label>
+                    <label class="kolom">Untuk
+                      <select id="s-untuk"><option value="massa">Massa (semua anggota)</option><option value="pengurus">Pengurus</option></select>
+                    </label>
+                    <label class="kolom">Tanggal * <input id="s-tanggal" type="date"></label>
+                    <label class="kolom">Mulai * <input id="s-mulai" type="time"></label>
+                    <label class="kolom">Terlambat setelah * <input id="s-terlambat" type="time"></label>
+                    <label class="kolom">Ditutup * <input id="s-selesai" type="time"></label>
+                  </div>
+                  <fieldset>
+                    <legend>CEK LOKASI <small>(kosongkan kalau tidak perlu, misalnya rapat online)</small></legend>
+                    <div class="grid-isian">
+                      <label class="kolom">Nama tempat <input id="s-lokasi" placeholder="contoh: GKU 1 Jatinangor"></label>
+                      <label class="kolom">Latitude <input id="s-lat" inputmode="decimal" placeholder="-6.92..."></label>
+                      <label class="kolom">Longitude <input id="s-lng" inputmode="decimal" placeholder="107.77..."></label>
+                      <label class="kolom">Radius (meter) <input id="s-radius" type="number" min="20" max="5000" value="150"></label>
+                    </div>
+                    <div class="aksi-surat">
+                      <button id="s-pakai-lokasi" class="tombol tombol-kecil tombol-biru" type="button">PAKAI LOKASI SAYA SEKARANG</button>
+                      <button id="s-hapus-lokasi" class="tombol tombol-kecil" type="button">TANPA CEK LOKASI</button>
+                    </div>
+                  </fieldset>
+                  <p id="pesan-sesi" class="pesan-error" role="alert"></p>
+                  <div class="aksi-surat">
+                    <button id="sesi-batal" class="tombol" type="button">TUTUP</button>
+                    <button id="sesi-hapus" class="tombol tombol-merah" type="button">HAPUS SESI</button>
+                    <button id="sesi-simpan" class="tombol tombol-hijau" type="submit">SIMPAN</button>
+                  </div>
+                </form>
+
+                <!-- Detail satu sesi: QR + daftar hadir -->
+                <div id="detail-sesi" hidden>
+                  <div class="panel kepala-sesi">
+                    <div>
+                      <p id="detail-judul" class="judul-segera">SESI</p>
+                      <p id="detail-waktu" class="catatan-kecil"></p>
+                    </div>
+                    <div class="aksi-surat">
+                      <button id="detail-ubah" class="tombol tombol-kecil" type="button">UBAH SESI</button>
+                      <button id="detail-tutup" class="tombol tombol-kecil" type="button">← SEMUA SESI</button>
+                    </div>
+                  </div>
+                  <div class="grid-sesi">
+                    <div id="kotak-qr" class="panel kotak-qr">
+                      <div id="qr-gambar" class="qr-gambar" role="img" aria-label="Kode QR absensi"></div>
+                      <div class="qr-waktu"><span id="qr-batang"></span></div>
+                      <p id="qr-status" class="catatan-kecil"></p>
+                      <div class="aksi-surat">
+                        <button id="qr-layar-penuh" class="tombol tombol-kuning" type="button">LAYAR PENUH</button>
+                        <button id="qr-salin-izin" class="tombol tombol-kecil" type="button">SALIN LINK IZIN</button>
+                      </div>
+                    </div>
+                    <div>
+                      <div id="statistik-sesi" class="statistik-anggota"></div>
+                      <div class="panel alat-agenda">
+                        <label class="kolom cari-surat">Cari <input id="hadir-cari" type="search" placeholder="nama atau NIM"></label>
+                        <label class="kolom">Status
+                          <select id="hadir-filter">
+                            <option value="">Semua</option><option value="hadir">Hadir</option><option value="terlambat">Terlambat</option>
+                            <option value="izin">Izin</option><option value="alpa">Tanpa Keterangan</option>
+                          </select>
+                        </label>
+                        <button id="hadir-cetak" class="tombol tombol-biru" type="button">CETAK DAFTAR HADIR</button>
+                        <button id="hadir-excel" class="tombol tombol-hijau" type="button">UNDUH EXCEL</button>
+                      </div>
+                      <div class="panel"><div id="daftar-hadir"></div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="wadah-daftar-sesi" class="panel"><div id="daftar-sesi"></div></div>
+              </div>
+
+              <!-- ---------- TAB REKAP ---------- -->
+              <div id="tab-ab-rekap" class="tab-isi" hidden>
+                <div class="panel alat-agenda">
+                  <label class="kolom cari-surat">Cari <input id="rekap-cari" type="search" placeholder="nama atau NIM"></label>
+                  <label class="kolom">Tandai di bawah (%) <input id="rekap-batas" type="number" min="0" max="100" value="75"></label>
+                  <button id="rekap-excel" class="tombol tombol-hijau" type="button">UNDUH EXCEL</button>
+                </div>
+                <p class="catatan-kecil">Rekap dari semua sesi <b>massa</b> yang sudah dimulai. Persentase = (Hadir + Terlambat) ÷ jumlah sesi. Izin tidak dihitung hadir.</p>
+                <div class="panel"><div id="daftar-rekap"></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===================== HALAMAN ABSEN PESERTA (tanpa login, dari scan QR) ===================== -->
+        <div id="layar-absen" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">ABSENSI <small>STEI-R 2026</small></h2>
+            <div class="panel form-surat panel-absen">
+              <p id="absen-judul" class="judul-segera">Memuat sesi...</p>
+              <p id="absen-info" class="teks-isi"></p>
+
+              <form id="form-absen" hidden novalidate>
+                <label class="kolom">NIM <input id="absen-nim" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 angka"></label>
+                <p id="absen-lokasi-info" class="catatan-kecil" hidden>Sesi ini memeriksa lokasi: browser akan meminta izin lokasi.</p>
+                <button id="absen-kirim" class="tombol tombol-hijau tombol-besar" type="submit">HADIR</button>
+              </form>
+
+              <details id="absen-izin" class="rincian-masalah" hidden>
+                <summary>Tidak bisa hadir? Ajukan izin</summary>
+                <form id="form-izin" novalidate>
+                  <label class="kolom">NIM <input id="izin-nim" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+                  <label class="kolom">Alasan <textarea id="izin-alasan" rows="3" maxlength="500"></textarea></label>
+                  <button id="izin-kirim" class="tombol tombol-kuning" type="submit">KIRIM IZIN</button>
+                </form>
+              </details>
+
+              <p id="absen-pesan" class="pesan-error" role="alert"></p>
+              <div id="absen-hasil" class="hasil-absen" hidden></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- QR layar penuh (untuk proyektor) -->
+        <div id="qr-penuh" class="qr-penuh" hidden>
+          <p id="qr-penuh-judul"></p>
+          <div id="qr-penuh-gambar" class="qr-gambar"></div>
+          <div class="qr-waktu"><span id="qr-penuh-batang"></span></div>
+          <p class="qr-penuh-petunjuk">Scan QR, lalu ketik NIM · klik di mana saja untuk keluar</p>
+        </div>
+
         <!-- ===================== LOG AKTIVITAS (js/admin.js) ===================== -->
         <div id="layar-log" hidden>
           <section class="bagian">
@@ -620,6 +782,7 @@
                     <option value="kartu">Party Stats</option>
                     <option value="template_surat">Template surat</option>
                     <option value="tanda_tangan">Tanda tangan</option>
+                    <option value="sesi_absen">Sesi absen</option>
                     <option value="anggota">Anggota</option>
                     <option value="anggota_sensitif">Anggota (sensitif)</option>
                     <option value="profiles">Akun</option>
@@ -776,6 +939,7 @@
   <script src="js/surat.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/anggota.js"></script>
+  <script src="js/absensi.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>
