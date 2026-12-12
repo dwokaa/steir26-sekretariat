@@ -55,9 +55,12 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 - Fase A (paket desain) SELESAI. Semua aset ada di `assets/` (454 file). Baca `assets/README-BACA-DULU.txt`
   dan `assets/guide/brand-guide.pdf` sebelum memakai aset.
 - Fase B (kode website), Fase C (deploy), dan Fase D (modul fungsional) dikerjakan di Claude Code.
-- 11 Des 2026: Fase B SELESAI (beranda + revisi Review 3 + login/register/menunggu via Supabase,
-  aktif begitu js/config.js diisi). Fase C: file siap (supabase/, keep-alive, README); menunggu langkah
-  akun Deo di PERTANYAAN-UNTUK-DEO.md bagian A. Belum dibuat: panel admin (setujui pendaftar, reset password).
+- 12 Des 2026: Fase B SELESAI. Fase C hampir selesai: repo GitHub public dwokaa/steir26-sekretariat,
+  Supabase (ref rrhhtuvxtygpnwnkpqno, Singapore) + schema/policies + Edge Function reset-password,
+  config.js tersambung, keep-alive jalan (secret terpasang). Sisa: deploy Vercel, akun admin pertama.
+- 12 Des 2026: Fase D modul Surat dibuat (js/surat.js, css/surat.css, supabase/modul-surat.sql),
+  SQL-nya BELUM dijalankan di Supabase. Belum dibuat: panel admin (setujui pendaftar, reset password).
+- Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.
 
@@ -69,6 +72,11 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   Malam #0A1124, Siang #FFF8E7. Partikel petir halus boleh tetap ada.
 - 11 Des 2026 (Review 3): Di beranda, sprite karakter masuk BERGANTIAN: satu karakter berjalan masuk,
   menyapa (dialog sesuai karakter), lalu berjalan keluar, diganti karakter berikutnya (Ganesha, EP, ET, EL, EB, berulang).
+- 12 Des 2026: Saran ⭐ disetujui Deo: repo PUBLIC "steir26-sekretariat"; penulis commit "Deo" +
+  email noreply GitHub; admin pertama username "deo"; data awal beranda kosong; PIC tenggat boleh
+  terlihat guest; bunyi ketik parade hanya di sapaan pertama; zip aset tetap disimpan (di-ignore);
+  domain email semu steir26.local (ganti ke steir26.invalid hanya kalau Supabase menolak).
+- 12 Des 2026: Light mode diberi "adegan" (matahari/awan/burung/tanah di hero), bukan pola wallpaper.
 - 11 Des 2026: Latar mode Malam = biru malam #0A1124 (bukan hitam pekat).
 - 11 Des 2026: Font judul = Pixelify Sans. Font isi = Plus Jakarta Sans.
 - 11 Des 2026: Emblem Ganesha memakai versi "Pilar" (cincin 4 warna jurusan) -> assets/logo/emblem-ganesha-*.

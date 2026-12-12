@@ -33,6 +33,10 @@ js/data-contoh.js       data pura-pura untuk mode pratinjau
 js/suara.js             efek suara chiptune (Web Audio, tanpa file audio)
 js/karakter.js          animasi sprite 5 karakter gajah
 js/app.js               logika beranda
+js/akun.js              login, register, peran
+js/surat.js             modul Surat (Mail Room)
+css/surat.css           tampilan modul Surat
+supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
 supabase/schema.sql     tabel, fungsi peran, trigger log
 supabase/policies.sql   aturan akses (Row Level Security)
@@ -58,6 +62,15 @@ supabase/functions/     Edge Function reset-password (khusus admin)
 7. Edge Function `reset-password`: **Edge Functions > Deploy a new function > Via Editor**,
    beri nama `reset-password`, lalu tempel isi `supabase/functions/reset-password/index.ts`.
    (Atau lewat Supabase CLI: `supabase functions deploy reset-password`.)
+
+## Modul Surat
+
+Setelah langkah di atas, jalankan `supabase/modul-surat.sql` di SQL Editor (sekali saja).
+Isinya tabel surat, template, buku nomor (anti-bentrok), tanda tangan, dan bucket privat `ttd`.
+
+- **CETAK / PDF:** membuka jendela cetak browser. Pilih "Simpan sebagai PDF" untuk mendapat file PDF.
+- **UNDUH WORD:** file `.doc` yang bisa dibuka di Word atau Google Docs.
+- **Mail merge:** unggah CSV, lalu tulis `{{nama_kolom}}` di kolom mana pun.
 
 ## Deploy ke Vercel
 

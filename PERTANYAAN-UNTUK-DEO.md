@@ -1,71 +1,83 @@
 # Pertanyaan untuk Deo
 
-Jawab kapan saja, cukup nomor + pilihan (misal "1A, 2B, 3 ok"). ⭐ = saran Claude.
-Pertanyaan yang sudah dijawab dipindahkan ke "Keputusan tambahan" di CLAUDE.md.
-
-Terakhir diperbarui: 11 Des 2026
+Terakhir diperbarui: 12 Des 2026
 
 ---
 
-## A. Langkah yang butuh akunmu (Fase C)
+## 🔧 KERJAKAN SETELAH OLAHRAGA (urut)
 
-Claude sudah menyiapkan semua file. Langkah di bawah hanya bisa kamu lakukan sendiri
-karena butuh login. Detail tiap langkah ada di `README.md`.
+Total sekitar **10 menit**. Password selalu kamu ketik sendiri. Jangan tempel password atau kunci rahasia ke chat.
 
-### 1. Repo GitHub
-Buat repo baru di github.com (akun `dwokaa`), **tanpa** README/.gitignore/license
-(repo harus kosong). Lalu bilang ke Claude: "repo sudah dibuat", dan Claude yang menjalankan `git push`.
-- **Nama repo:** A. `steir26-sekretariat` ⭐  B. nama lain: ____
-- **Visibilitas:** A. Public ⭐ (bisa jadi portofolio; tidak ada rahasia di kode)  B. Private
+**a. Deploy ke Vercel (±5 menit)**
+Buka vercel.com/new, lalu:
+1. **Continue with GitHub** → **Install** → pilih **Only select repositories** → `steir26-sekretariat` → **Install**.
+2. Klik **Import** di samping `steir26-sekretariat`.
+3. Project Name: `steir26-sekretariat` (atau `steir26` kalau mau alamat lebih pendek dan masih tersedia).
+4. Framework Preset: **Other**. Build Command dan Output Directory dibiarkan kosong. Klik **Deploy**.
+5. Kirim link `.vercel.app`-nya ke Claude Code. Claude akan mengecek website live-nya.
 
-### 2. Proyek Supabase
-Ikuti `README.md` bagian "Memasang Supabase", langkah 1–5:
-buat proyek (Singapore), jalankan `schema.sql` lalu `policies.sql`, matikan **Confirm email**.
-Setelah itu tempel **Project URL** dan kunci **anon public** di chat.
-Kunci anon memang publik, jadi aman. **Jangan** tempel service_role atau password database.
-Kalau ada error saat menjalankan SQL, kirim ss pesan errornya.
+**b. Daftar akun pertama (±1 menit)**
+Buka website live → **MASUK** → tab **DAFTAR** → username `deo`, nama tampilan bebas, pilih avatar, password minimal 8 karakter → **DAFTAR**.
+Layar "Menunggu persetujuan" yang muncul itu normal.
+Kalau muncul pesan "Username ditolak sistem login", bilang ke Claude (domain email semu `.local` perlu diganti, 1 menit).
 
-### 3. Admin pertama
-Setelah website tersambung, register lewat tombol MASUK > DAFTAR, lalu jalankan SQL
-di README langkah 6.
-- **Username admin:** A. `deo` ⭐  B. lain: ____
-- **Admin kedua** (BRIEF: admin lebih dari satu, supaya ada yang bisa mereset password admin lain): siapa? ____
+**c. Jadikan admin (±1 menit)**
+Supabase → **SQL Editor** → **New query** → tempel → **Run**:
+```sql
+update public.profiles set role = 'admin' where username = 'deo';
+```
+Setelah itu refresh website. Statusmu jadi admin.
 
-### 4. Vercel
-vercel.com > Add New > Project > pilih repo > Framework **Other** > Deploy (README "Deploy ke Vercel").
-- **Nama proyek (menentukan alamat):** A. `steir26-sekretariat` → steir26-sekretariat.vercel.app ⭐  B. `steir26` → steir26.vercel.app (lebih pendek, kalau masih tersedia)
+**d. Pasang modul Surat (±1 menit)**
+Supabase → **SQL Editor** → **New query** → tempel **seluruh** isi file `supabase/modul-surat.sql` → **Run**.
+Harus muncul "Success. No rows returned". Kalau ada error, kirim ss ke Claude.
+Setelah itu menu **Surat** di website bisa dipakai, dengan 5 template awal.
 
-### 5. Secret keep-alive di GitHub
-Isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` di Settings > Secrets and variables > Actions (README "Keep-alive").
-Bisa dikerjakan bareng langkah 1, setelah langkah 2 selesai.
+**e. Password database Supabase (0 menit)**
+Kalau belum tersimpan di password manager, tidak apa-apa. Bisa di-reset kapan saja di **Project Settings → Database → Reset database password**. Website tidak memakai password ini.
 
-### 6. Edge Function reset-password
-- A. Tempel lewat editor di dashboard Supabase ⭐ (tanpa memasang apa-apa)
-- B. Pasang Supabase CLI di laptop (`brew install supabase/tap/supabase`). Lebih enak untuk Fase D, tapi butuh login CLI.
+**f. Hambatan lain & catatan**
+- **Panel admin belum ada.** Menyetujui pendaftar lain sementara lewat SQL Editor:
+  ```sql
+  update public.profiles set role = 'pengurus' where username = 'USERNAME_MEREKA';
+  ```
+  Reset password: Edge Function sudah siap, tombolnya akan ada di panel admin (pekerjaan Claude berikutnya).
+- **Admin kedua:** siapa? Sebaiknya ada, supaya ada yang bisa mereset password admin lain. Jawab kapan saja.
+- File `steir26-assets.zip` (10 MB) tetap disimpan sebagai cadangan. File itu tidak ikut ke GitHub.
 
 ---
 
-## B. Keputusan kecil (Claude sudah memilih saran ⭐ sementara, ganti kalau tidak setuju)
+## ❓ Pertanyaan modul Surat
 
-### 7. Nama penulis commit
-Commit memakai nama **"Deo"** + email noreply GitHub-mu.
-A. Tetap "Deo" ⭐  B. Nama lengkap  C. lain: ____
+Sementara Claude memakai saran ⭐. Cukup jawab nomor + huruf, misalnya "S1 024, S3B".
 
-### 8. Data awal beranda setelah Supabase tersambung
-A. Kosong; pengurus mengisi sendiri ⭐  B. Diisi data contoh dulu supaya tidak sepi (bisa dihapus nanti)
+**S1. Nomor surat pertama di website**
+Di arsip ada nomor sampai 023/STEI-R/X/2026 (dan 023 terpakai dua kali). Nomor berjalan terus untuk seluruh angkatan.
+- A. Lanjut dari arsip ⭐: sebutkan nomor **terakhir** yang sudah terpakai. Claude akan memberi SQL satu baris supaya nomor berikutnya otomatis +1.
+- B. Mulai lagi dari 001 (sekarang begini)
 
-### 9. Kolom PIC (nama penanggung jawab) di Quest Log terlihat oleh guest
-A. Boleh, nama panggilan bukan data sensitif ⭐  B. Sembunyikan dari guest
+**S2. Bulan & tahun di nomor (…/XII/2026) diambil dari**
+- A. Tanggal surat ⭐ (sekarang begini)  B. Hari ketika tombol AMBIL NOMOR ditekan
 
-### 10. Suara dialog parade karakter
-Supaya tidak berisik saat rapat, bunyi "blip" mengetik hanya ada pada sapaan **pertama**.
-Karakter berikutnya mengetik tanpa suara. A. Begitu saja ⭐  B. Semua bersuara  C. Tidak ada sama sekali
+**S3. Mail merge ke banyak penerima**
+- A. Satu nomor untuk semua penerima ⭐ (sekarang begini, cocok untuk undangan massal)  B. Satu nomor per penerima
 
-### 11. File `steir26-assets.zip` (10 MB) di folder proyek
-File ini tidak ikut ke GitHub (ada di .gitignore). A. Biarkan sebagai cadangan ⭐  B. Hapus (Claude akan minta konfirmasi dulu)
+**S4. Siapa yang boleh menyetujui surat** (kalau "perlu persetujuan" dicentang)
+- A. Admin ⭐ (sekarang begini)  B. Pengurus mana pun selain pembuatnya  C. Jabatan tertentu: ____
 
-### 12. Domain email semu
-Login memakai `username@steir26.local`. Kalau Supabase menolak domain `.local` saat register
-(jarang, tapi mungkin), Claude akan menggantinya ke `username@steir26.invalid` di `js/config.js`
-(akun yang sudah ada tidak terpengaruh, karena belum ada akun).
-A. Setuju ⭐  B. Diskusikan dulu
+**S5. Kop surat**
+- A. Logo STEI-R 26 versi Siang + "INSTITUT TEKNOLOGI BANDUNG" + alamat ITB Jatinangor ⭐ (sekarang begini)
+- B. Pakai logo ITB juga (taruh file logonya di `referensi/`)
+- Alamat di kop: *Jl. Let. Jen. Purn. Dr. (HC) Mashudi No. 1, Jatinangor, Sumedang 45363*. Benar? Kalau di arsip berbeda, kirim yang benar.
+
+**S6. Format Word**
+Sekarang tombol UNDUH WORD menghasilkan `.doc`, yang terbuka di Word dan Google Docs.
+Kekurangannya: gambar tanda tangan di file Word diambil dari internet lewat tautan yang hanya berlaku 1 jam.
+- A. Cukup begini dulu ⭐  B. Buat `.docx` asli (gambar menempel di file, butuh library tambahan dari CDN)
+
+**S7. Template lain dari arsip**
+Ada 5 template: Peminjaman Ruang, Undangan, Permohonan Dana/Sponsor, Izin Kegiatan, Surat Bebas.
+Kalau di arsip ada jenis lain (surat tugas, peminjaman alat, keterangan aktif, dll.), taruh 1 contoh per jenis di `referensi/` **setelah nomor HP & NIM dihapus**, atau tambahkan sendiri di tab TEMPLATE.
+
+**S8. Surat yang sudah disetujui lalu diubah isinya**
+- A. Persetujuan tetap berlaku ⭐ (sekarang begini)  B. Persetujuan batal otomatis dan perlu disetujui ulang
