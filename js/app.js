@@ -268,6 +268,13 @@ async function paradeKarakter() {
 
 function tampilkanKartu() {
   const kartu = [...data.kartu].sort((a, b) => a.urut - b.urut);
+
+  // Belum ada kartu: tampilkan karakter tidur
+  if (kartu.length === 0) {
+    $("daftar-kartu").innerHTML = `<div class="panel kosong"><div class="sprite" id="sprite-kosong-kartu"></div><p>Belum ada stats. Pengurus bisa menambahkannya nanti~</p></div>`;
+    pasangSprite($("sprite-kosong-kartu"), karakterAcak(), "sleep");
+    return;
+  }
   $("daftar-kartu").innerHTML = kartu.map((k) => {
     // Bar hanya muncul kalau target diisi
     let bar = "";
