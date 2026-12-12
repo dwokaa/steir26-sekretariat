@@ -81,13 +81,16 @@ function pasangPitaKoneksi() {
 
 async function muatData() {
   if (MODE_PRATINJAU) { data = DATA_CONTOH; return; }
-  const agenda = await ambilTabel("agenda");
+  // Keempat tabel diminta BERSAMAAN (Promise.all), bukan satu per satu, supaya beranda lebih cepat tampil
+  const [kartu, tenggat, agenda, pengumuman] = await Promise.all(
+    ["kartu", "tenggat", "agenda", "pengumuman"].map((nama) => ambilTabel(nama))
+  );
   data = {
-    kartu: await ambilTabel("kartu"),
-    tenggat: await ambilTabel("tenggat"),
+    kartu,
+    tenggat,
     // Kolom jam dari database berbentuk "19:00:00"; potong jadi "19:00"
     agenda: agenda.map((a) => ({ ...a, mulai: (a.mulai || "").slice(0, 5), selesai: (a.selesai || "").slice(0, 5) })),
-    pengumuman: await ambilTabel("pengumuman"),
+    pengumuman,
   };
 }
 
