@@ -171,7 +171,9 @@ function tampilkanDaftarSesi() {
   hentikanPembaruan();
   const daftar = dataAbsensi.sesi;
   if (daftar.length === 0) {
-    $("daftar-sesi").innerHTML = `<p class="teks-isi">Belum ada sesi. Klik <b>+ SESI BARU</b>.</p>`;
+    // Keadaan kosong: karakter tidur + petunjuk
+    $("daftar-sesi").innerHTML = `<div class="kosong"><div class="sprite" id="sprite-kosong-sesi"></div><p>Belum ada sesi. Klik <b>+ SESI BARU</b>.</p></div>`;
+    pasangSprite($("sprite-kosong-sesi"), karakterAcak(), "sleep");
     return;
   }
   const label = { belum: ["BELUM MULAI", "lencana-redup"], buka: ["BERLANGSUNG", "lencana-hijau"], tutup: ["SELESAI", "lencana-biru"] };

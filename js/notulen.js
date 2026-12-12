@@ -83,7 +83,9 @@ function tampilkanDaftarNotulen() {
 
   if (!dataNotulen.siap) { $("daftar-notulen").innerHTML = ""; return; }
   if (!daftar.length) {
-    $("daftar-notulen").innerHTML = `<p class="panel teks-isi">${cari ? "Tidak ada notulen yang cocok." : "Belum ada notulen. Klik + NOTULEN BARU."}</p>`;
+    // Keadaan kosong: karakter (bingung kalau hasil cari kosong, tidur kalau memang belum ada)
+    $("daftar-notulen").innerHTML = `<div class="panel kosong"><div class="sprite" id="sprite-kosong-notulen"></div><p>${cari ? "Tidak ada notulen yang cocok." : "Belum ada notulen. Klik + NOTULEN BARU."}</p></div>`;
+    pasangSprite($("sprite-kosong-notulen"), karakterAcak(), cari ? "panic" : "sleep");
     return;
   }
   $("daftar-notulen").innerHTML = daftar.map((n) => {

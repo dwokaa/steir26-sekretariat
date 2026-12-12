@@ -132,7 +132,10 @@ function tampilkanDaftarArsip() {
     (!cari || (b.nama + " " + (b.keterangan || "")).toLowerCase().includes(cari)));
 
   if (!daftar.length) {
-    $("daftar-arsip").innerHTML = `<p class="teks-isi">${dataArsip.daftar.length ? "Tidak ada berkas yang cocok." : "Arsip masih kosong. Klik + UNGGAH BERKAS."}</p>`;
+    // Keadaan kosong: karakter (bingung kalau hasil cari kosong, tidur kalau arsip memang kosong)
+    const adaIsi = dataArsip.daftar.length > 0;
+    $("daftar-arsip").innerHTML = `<div class="kosong"><div class="sprite" id="sprite-kosong-arsip"></div><p>${adaIsi ? "Tidak ada berkas yang cocok." : "Arsip masih kosong. Klik + UNGGAH BERKAS."}</p></div>`;
+    pasangSprite($("sprite-kosong-arsip"), karakterAcak(), adaIsi ? "panic" : "sleep");
     return;
   }
   $("daftar-arsip").innerHTML = `
