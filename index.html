@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/notifikasi.css">
   <link rel="stylesheet" href="css/profil.css">
   <link rel="stylesheet" href="css/kelola.css">
+  <link rel="stylesheet" href="css/tentang.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -1035,6 +1036,60 @@
           </section>
         </div>
 
+        <!-- ===================== TENTANG STEI-R 26 (publik, tanpa login) ===================== -->
+        <!-- Isi dari brosur "Makna & Cerita Logo" karya Dena Nathania Calya. Sprite diisi js/tentang.js -->
+        <div id="layar-tentang" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">ABOUT <small>Tentang STEI-R ITB Angkatan 2026</small></h2>
+
+            <div class="panel tentang-pembuka">
+              <img class="logo-tentang" src="assets/logo/logo-main-8x.png"
+                   data-malam="assets/logo/logo-main-8x.png" data-siang="assets/logo/logo-main-day-8x.png"
+                   alt="Logo STEI-R 26">
+              <div>
+                <p class="teks-isi">Website ini adalah markas <b>Sekretariat STEI-R ITB Angkatan 2026</b>: tempat pengumuman, agenda, tenggat, dan arsip angkatan dikumpulkan supaya semua massa bisa melihatnya.</p>
+                <p class="teks-isi">Logo angkatan menggabungkan tiga unsur: <b>gajah</b> sebagai simbol Ganesha, <b>petir</b> sebagai simbol Zeus yang mewakili fakultas, serta <b>nama fakultas dan tahun angkatan</b>.</p>
+                <p class="tagline tagline-tentang">SEEK. THINK. EXPLORE. INNOVATE. RISE</p>
+              </div>
+            </div>
+
+            <h3 class="judul-kecil">4 PILAR JURUSAN</h3>
+            <div class="daftar-pilar">
+              <div class="panel pilar pilar-ep"><div class="sprite" data-karakter="ep" role="img" aria-label="Karakter EP"></div>
+                <p class="nama-pilar">EP</p><p class="teks-isi">Teknik Tenaga Listrik</p><p class="catatan-kecil">Ikon segitiga petir. Helm proyek &amp; rompi merah.</p></div>
+              <div class="panel pilar pilar-et"><div class="sprite" data-karakter="et" role="img" aria-label="Karakter ET"></div>
+                <p class="nama-pilar">ET</p><p class="teks-isi">Teknik Telekomunikasi</p><p class="catatan-kecil">Ikon menara pemancar. Headset antena biru.</p></div>
+              <div class="panel pilar pilar-el"><div class="sprite" data-karakter="el" role="img" aria-label="Karakter EL"></div>
+                <p class="nama-pilar">EL</p><p class="teks-isi">Teknik Elektro</p><p class="catatan-kecil">Ikon petir. Kacamata, celemek &amp; solder kuning.</p></div>
+              <div class="panel pilar pilar-eb"><div class="sprite" data-karakter="eb" role="img" aria-label="Karakter EB"></div>
+                <p class="nama-pilar">EB</p><p class="teks-isi">Teknik Biomedis</p><p class="catatan-kecil">Ikon hati dengan garis detak. Topi bedah &amp; jas lab hijau.</p></div>
+            </div>
+
+            <div class="dua-kolom">
+              <section>
+                <h3 class="judul-kecil">FILOSOFI WARNA</h3>
+                <div class="panel">
+                  <ul class="daftar-warna">
+                    <li><span class="contoh-warna" style="background:#CF2D2C"></span><span><b>Merah</b>: keberanian &amp; tekad</span></li>
+                    <li><span class="contoh-warna" style="background:#FCE977"></span><span><b>Kuning</b>: representasi warna petir</span></li>
+                    <li><span class="contoh-warna" style="background:#2F8ACC"></span><span><b>Biru</b>: ketenangan, sekaligus warna fakultas</span></li>
+                    <li><span class="contoh-warna" style="background:#3EB05C"></span><span><b>Hijau</b>: warna tambahan untuk EB di versi pixel</span></li>
+                  </ul>
+                </div>
+              </section>
+              <section>
+                <h3 class="judul-kecil">MAKNA TIPOGRAFI</h3>
+                <div class="panel">
+                  <p class="teks-isi">Huruf yang tebal dan kokoh melambangkan <b>fondasi angkatan yang kuat</b> dan <b>solidaritas yang tinggi</b>.</p>
+                  <p class="teks-isi">Di website ini, logo digambar ulang sebagai pixel art 16-bit. <b>Ganesha</b> (gajah biru berzirah emas yang mengangkat petir) memimpin party, ditemani empat gajah jurusan.</p>
+                </div>
+              </section>
+            </div>
+
+            <p class="catatan-kecil kredit-tentang">Logo asli &amp; filosofi: Dena Nathania Calya. Adaptasi pixel &amp; website: Sekretariat STEI-R 26.</p>
+          </section>
+        </div>
+
         <!-- ===================== EDIT MODE: KELOLA BERANDA (js/kelola.js) ===================== -->
         <div id="layar-kelola" hidden>
           <section class="bagian">
@@ -1159,7 +1214,7 @@
         <li class="slot-el"><img src="assets/characters/el/el-avatar-1x.png" alt=""><span>EL</span></li>
         <li class="slot-eb"><img src="assets/characters/eb/eb-avatar-1x.png" alt=""><span>EB</span></li>
       </ul>
-      <p>Logo asli: Dena Nathania Calya · Adaptasi pixel: Sekretariat STEI-R 26</p>
+      <p>Logo asli: Dena Nathania Calya · Adaptasi pixel: Sekretariat STEI-R 26 · <a href="#tentang">Tentang STEI-R 26</a></p>
       <p id="label-pratinjau" class="label-pratinjau" hidden>PRATINJAU · memakai data contoh</p>
     </footer>
   </div>
@@ -1315,6 +1370,7 @@
   <script src="js/notifikasi.js"></script>
   <script src="js/profil.js"></script>
   <script src="js/kelola.js"></script>
+  <script src="js/tentang.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>

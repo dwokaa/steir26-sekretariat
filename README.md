@@ -136,6 +136,10 @@ Jalankan `supabase/modul-arsip.sql` di SQL Editor. File ini membuat tabel `berka
 
 Tombol 🔍 di bar atas (atau Ctrl+K / tombol "/") membuka satu kotak cari untuk semua modul. Guest hanya mencari data publik. Kodenya ada di `js/cari.js`. Sumber data per modul diatur di daftar `SUMBER_CARI`, jadi modul baru cukup ditambah satu entri.
 
+## Halaman Tentang
+
+`/#tentang` (tautan di kaki halaman) adalah halaman publik tanpa login: makna logo, 4 pilar jurusan dengan karakternya, filosofi warna, dan tipografi, diambil dari brosur karya Dena Nathania Calya. Teksnya langsung di `index.html` (cari `layar-tentang`), jadi bisa diubah tanpa database.
+
 ## Kelola beranda (EDIT MODE)
 
 Pengurus yang login melihat tombol **✎ KELOLA** di bagian Party Stats, Event Schedule, dan News Board beranda (atau buka `/#kelola`). Di sana pengumuman, agenda, dan kartu Party Stats bisa ditambah, diubah, dan dihapus (`js/kelola.js`). Tidak perlu SQL tambahan: izin menulis untuk pengurus sudah ada di `policies.sql`, dan setiap perubahan tercatat di Log. Tenggat (Quest Log) diatur di modul Tugas.

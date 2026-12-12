@@ -451,6 +451,7 @@ const INFO_MODUL = {
   log:      { judul: "SYSTEM LOG",   sub: "Log aktivitas", ket: "" },
   admin:    { judul: "PARTY LEADER", sub: "Admin",    ket: "" },
   kelola:   { judul: "EDIT MODE",    sub: "Kelola beranda", ket: "" },
+  tentang:  { judul: "ABOUT",        sub: "Tentang STEI-R 26", ket: "" },
 };
 
 // Modul yang sudah berfungsi punya layar sendiri: nama → [id layar, fungsi pembuka]
@@ -466,6 +467,7 @@ const LAYAR_JADI = {
   log:   ["layar-log",   () => bukaLog()],   // js/admin.js
   admin: ["layar-admin", () => bukaAdmin()], // js/admin.js
   kelola: ["layar-kelola", () => bukaKelola()], // js/kelola.js (pengurus)
+  tentang: ["layar-tentang", () => bukaTentang()], // js/tentang.js (publik)
 };
 
 function bukaLayar(nama) {

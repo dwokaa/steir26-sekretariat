@@ -13,7 +13,11 @@
 - **Pengingat email (T3):** kodenya siap (isian email di PROFIL + Edge Function + jadwal harian 07.07 WIB). Tinggal pendaftaran Resend (PR 3).
 - **Arsip (R1):** file PDF > 50 MB diberi petunjuk ke ilovepdf.com.
 - **EDIT MODE (baru, wajib BRIEF):** setelah login, tombol **✎ KELOLA** di Party Stats / Event Schedule / News Board beranda. Pengumuman, agenda, dan kartu Party Stats sekarang bisa ditambah, diubah, dan dihapus dari website (tanpa SQL baru).
-- Tab modul di HP sekarang turun ke baris baru (tidak ada tab terpotong).
+- Tab modul di HP sekarang turun ke baris baru (tidak ada tab terpotong). Hotbar menu bawah di HP jadi 2 baris × 5, semua menu terlihat tanpa digeser.
+- Keadaan kosong di Absensi, Notulen, dan Arsip sekarang memakai karakter.
+- **Peringatan kehadiran rendah (fitur "nanti"):** kotak merah di atas Absensi kalau ada massa/pengurus di bawah batas % (setelah ≥ 3 sesi); klik → rekap yang rendah saja. Kolom "Peringatan" di Excel.
+- **Riwayat keaktifan (fitur "nanti"):** buka satu anggota → bagian RIWAYAT KEAKTIFAN menampilkan kehadirannya di semua sesi massa.
+- **Halaman Tentang STEI-R 26 (fitur "nanti"):** publik, tautannya di kaki halaman. Isi dari brosur makna logo (tanpa NIM pembuatnya). Teks bisa kamu koreksi sendiri di `index.html` atau minta Claude.
 
 **PR untuk Deo (urut)**
 1. **Pasang 4 migrasi SQL (±3 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi file → **Run** → harus "Success". Urutannya:
@@ -25,12 +29,12 @@
 3. **Pengingat email (opsional, ±10 menit):** ikuti README bagian "Pengingat email": daftar resend.com, isi secret `RESEND_API_KEY` & `EMAIL_PENGIRIM` di Supabase, deploy fungsi `pengingat-email`. Kunci diketik sendiri di Supabase, **jangan** ditempel ke chat. Catatan: tanpa domain sendiri, Resend hanya bisa mengirim ke email pemilik akun Resend.
 4. **Coba UNDUH WORD (±1 menit):** Surat → buka satu surat → UNDUH WORD → buka di Word / Google Docs. Kalau tata letaknya berantakan, kirim ss.
 5. **Isi NIM di PROFIL (±1 menit):** klik avatar → isi NIM → SIMPAN. Minta pengurus lain juga, supaya rekap sesi pengurus lengkap.
-6. **Isi beranda (±3 menit):** klik **✎ KELOLA** → tambah pengumuman & agenda minggu ini → cek beranda.
-7. **Tes RESET PW (±2 menit):** sekarang ada 2 admin (kamu & Than `nathan_aria`): reset password salah satu akun dari menu Admin, lalu coba login.
+6. **Cek halaman Tentang (±2 menit):** buka kaki halaman → "Tentang STEI-R 26". Kalau ada kalimat yang kurang pas (misalnya nama jurusan), tulis koreksinya di sini.
+7. **Isi beranda (±3 menit):** klik **✎ KELOLA** → tambah pengumuman & agenda minggu ini → cek beranda.
+8. **Tes RESET PW (±2 menit):** sekarang ada 2 admin (kamu & Than `nathan_aria`): reset password salah satu akun dari menu Admin, lalu coba login.
 
 **Berikutnya (dikerjakan loop, urut)**
-1. Perapian tampilan HP (hotbar bawah masih digeser ke samping), keadaan kosong pakai karakter, cari bug.
-2. Fitur "nanti" di BRIEF: peringatan kehadiran rendah (Absensi), riwayat keaktifan (Anggota), halaman publik "Tentang STEI-R 26".
+1. Semua fitur BRIEF (wajib + "nanti") sudah ada. Berikutnya: cari bug lebih dalam (alur login pengurus, alur absen dari HP), aksesibilitas (keyboard & pembaca layar), dan kecepatan muat.
 
 **Catatan**
 - ✅ Semua SQL modul (schema, policies, surat, anggota, absensi, tugas, notulen, arsip, notifikasi) sudah terpasang.

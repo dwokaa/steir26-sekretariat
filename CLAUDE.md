@@ -92,7 +92,9 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 - 12 Des 2026 sore: semua jawaban Deo diterapkan (absensi lokasi, anggota sensitif, surat .docx & nomor, pengingat email,
   profil NIM & email).
 - 12 Des 2026: EDIT MODE (#kelola, js/kelola.js): pengurus mengelola pengumuman, agenda, Party Stats. Tab modul di HP
-  sekarang wrap. Berikutnya: hotbar HP, keadaan kosong, cari bug, lalu fitur "nanti" BRIEF.
+  sekarang wrap.
+- 12 Des 2026: hotbar HP grid 5 kolom; keadaan kosong pakai karakter; fitur "nanti" BRIEF SELESAI: peringatan kehadiran
+  rendah (absensi, ≥ 3 sesi), riwayat keaktifan (form anggota), halaman publik #tentang (js/tentang.js). Berikutnya: cari bug.
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.
