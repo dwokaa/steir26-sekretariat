@@ -26,6 +26,7 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ modul-surat.sql, modul-anggota.sql, modul-absensi.sql, modul-tugas.sql: 12 Des pagi
 - ✅ modul-notulen.sql: 12 Des 11:05
 - ⏳ modul-arsip.sql: belum (sudah di-push 12 Des 11:06, commit 33a8e86)
+- ⏳ modul-notifikasi.sql: belum (trigger notifikasi otomatis; lonceng di website menyusul)
 
 ## Stack (jangan diganti tanpa izin Deo)
 - Tampilan: HTML + CSS + JavaScript biasa. Tanpa framework dan tanpa build step.

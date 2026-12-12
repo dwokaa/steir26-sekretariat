@@ -4,17 +4,18 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026, iterasi loop 5
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 6
 
 **Selesai sejak rekap terakhir** (bisa dicoba di website)
 - **Pencarian global** (fitur wajib BRIEF): tombol 🔍 di bar atas, atau tekan **Ctrl+K** / **/**. Satu kotak mencari di tugas, agenda, pengumuman, dan (untuk pengurus) surat, anggota, notulen, arsip. Klik hasil → langsung ke modulnya (surat/anggota/arsip tersaring, notulen & tugas langsung terbuka).
 - 🐞 **Bug diperbaiki:** kotak cari di Arsip tidak berfungsi dan malah mengganggu kotak cari Anggota (id elemen dobel). Sekarang aman.
 - Bar atas di HP dirapikan supaya ikon baru 🔍 tidak mendorong tombol MASUK ke baris kedua.
-- Berikutnya: **notifikasi lonceng** (fitur wajib BRIEF yang belum ada), lalu edit profil/avatar.
+- **Notifikasi lonceng (bagian database) siap:** `supabase/modul-notifikasi.sql` otomatis memberi notifikasi untuk akun baru, akun disetujui, jadi PIC tugas, surat perlu/sudah disetujui, dan izin absensi. Tampilan lonceng di website menyusul iterasi berikutnya.
 
 **PR untuk Deo (urut)**
 1. **Pasang modul Arsip (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-arsip.sql` → **Run** → harus "Success. No rows returned". Sudah diuji Claude di Postgres lokal. (File ini sekarang sudah ada di GitHub.)
-2. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi & "ambil peserta" butuh data ini.
+2. **Pasang notifikasi (±1 menit):** sama seperti PR 1, file `supabase/modul-notifikasi.sql` (sudah diuji Claude di Postgres lokal).
+3. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi & "ambil peserta" butuh data ini.
 3. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
 4. **Coba arsip (±2 menit, setelah PR 1):** Arsip → + UNGGAH BERKAS → pilih 1 PDF + 1 foto → UNGGAH → lalu UNDUH lagi. Kalau gagal, kirim ss.
 5. **(Opsional, hanya kalau N1 = B)** Pasang draf AI otomatis: lihat README bagian "Modul Notulen". Kunci API diketik sendiri di Terminal, **jangan** ditempel ke chat.
