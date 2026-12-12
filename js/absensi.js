@@ -772,8 +772,8 @@ async function kirimAbsen(e) {
     let catatan = hasil.sudah ? "Kamu sudah tercatat sebelumnya." : "";
     if (hasil.valid === false) {
       catatan += (catatan ? " " : "") + (hasil.jarak != null
-        ? `Lokasimu ${hasil.jarak} m dari tempat kegiatan (batas ${hasil.radius} m), jadi ditandai TIDAK VALID. Kalau kamu sudah di lokasi, buka lagi link ini dan coba lagi.`
-        : "Izin lokasi ditolak, jadi kehadiranmu ditandai TIDAK VALID. Aktifkan lokasi lalu coba lagi.");
+        ? `Lokasimu ${hasil.jarak} m dari tempat kegiatan (batas ${hasil.radius} m), jadi ditandai TIDAK VALID. Kalau kamu sudah di lokasi, klik COBA LAGI.`
+        : "Izin lokasi ditolak, jadi kehadiranmu ditandai TIDAK VALID. Izinkan lokasi untuk website ini (ikon gembok di samping alamat), lalu klik COBA LAGI.");
     }
     tampilkanHasilAbsen(hasil.status, hasil.nama, catatan, hasil.valid);
   } catch (err) {
@@ -821,7 +821,17 @@ function tampilkanHasilAbsen(status, nama, catatan, valid) {
   hasil.innerHTML = `
     <p class="hasil-tanda">${valid === false ? "!" : "✔"}</p>
     <p class="hasil-status">${NAMA_STATUS[status].toUpperCase()}${valid === false ? " · TIDAK VALID" : ""}</p>
-    <p class="teks-isi"><b>${aman(nama)}</b><br>${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB${catatan ? "<br>" + aman(catatan) : ""}</p>`;
+    <p class="teks-isi"><b>${aman(nama)}</b><br>${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB${catatan ? "<br>" + aman(catatan) : ""}</p>
+    ${valid === false ? `<button id="absen-ulang" class="tombol tombol-biru" type="button">COBA LAGI</button>` : ""}`;
+}
+
+// Tombol COBA LAGI (hasil TIDAK VALID): tampilkan form absen lagi, NIM tetap terisi.
+// Server mengganti catatan lama kalau percobaan baru VALID.
+function cobaAbsenLagi() {
+  $("absen-hasil").hidden = true;
+  $("form-absen").hidden = false;
+  $("absen-pesan").textContent = "";
+  $("absen-kirim").focus();
 }
 
 
@@ -888,4 +898,5 @@ function pasangAbsensi() {
   // Peserta
   $("form-absen").addEventListener("submit", kirimAbsen);
   $("form-izin").addEventListener("submit", kirimIzin);
+  $("absen-hasil").addEventListener("click", (e) => { if (e.target.id === "absen-ulang") cobaAbsenLagi(); });
 }

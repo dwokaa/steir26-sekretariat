@@ -94,3 +94,4 @@
 /* Pilihan VALID / TIDAK VALID di daftar hadir */
 .pilih-valid.valid-ya    { color: var(--hijau); font-weight: 700; }
 .pilih-valid.valid-tidak { color: var(--merah); font-weight: 700; }
+.hasil-absen .tombol { margin-top: 10px; }
