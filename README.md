@@ -74,11 +74,13 @@ supabase/functions/     Edge Function reset-password (khusus admin)
 
 ## Modul Surat
 
-Setelah langkah di atas, jalankan `supabase/modul-surat.sql` di SQL Editor (sekali saja).
+Setelah langkah di atas, jalankan `supabase/modul-surat.sql`, lalu `supabase/migrasi-surat-nomor.sql` di SQL Editor (sekali saja).
 Isinya tabel surat, template, buku nomor (anti-bentrok), tanda tangan, dan bucket privat `ttd`.
 
+- **Nomor surat:** `NNN/STEI-R/<bulan romawi>/<tahun>`. Bulan & tahun diambil dari hari tombol AMBIL NOMOR ditekan. Urutan lanjut dari arsip (nomor terakhir arsip 023, jadi mulai 024).
+
 - **CETAK / PDF:** membuka jendela cetak browser. Pilih "Simpan sebagai PDF" untuk mendapat file PDF.
-- **UNDUH WORD:** file `.doc` yang bisa dibuka di Word atau Google Docs.
+- **UNDUH WORD:** file `.docx` asli (pustaka `docx` dari CDN). Logo dan gambar tanda tangan menempel di file.
 - **Mail merge:** unggah CSV, lalu tulis `{{nama_kolom}}` di kolom mana pun.
 
 ## Modul Anggota

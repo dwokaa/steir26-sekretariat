@@ -41,7 +41,7 @@ let idSementara = 1000;
 
 const BULAN_ROMAWI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 const PENGIRIM_BAWAAN = "Sekretariat Angkatan STEI-R 2026";
-const ALAMAT_KOP = "Jl. Let. Jen. Purn. Dr. (HC) Mashudi No. 1, Jatinangor, Sumedang 45363";
+const ALAMAT_KOP = "Jl. Ganesa No. 10, Bandung 40132"; // jawaban Deo S5 (12 Des 2026)
 
 // Nilai sebuah elemen form (singkatan)
 const nilai = (id) => $(id).value;
@@ -63,8 +63,9 @@ function tanggalPanjang(tgl) {
 }
 
 // Contoh bentuk nomor sebelum nomor asli diberikan: "…/STEI-R/XII/2026"
-function nomorSementara(tgl) {
-  const d = new Date((tgl || tanggalHariIniWIB()) + "T00:00:00Z");
+// Bulan & tahun nomor = hari tombol AMBIL NOMOR ditekan (jawaban Deo S2), bukan tanggal surat
+function nomorSementara() {
+  const d = new Date(tanggalHariIniWIB() + "T00:00:00Z");
   return `…/STEI-R/${BULAN_ROMAWI[d.getUTCMonth()]}/${d.getUTCFullYear()}`;
 }
 
@@ -327,7 +328,7 @@ function perbaruiTampilanTulis() {
   $("navigasi-merge").hidden = n === 0;
   $("merge-posisi").textContent = `${dataSurat.posisiMerge + 1} / ${n}`;
 
-  $("pratinjau-surat").innerHTML = htmlKertas(s, dataSurat.merge[dataSurat.posisiMerge] || {}, false);
+  $("pratinjau-surat").innerHTML = htmlKertas(s, dataSurat.merge[dataSurat.posisiMerge] || {});
 }
 
 
@@ -341,23 +342,22 @@ function isiPlaceholder(teks, nilaiNilai) {
   });
 }
 
-// Satu halaman surat sebagai HTML.
-// s = objek surat, baris = satu baris CSV (atau {}), untukWord = pakai alamat gambar lengkap
-function htmlKertas(s, baris, untukWord) {
-  const i = s.isi;
-  const dasar = untukWord ? location.origin + location.pathname.replace(/[^/]*$/, "") : "";
-
-  // Nilai placeholder: kolom CSV (huruf kecil) + kolom form
+// Satu halaman surat sebagai HTML (pratinjau & cetak).
+// s = objek surat, baris = satu baris CSV (atau {})
+// Nilai placeholder {{...}} untuk satu penerima: kolom CSV (huruf kecil) + kolom form
+function nilaiPlaceholder(s, baris) {
   const nilaiNilai = {};
   Object.keys(baris).forEach((k) => { nilaiNilai[k.trim().toLowerCase()] = baris[k]; });
-  const kepada = isiPlaceholder(s.kepada, nilaiNilai);
-  nilaiNilai.kepada = nilaiNilai.kepada ?? kepada;
-  nilaiNilai.acara = nilaiNilai.acara ?? i.acara;
-  // Pembantu singkat: isi placeholder, amankan, dan (selain Word) tandai {{...}} yang belum terisi
-  const t = (teks) => {
-    const h = htmlTeks(isiPlaceholder(teks, nilaiNilai));
-    return untukWord ? h : h.replace(/\{\{[^}]+\}\}/g, (m) => `<mark class="k-kosong">${m}</mark>`);
-  };
+  nilaiNilai.kepada = nilaiNilai.kepada ?? isiPlaceholder(s.kepada, nilaiNilai);
+  nilaiNilai.acara = nilaiNilai.acara ?? s.isi.acara;
+  return nilaiNilai;
+}
+
+function htmlKertas(s, baris) {
+  const i = s.isi;
+  const nilaiNilai = nilaiPlaceholder(s, baris);
+  // Pembantu singkat: isi placeholder, amankan, dan tandai {{...}} yang belum terisi
+  const t = (teks) => htmlTeks(isiPlaceholder(teks, nilaiNilai)).replace(/\{\{[^}]+\}\}/g, (m) => `<mark class="k-kosong">${m}</mark>`);
 
   // Blok rincian: baris kosong dilewati
   let rincian = "";
@@ -381,13 +381,13 @@ function htmlKertas(s, baris, untukWord) {
 
   const nomorTampil = s.nomor
     ? aman(s.nomor)
-    : `<span class="k-nomor-sementara">${nomorSementara(s.tanggal)}</span>`;
+    : `<span class="k-nomor-sementara">${nomorSementara()}</span>`;
 
   return `
     <article class="kertas ${masihDraf(s) ? "kertas-draf" : ""}">
       ${masihDraf(s) ? `<div class="k-tanda-air" aria-hidden="true">DRAF</div>` : ""}
       <header class="k-kop">
-        <img class="k-logo" src="${dasar}assets/logo/logo-main-day-8x.png" alt="Logo STEI-R 26" width="122" height="59">
+        <img class="k-logo" src="assets/logo/logo-main-day-8x.png" alt="Logo STEI-R 26" width="122" height="59">
         <div class="k-kop-teks">
           <div class="k-kop-1">INSTITUT TEKNOLOGI BANDUNG</div>
           <div class="k-kop-2">${aman((i.pengirim || PENGIRIM_BAWAAN).toUpperCase())}</div>
@@ -416,10 +416,12 @@ function htmlKertas(s, baris, untukWord) {
 }
 
 // Semua halaman (satu per penerima kalau ada mail merge)
-function semuaHalaman(untukWord) {
+function semuaHalaman() {
   const s = bacaForm();
-  const daftar = dataSurat.merge.length ? dataSurat.merge : [{}];
-  return daftar.map((baris) => htmlKertas(s, baris, untukWord));
+  return daftarPenerima().map((baris) => htmlKertas(s, baris));
+}
+function daftarPenerima() {
+  return dataSurat.merge.length ? dataSurat.merge : [{}];
 }
 
 
@@ -469,8 +471,7 @@ async function ambilNomor() {
   if (MODE_PRATINJAU) {
     // Pratinjau: nomor berikutnya dihitung dari nomor tertinggi yang ada
     const tertinggi = Math.max(0, ...dataSurat.surat.filter((x) => x.arah === "keluar" && x.nomor).map((x) => parseInt(x.nomor, 10)));
-    const d = new Date(s.tanggal + "T00:00:00Z");
-    s.nomor = `${String(tertinggi + 1).padStart(3, "0")}/STEI-R/${BULAN_ROMAWI[d.getUTCMonth()]}/${d.getUTCFullYear()}`;
+    s.nomor = nomorSementara().replace("…", String(tertinggi + 1).padStart(3, "0"));
   } else {
     const { data, error } = await sb.rpc("beri_nomor_surat", { p_surat_id: s.id });
     if (error) { $("pesan-surat").textContent = "Gagal mengambil nomor: " + error.message; Suara.batal(); return; }
@@ -524,41 +525,172 @@ async function hapusSurat(s) {
 // Di jendela cetak, pilih "Simpan sebagai PDF" untuk mendapat file PDF.
 function cetakSurat() {
   Suara.klik();
-  $("area-cetak").innerHTML = semuaHalaman(false).join("");
+  $("area-cetak").innerHTML = semuaHalaman().join("");
   // Tunggu gambar (logo, TTD) termuat dulu supaya ikut tercetak
   const gambar = [...$("area-cetak").querySelectorAll("img")];
   Promise.all(gambar.map((g) => (g.complete ? 1 : new Promise((ok) => { g.onload = g.onerror = ok; }))))
     .then(() => window.print());
 }
 
-// Gaya kertas untuk file Word (Word tidak membaca css/surat.css)
-const GAYA_WORD = `
-  body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.4; }
-  .k-kop { border-bottom: 3px double #000; padding-bottom: 6pt; }
-  .k-kop-1 { font-weight: bold; font-size: 13pt; } .k-kop-2 { font-weight: bold; font-size: 14pt; } .k-kop-3 { font-size: 10pt; }
-  .k-garis { display: none; } .k-tanda-air { color: #C00; font-weight: bold; }
-  table { border-collapse: collapse; } td { vertical-align: top; padding: 0 4pt 0 0; }
-  .k-meta { width: 100%; } .k-kanan { text-align: right; }
-  .k-rincian { margin-left: 36pt; } .k-paragraf { text-align: justify; }
-  .k-ttd { width: 100%; margin-top: 18pt; } .k-ttd td { width: 50%; text-align: center; }
-  .k-ttd-ruang { height: 60pt; } .k-ttd-nama { font-weight: bold; text-decoration: underline; }
-  .k-nomor-sementara { color: #888; }`;
+// ----- WORD .docx ASLI (jawaban Deo S6) -----
+// Memakai pustaka "docx" (±1 MB) dari CDN, dimuat hanya saat tombol ditekan.
+// Logo dan gambar tanda tangan ikut MENEMPEL di dalam file (tidak butuh internet saat dibuka).
 
-function unduhWord() {
+function muatPustakaDocx() {
+  if (window.docx) return Promise.resolve();
+  return new Promise((berhasil, gagal) => {
+    const skrip = document.createElement("script");
+    skrip.src = "https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/index.iife.js";
+    skrip.onload = berhasil;
+    skrip.onerror = () => gagal(new Error("Gagal memuat pembuat Word. Cek internet."));
+    document.head.appendChild(skrip);
+  });
+}
+
+// Ambil gambar lalu ubah ke PNG lewat canvas (semua jenis gambar jadi bisa ditempel di Word).
+// Hasil: { data: Uint8Array, lebar, tinggi } atau null kalau gagal.
+async function gambarUntukWord(url) {
+  try {
+    const respons = await fetch(url);
+    if (!respons.ok) return null;
+    const alamatLokal = URL.createObjectURL(await respons.blob());
+    const img = new Image();
+    await new Promise((ok, gagal) => { img.onload = ok; img.onerror = gagal; img.src = alamatLokal; });
+    const kanvas = document.createElement("canvas");
+    kanvas.width = img.naturalWidth;
+    kanvas.height = img.naturalHeight;
+    kanvas.getContext("2d").drawImage(img, 0, 0);
+    URL.revokeObjectURL(alamatLokal);
+    const png = await new Promise((ok) => kanvas.toBlob(ok, "image/png"));
+    return { data: new Uint8Array(await png.arrayBuffer()), lebar: img.naturalWidth, tinggi: img.naturalHeight };
+  } catch {
+    return null;
+  }
+}
+
+// Satu halaman surat sebagai isi dokumen Word (daftar Paragraph/Table)
+function halamanWord(s, baris, gambar) {
+  const D = window.docx;
+  const i = s.isi;
+  const nilaiNilai = nilaiPlaceholder(s, baris);
+  const isi = (teks) => isiPlaceholder(teks || "", nilaiNilai);
+  const TANPA_GARIS = D.TableBorders.NONE;
+  // Tabel dengan lebar kolom tetap (satuan dxa: 1 cm ≈ 567). Lebar teks A4 dengan margin 2,5 cm = 9072.
+  const tabel = (lebarKolom, baris) => new D.Table({
+    columnWidths: lebarKolom, layout: D.TableLayoutType.FIXED, borders: TANPA_GARIS,
+    width: { size: lebarKolom.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, rows: baris,
+  });
+  const lebar = (dxa) => ({ width: { size: dxa, type: D.WidthType.DXA } });
+
+  // Teks (boleh berisi baris baru) → potongan TextRun
+  const potong = (teks, gaya = {}) => String(teks).split("\n").map((bagian, n) => new D.TextRun({ text: bagian, break: n ? 1 : 0, ...gaya }));
+  const paragraf = (teks, opsi = {}, gaya = {}) => new D.Paragraph({ children: potong(teks, gaya), spacing: { after: 120 }, ...opsi });
+  const sel = (anak, opsi = {}) => new D.TableCell({ children: anak, borders: TANPA_GARIS, ...opsi });
+  // Gambar dengan tinggi tertentu (lebar mengikuti perbandingan aslinya)
+  const gambarRun = (g, tinggi) => new D.ImageRun({ type: "png", data: g.data, transformation: { width: Math.round((g.lebar / g.tinggi) * tinggi), height: tinggi } });
+
+  const hasil = [];
+  if (masihDraf(s)) hasil.push(paragraf("DRAF", { alignment: D.AlignmentType.CENTER }, { bold: true, color: "CC0000", size: 28 }));
+
+  // Kop: logo kiri, tulisan tengah, garis ganda di bawah
+  hasil.push(tabel([2000, 7072], [new D.TableRow({ children: [
+      sel([new D.Paragraph({ children: gambar.logo ? [gambarRun(gambar.logo, 59)] : [] })], { ...lebar(2000), verticalAlign: D.VerticalAlignTable.CENTER }),
+      sel([
+        new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: potong("INSTITUT TEKNOLOGI BANDUNG", { bold: true, size: 26 }) }),
+        new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: potong((i.pengirim || PENGIRIM_BAWAAN).toUpperCase(), { bold: true, size: 28 }) }),
+        new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: potong(ALAMAT_KOP, { size: 20 }) }),
+      ], { ...lebar(7072), verticalAlign: D.VerticalAlignTable.CENTER }),
+  ] })]));
+  // Garis ganda di bawah kop
+  hasil.push(new D.Paragraph({ children: [new D.TextRun(" ")], border: { bottom: { style: D.BorderStyle.DOUBLE, size: 6, color: "000000", space: 1 } }, spacing: { after: 240 } }));
+
+  // Nomor, lampiran, hal (tanggal di kanan)
+  const barisMeta = (label, nilai, kanan = "", tebal = false) => new D.TableRow({ children: [
+    sel([new D.Paragraph(label)], lebar(1300)),
+    sel([new D.Paragraph(":")], lebar(250)),
+    sel([new D.Paragraph({ children: potong(nilai, { bold: tebal, color: nilai.startsWith("…") ? "888888" : undefined }) })], lebar(3922)),
+    sel([new D.Paragraph({ alignment: D.AlignmentType.RIGHT, children: potong(kanan) })], lebar(3600)),
+  ] });
+  hasil.push(tabel([1300, 250, 3922, 3600], [
+    barisMeta("Nomor", s.nomor || nomorSementara(), `${i.tempat || "Jatinangor"}, ${tanggalPanjang(s.tanggal)}`),
+    barisMeta("Lampiran", i.lampiran ? isi(i.lampiran) : "–"),
+    barisMeta("Hal", isi(s.perihal) || "(hal)", "", true),
+  ]));
+
+  // Kepada
+  hasil.push(new D.Paragraph({ spacing: { before: 240, after: 240 }, children: [
+    ...potong("Kepada Yth."), ...potong(isi(s.kepada) || "(tujuan)", { bold: true, break: 1 }), ...potong(isi(i.alamat || "di Tempat"), { break: 1 }),
+  ] }));
+
+  const rata = { alignment: D.AlignmentType.JUSTIFIED };
+  hasil.push(paragraf(isi(i.pembuka)));
+  if (i.isi) hasil.push(paragraf(isi(i.isi), rata));
+  if (i.pakai_rincian) {
+    const r = i.rincian || {};
+    const barisR = [["Hari/Tanggal", r.hari], ["Waktu", r.waktu], ["Tempat", r.lokasi], ["Peserta", r.peserta]]
+      .filter(([, v]) => v && v.trim())
+      .map(([k, v]) => new D.TableRow({ children: [
+        sel([new D.Paragraph("")], lebar(720)), sel([new D.Paragraph(k)], lebar(1800)),
+        sel([new D.Paragraph(":")], lebar(250)), sel([new D.Paragraph({ children: potong(isi(v)) })], lebar(6302)),
+      ] }));
+    if (barisR.length) { hasil.push(tabel([720, 1800, 250, 6302], barisR)); hasil.push(new D.Paragraph("")); }
+  }
+  if (i.kontak) hasil.push(paragraf(`Informasi lebih lanjut dapat menghubungi narahubung: ${isi(i.kontak)}.`, rata));
+  if (i.penutup) hasil.push(paragraf(isi(i.penutup), rata));
+
+  // Tanda tangan kiri & kanan (gambar TTD menempel kalau ada)
+  const kolomTtd = (x) => {
+    if (!x || (!x.nama && !x.jabatan)) return sel([new D.Paragraph("")], lebar(4536));
+    const g = x.id ? gambar.ttd[x.id] : null;
+    return sel([
+      new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: potong(isi(x.jabatan)) }),
+      new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { before: g ? 60 : 900 }, children: g ? [gambarRun(g, 70)] : [] }),
+      new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: potong(isi(x.nama) || "(nama)", { bold: true, underline: {} }) }),
+    ], lebar(4536));
+  };
+  hasil.push(new D.Paragraph({ spacing: { after: 240 } }));
+  hasil.push(tabel([4536, 4536], [new D.TableRow({ children: [kolomTtd(i.ttd?.kiri), kolomTtd(i.ttd?.kanan)] })]));
+  return hasil;
+}
+
+async function unduhWord() {
   Suara.klik();
   const s = bacaForm();
-  const halaman = semuaHalaman(true).join(`<br clear="all" style="page-break-before:always">`);
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-    <head><meta charset="utf-8"><title>${aman(s.perihal)}</title><style>${GAYA_WORD}</style></head>
-    <body>${halaman}</body></html>`;
-  // "﻿" = penanda UTF-8 supaya huruf seperti "–" terbaca benar di Word
-  const berkas = new Blob(["﻿", html], { type: "application/msword" });
-  const tautan = document.createElement("a");
-  tautan.href = URL.createObjectURL(berkas);
-  tautan.download = `Surat ${(s.nomor || "DRAF " + s.perihal).replace(/[\\/:*?"<>|]/g, "-")}.doc`;
-  tautan.click();
-  setTimeout(() => URL.revokeObjectURL(tautan.href), 2000);
-  kabar("FILE WORD DIUNDUH");
+  const tombol = $("surat-word");
+  tombol.disabled = true;
+  kabar("MEMBUAT WORD...");
+  try {
+    await muatPustakaDocx();
+    // Kumpulkan gambar: logo + tanda tangan yang dipakai surat ini
+    const gambar = { logo: await gambarUntukWord("assets/logo/logo-main-day-8x.png"), ttd: {} };
+    for (const x of [s.isi.ttd?.kiri, s.isi.ttd?.kanan]) {
+      if (x?.id && dataSurat.urlTtd[x.id]) gambar.ttd[x.id] = await gambarUntukWord(dataSurat.urlTtd[x.id]);
+    }
+    const D = window.docx;
+    const dokumen = new D.Document({
+      creator: PENGIRIM_BAWAAN,
+      title: s.perihal || "Surat",
+      styles: { default: { document: { run: { font: "Times New Roman", size: 24 } } } }, // 12 pt
+      // Satu bagian (halaman baru) per penerima mail merge, kertas A4, margin 2,5 cm
+      sections: daftarPenerima().map((baris) => ({
+        properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1417, right: 1417 } } },
+        children: halamanWord(s, baris, gambar),
+      })),
+    });
+    const berkas = await D.Packer.toBlob(dokumen);
+    const tautan = document.createElement("a");
+    tautan.href = URL.createObjectURL(berkas);
+    tautan.download = `Surat ${(s.nomor || "DRAF " + s.perihal).replace(/[\\/:*?"<>|]/g, "-")}.docx`;
+    tautan.click();
+    setTimeout(() => URL.revokeObjectURL(tautan.href), 2000);
+    kabar("FILE WORD DIUNDUH");
+  } catch (err) {
+    console.error("Word:", err);
+    $("pesan-surat").textContent = "Gagal membuat file Word: " + err.message;
+    Suara.batal();
+  } finally {
+    tombol.disabled = false;
+  }
 }
 
 
