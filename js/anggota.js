@@ -316,6 +316,48 @@ function bukaFormAnggota(anggota) {
   $("anggota-verifikasi").hidden = !anggota || anggota.terverifikasi;
   form.scrollIntoView({ behavior: KURANGI_GERAK ? "auto" : "smooth", block: "start" });
   $("ag-nama").focus({ preventScroll: true });
+  $("fs-riwayat").hidden = !anggota;
+  if (anggota) tampilkanRiwayat(anggota.nim);
+}
+
+// ---------- RIWAYAT KEAKTIFAN ----------
+// Kehadiran satu anggota di semua sesi absensi MASSA yang sudah dimulai, terbaru di atas.
+// Memakai NAMA_STATUS, WARNA_STATUS, keadaanSesi dari js/absensi.js.
+async function tampilkanRiwayat(nim) {
+  const wadah = $("riwayat-anggota");
+  wadah.innerHTML = `<p class="catatan-kecil">Memuat riwayat...</p>`;
+  let sesi, hadir;
+  if (MODE_PRATINJAU) {
+    sesi = DATA_CONTOH.sesi_absen;
+    hadir = DATA_CONTOH.kehadiran.filter((h) => h.nim === nim);
+  } else {
+    const a = await sb.from("sesi_absen").select("id, judul, untuk, mulai, selesai").eq("untuk", "massa").order("mulai", { ascending: false });
+    const b = await sb.from("kehadiran").select("sesi_id, status, valid").eq("nim", nim);
+    if (a.error || b.error) { wadah.innerHTML = `<p class="catatan-kecil">Riwayat belum bisa dimuat (modul Absensi belum dipasang?).</p>`; return; }
+    sesi = a.data;
+    hadir = b.data;
+  }
+  // Sesi yang belum dimulai tidak dihitung
+  sesi = sesi.filter((s) => s.untuk === "massa" && keadaanSesi(s) !== "belum").sort((x, y) => y.mulai.localeCompare(x.mulai));
+  if (dataAnggota.aktif?.nim !== nim) return; // form sudah pindah ke anggota lain
+  if (!sesi.length) { wadah.innerHTML = `<p class="catatan-kecil">Belum ada sesi absensi massa.</p>`; return; }
+
+  // Status per sesi: tidak ada catatan = Tanpa Keterangan; hadir tapi TIDAK VALID ditandai
+  const baris = sesi.map((s) => {
+    const h = hadir.find((x) => x.sesi_id === s.id);
+    return { s, status: h ? h.status : "alpa", tidakValid: h?.valid === false && h.status !== "izin" };
+  });
+  const jumlahHadir = baris.filter((b) => ["hadir", "terlambat"].includes(b.status) && !b.tidakValid).length;
+  const persen = Math.round((jumlahHadir / sesi.length) * 100);
+  const tanggal = (iso) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
+  wadah.innerHTML = `
+    <p class="teks-isi">Hadir <b>${jumlahHadir}</b> dari <b>${sesi.length}</b> sesi massa
+      <span class="batang-persen"><span style="width:${persen}%"></span></span> <b>${persen}%</b></p>
+    <ul class="daftar-riwayat">${baris.slice(0, 12).map((b) => `
+      <li><span class="tgl-riwayat">${tanggal(b.s.mulai)}</span> <span>${aman(b.s.judul)}</span>
+        <span class="lencana ${b.tidakValid ? "lencana-merah" : WARNA_STATUS[b.status]}">${NAMA_STATUS[b.status].toUpperCase()}${b.tidakValid ? " · TIDAK VALID" : ""}</span></li>`).join("")}
+    </ul>
+    ${baris.length > 12 ? `<p class="catatan-kecil">+${baris.length - 12} sesi lebih lama. Lihat lengkapnya di Absensi → REKAP.</p>` : ""}`;
 }
 
 function tutupFormAnggota() {
