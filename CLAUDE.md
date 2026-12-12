@@ -66,6 +66,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 12 Des 2026: WEBSITE LIVE di https://steir26-sekretariat.vercel.app (Vercel, auto-deploy dari branch main). Supabase ref rrhhtuvxtygpnwnkpqno. schema.sql, policies.sql, modul-surat.sql, dan Edge Function reset-password sudah terpasang (dikerjakan Claude chat). Sisa langkah Deo: daftar akun 'deo' lalu SQL jadikan admin.
 - 11 Des 2026 (Review 3): Website TIDAK boleh terpotong/berbentuk kotak sempit di tengah. Pakai lebar penuh
   layar (tanpa max-width 1240 yang menyisakan sisi kosong), tidak ada elemen yang terpotong di laptop maupun HP.
 - 11 Des 2026 (Review 3): HAPUS pola/pemandangan latar (tile bintang/sirkuit di body). Latar polos:

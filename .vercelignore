@@ -1,0 +1,11 @@
+# File yang TIDAK ikut tayang di website (tetap ada di repo GitHub).
+# Website hanya butuh: index.html, css/, js/, assets/
+CLAUDE.md
+BRIEF.md
+README.md
+PERTANYAAN-UNTUK-DEO.md
+MULAI-DI-CLAUDE-CODE.md
+supabase/
+referensi/
+.claude/
+.github/

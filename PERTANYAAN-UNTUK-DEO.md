@@ -8,13 +8,8 @@ Terakhir diperbarui: 12 Des 2026
 
 Total sekitar **10 menit**. Password selalu kamu ketik sendiri. Jangan tempel password atau kunci rahasia ke chat.
 
-**a. Deploy ke Vercel (±5 menit)**
-Buka vercel.com/new, lalu:
-1. **Continue with GitHub** → **Install** → pilih **Only select repositories** → `steir26-sekretariat` → **Install**.
-2. Klik **Import** di samping `steir26-sekretariat`.
-3. Project Name: `steir26-sekretariat` (atau `steir26` kalau mau alamat lebih pendek dan masih tersedia).
-4. Framework Preset: **Other**. Build Command dan Output Directory dibiarkan kosong. Klik **Deploy**.
-5. Kirim link `.vercel.app`-nya ke Claude Code. Claude akan mengecek website live-nya.
+**a. Deploy ke Vercel ✅ SELESAI (12 Des)**
+Website live: https://steir26-sekretariat.vercel.app (dicek Claude chat: data Supabase termuat, tanpa error console).
 
 **b. Daftar akun pertama (±1 menit)**
 Buka website live → **MASUK** → tab **DAFTAR** → username `deo`, nama tampilan bebas, pilih avatar, password minimal 8 karakter → **DAFTAR**.
@@ -28,10 +23,8 @@ update public.profiles set role = 'admin' where username = 'deo';
 ```
 Setelah itu refresh website. Statusmu jadi admin.
 
-**d. Pasang modul Surat (±1 menit)**
-Supabase → **SQL Editor** → **New query** → tempel **seluruh** isi file `supabase/modul-surat.sql` → **Run**.
-Harus muncul "Success. No rows returned". Kalau ada error, kirim ss ke Claude.
-Setelah itu menu **Surat** di website bisa dipakai, dengan 5 template awal.
+**d. Pasang modul Surat ✅ SELESAI (12 Des)**
+modul-surat.sql sudah dijalankan Claude chat (cek: 5 template, bucket ttd, 37 policy).
 
 **e. Password database Supabase (0 menit)**
 Kalau belum tersimpan di password manager, tidak apa-apa. Bisa di-reset kapan saja di **Project Settings → Database → Reset database password**. Website tidak memakai password ini.
