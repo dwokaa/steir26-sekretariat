@@ -4,23 +4,23 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026, iterasi loop 2
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 3
 
 **Selesai sejak rekap terakhir** (bisa dicoba di website)
-- Menu **Tugas** (QUEST BOARD): tampilan DAFTAR, **KANBAN** (seret kartu atau tombol ◀ ▶), **KALENDER**, dan **TEMPLATE CHECKLIST** (alur birokrasi: Peminjaman Ruang, Izin Kegiatan, Proposal Dana, Rapat Angkatan). Aktif penuh setelah PR 2.
-- Tugas = Quest Log beranda (data sama). Tugas bisa ditandai **INTERNAL**, sehingga tidak tampil untuk guest.
-- **Pengingat**: angka merah di menu Tugas, panel pengingat, dan dialog sekali sehari untuk tugas yang PIC-nya kamu dan tenggatnya ≤ 1 hari.
-- Menu **Kalender** (WORLD MAP) sekarang berfungsi untuk semua orang: tenggat + agenda dalam satu bulan.
-- **Angka di font pixel** sekarang pakai Silkscreen. Sebelumnya "12 Desember 2026" terbaca "18 Desember 2086" dan "LV 26" terbaca "LV 86". Lihat pertanyaan **V1**.
+- Menu **Notulen** (SAVE FILE): template lengkap (info rapat, peserta, agenda, pembahasan, keputusan, action item, catatan), pencarian isi notulen, tombol **SALIN UNTUK WA** (format tebal/miring WhatsApp). Khusus pengurus. Aktif setelah PR 3.
+- **AMBIL PESERTA**: pilih sesi absensi → daftar hadir & izin terisi otomatis (nama dari data anggota).
+- **Action item → tugas**: tombol "→ TUGAS" membuat tugas di modul Tugas (internal, kategori Notulen).
+- **Draf dengan AI**: tempel transkrip rapat → agenda, pembahasan, keputusan, action item terisi. Ada 2 cara: (a) otomatis lewat Edge Function `draf-notulen` (butuh kunci API Anthropic, berbayar, lihat **N1**), atau (b) **gratis**: tombol SALIN PROMPT → tempel di claude.ai → tempel jawabannya kembali.
 
 **PR untuk Deo (urut)**
 1. **Pasang modul Absensi (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-absensi.sql` → **Run** → harus "Success. No rows returned".
-2. **Pasang modul Tugas (±1 menit):** sama, dengan file `supabase/modul-tugas.sql`. Urutan 1 dan 2 bebas. Keduanya sudah diuji Claude di Postgres lokal.
-3. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi butuh data ini.
-4. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
-5. **(Opsional)** Bagikan **https://steir26-sekretariat.vercel.app/#isi-data** ke massa yang belum mengisi data.
-6. **Tes RESET PW:** tunggu ada akun kedua, lalu reset password akun itu dari menu Admin.
-7. **Jawab pertanyaan** di bawah kapan saja. Paling penting: **V1** (font angka), **S1** (nomor surat terakhir), **U1** (admin kedua), **T1** (alur birokrasi asli).
+2. **Pasang modul Tugas (±1 menit):** sama, file `supabase/modul-tugas.sql`.
+3. **Pasang modul Notulen (±1 menit):** sama, file `supabase/modul-notulen.sql`. Urutan 1–3 bebas; semuanya sudah diuji Claude di Postgres lokal.
+4. **Impor data massa (±3 menit)** kalau belum: website → **Anggota** → tab **IMPOR** → pilih `DATA MASSA STEI-R 2026 - Form Responses 1.csv` → **IMPOR SEKARANG**. Absensi & "ambil peserta" butuh data ini.
+5. **Coba absensi (±3 menit):** Absensi → + SESI BARU (jam sekarang) → scan QR pakai HP → ketik NIM-mu. Kalau gagal, kirim ss.
+6. **(Opsional, hanya kalau N1 = B)** Pasang draf AI otomatis: lihat README bagian "Modul Notulen". Kunci API diketik sendiri di Terminal, **jangan** ditempel ke chat.
+7. **Tes RESET PW:** tunggu ada akun kedua, lalu reset password akun itu dari menu Admin.
+8. **Jawab pertanyaan** di bawah kapan saja. Paling penting: **V1** (font angka), **N1** (AI berbayar atau gratis), **S1** (nomor surat terakhir), **U1** (admin kedua), **T1** (alur birokrasi asli).
 
 **Catatan**
 - ✅ Sudah selesai: Vercel live, akun admin `dwdeo.oka`, modul-surat.sql terpasang (5 template, bucket ttd, 37 policy).
@@ -31,6 +31,18 @@
 - **U1. Admin kedua:** siapa? Sebaiknya ada, supaya ada yang bisa mereset password admin lain.
 - **V1. Font angka.** Di Pixelify Sans ukuran kecil, angka 2 mirip 8 dan 5 mirip S (tanggal & NIM salah baca). Sekarang angka 0–9 di seluruh website pakai Silkscreen (font pixel lain, lebih jelas tapi lebih lebar).
   - A. Pakai Silkscreen untuk semua angka ⭐ (sekarang begini)  B. Silkscreen hanya untuk angka kecil; angka besar Party Stats tetap Pixelify  C. Kembali ke Pixelify semua
+
+---
+
+## ❓ Pertanyaan modul Notulen
+
+**N1. Draf AI otomatis (berbayar) atau cara gratis saja?**
+Draf otomatis memakai API Claude (model Claude Opus 5.5). Perkiraan biaya: ±Rp1.000–2.000 per rapat 1 jam (bayar per pemakaian di console.anthropic.com, isi saldo minimal sekitar $5). Anggaran BRIEF saat ini Rp0.
+- A. Cara gratis saja dulu (SALIN PROMPT → claude.ai → tempel jawaban) ⭐ (sekarang otomatis begini selama kunci belum dipasang)
+- B. Pasang yang otomatis (pakai uang kas), atau pakai model lebih murah (Claude Haiku 5.5, ±50x lebih murah, hasil sedikit kurang rapi)
+
+**N2. Rekaman suara.** Claude membaca teks, bukan audio. Untuk rekaman, ubah dulu ke teks (fitur transkrip Zoom/Google Meet, atau aplikasi perekam HP yang punya transkrip).
+- A. Cukup begitu ⭐  B. Perlu fitur unggah audio di website (butuh layanan transkripsi berbayar)
 
 ---
 

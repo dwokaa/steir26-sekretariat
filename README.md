@@ -39,6 +39,7 @@ js/admin.js             panel admin + halaman log
 js/anggota.js           modul Anggota (Party Roster) + form isi data
 js/absensi.js           modul Absensi (Check-in) + halaman absen peserta
 js/tugas.js             modul Tugas (Quest Board) + Kalender (World Map)
+js/notulen.js           modul Notulen (Save File) + draf AI
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -102,6 +103,18 @@ Jalankan `supabase/modul-tugas.sql` di SQL Editor. File ini menambah kolom ke ta
 - Tampilan: DAFTAR, KANBAN, KALENDER, dan TEMPLATE CHECKLIST.
 - Pengingat ada di website: angka di menu Tugas, panel di atas daftar, dan dialog sekali sehari untuk PIC.
 - Menu **Kalender** menggabungkan tenggat dan agenda, dan terbuka untuk semua orang.
+
+## Modul Notulen
+
+Jalankan `supabase/modul-notulen.sql` di SQL Editor. Notulen hanya bisa dibaca pengurus.
+
+- Template lengkap, pencarian, SALIN UNTUK WA, peserta otomatis dari sesi absensi, action item → tugas.
+- **Draf AI (opsional, berbayar):** Edge Function `draf-notulen`. Pasang sekali dari Terminal di folder proyek:
+  ```
+  supabase secrets set ANTHROPIC_API_KEY=<kunci dari console.anthropic.com>   # ketik sendiri, jangan di-commit
+  supabase functions deploy draf-notulen
+  ```
+  Tanpa langkah ini, tombol AI memberi tahu "AI belum dipasang" dan cara gratis (SALIN PROMPT → claude.ai) tetap bisa dipakai.
 
 ## Deploy ke Vercel
 

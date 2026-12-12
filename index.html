@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/anggota.css">
   <link rel="stylesheet" href="css/absensi.css">
   <link rel="stylesheet" href="css/tugas.css">
+  <link rel="stylesheet" href="css/notulen.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -863,6 +864,103 @@
           </section>
         </div>
 
+        <!-- ===================== NOTULEN / SAVE FILE (js/notulen.js, khusus pengurus) ===================== -->
+        <div id="layar-notulen" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">SAVE FILE <small>Notulen rapat: template, peserta dari absensi, action item jadi tugas</small></h2>
+
+            <div id="notulen-terkunci" class="panel layar-segera" hidden>
+              <div id="sprite-notulen-kunci" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">KHUSUS PENGURUS</p>
+                <p class="teks-isi">Notulen rapat hanya bisa dibaca pengurus. Silakan masuk dengan akun pengurus.</p>
+                <div class="aksi-surat"><button id="notulen-tombol-masuk" class="tombol tombol-biru" type="button">MASUK</button></div>
+              </div>
+            </div>
+
+            <div id="notulen-isi" hidden>
+              <p id="notulen-belum" class="panel teks-isi" hidden>⚠ Tabel notulen belum dipasang di database. Jalankan <code>supabase/modul-notulen.sql</code> di Supabase.</p>
+
+              <div id="alat-notulen" class="panel alat-agenda">
+                <label class="kolom cari-surat">Cari <input id="n-cari" type="search" placeholder="judul, isi pembahasan, keputusan, PIC..."></label>
+                <button id="notulen-baru" class="tombol tombol-hijau" type="button">+ NOTULEN BARU</button>
+              </div>
+
+              <!-- Form notulen (template lengkap) -->
+              <form id="form-notulen" class="panel form-surat" hidden novalidate>
+                <p id="judul-form-notulen" class="judul-segera">NOTULEN BARU</p>
+
+                <fieldset>
+                  <legend>INFO RAPAT</legend>
+                  <div class="grid-isian">
+                    <label class="kolom">Judul rapat * <input id="nt-judul" maxlength="150" placeholder="Rapat Pleno Angkatan #3"></label>
+                    <label class="kolom">Tanggal * <input id="nt-tanggal" type="date"></label>
+                    <label class="kolom">Mulai <input id="nt-mulai" type="time"></label>
+                    <label class="kolom">Selesai <input id="nt-selesai" type="time"></label>
+                    <label class="kolom">Tempat <input id="nt-tempat" placeholder="GKU 1 / Zoom"></label>
+                    <label class="kolom">Pemimpin rapat <input id="nt-pimpinan" list="daftar-pic"></label>
+                    <label class="kolom">Notulis <input id="nt-notulis" list="daftar-pic"></label>
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend>PESERTA</legend>
+                  <div class="tambah-checklist">
+                    <select id="nt-sesi" aria-label="Sesi absensi"><option value="">— ambil dari sesi absensi —</option></select>
+                    <button id="nt-ambil-peserta" class="tombol tombol-kecil tombol-biru" type="button">AMBIL PESERTA</button>
+                  </div>
+                  <div class="grid-dua">
+                    <label class="kolom">Hadir (satu nama per baris) <textarea id="nt-peserta" rows="6"></textarea></label>
+                    <label class="kolom">Tidak hadir / izin <textarea id="nt-tidak-hadir" rows="6"></textarea></label>
+                  </div>
+                </fieldset>
+
+                <!-- Draf dengan AI dari transkrip -->
+                <details id="nt-ai" class="kotak-ai">
+                  <summary>✨ DRAF DENGAN AI (dari transkrip rapat)</summary>
+                  <p class="teks-isi">Tempel transkrip rapat (misalnya dari fitur transkrip Zoom/Google Meet, atau rekaman yang sudah diubah jadi teks). AI mengisi agenda, pembahasan, keputusan, dan action item. <b>Periksa lagi sebelum menyimpan.</b></p>
+                  <label class="kolom">Transkrip <textarea id="nt-transkrip" rows="7" placeholder="Tempel transkrip di sini..."></textarea></label>
+                  <div class="aksi-surat">
+                    <button id="nt-draf-ai" class="tombol tombol-hijau" type="button">BUAT DRAF DENGAN AI</button>
+                    <button id="nt-salin-prompt" class="tombol" type="button">SALIN PROMPT (claude.ai)</button>
+                  </div>
+                  <div id="nt-cara-gratis" hidden>
+                    <p class="teks-isi">Cara gratis: prompt + transkrip sudah disalin. Buka <b>claude.ai</b>, tempel, kirim, lalu salin jawabannya (teks JSON) ke kotak di bawah.</p>
+                    <label class="kolom">Jawaban dari claude.ai <textarea id="nt-jawaban" rows="5" placeholder='{"agenda": [...], ...}'></textarea></label>
+                    <div class="aksi-surat"><button id="nt-pakai-jawaban" class="tombol tombol-biru" type="button">PAKAI JAWABAN</button></div>
+                  </div>
+                  <p id="pesan-ai" class="pesan-error" role="status"></p>
+                </details>
+
+                <fieldset>
+                  <legend>ISI RAPAT</legend>
+                  <label class="kolom">Agenda (satu per baris) <textarea id="nt-agenda" rows="4"></textarea></label>
+                  <label class="kolom">Pembahasan <textarea id="nt-pembahasan" rows="9"></textarea></label>
+                  <label class="kolom">Keputusan (satu per baris) <textarea id="nt-keputusan" rows="4"></textarea></label>
+                </fieldset>
+
+                <fieldset>
+                  <legend>ACTION ITEM</legend>
+                  <div id="nt-action" class="daftar-action"></div>
+                  <button id="nt-tambah-action" class="tombol tombol-kecil" type="button">+ ACTION ITEM</button>
+                </fieldset>
+
+                <label class="kolom">Catatan lain <textarea id="nt-catatan" rows="3"></textarea></label>
+
+                <p id="pesan-notulen" class="pesan-error" role="alert"></p>
+                <div class="aksi-surat">
+                  <button id="notulen-batal" class="tombol" type="button">TUTUP</button>
+                  <button id="notulen-hapus" class="tombol tombol-merah" type="button">HAPUS</button>
+                  <button id="notulen-salin-wa" class="tombol tombol-biru" type="button">SALIN UNTUK WA</button>
+                  <button id="notulen-simpan" class="tombol tombol-hijau" type="submit">SIMPAN</button>
+                </div>
+              </form>
+
+              <div id="daftar-notulen" class="grid-notulen"></div>
+            </div>
+          </section>
+        </div>
+
         <!-- ===================== KALENDER / WORLD MAP (js/tugas.js, terbuka untuk semua) ===================== -->
         <div id="layar-kalender" hidden>
           <section class="bagian">
@@ -896,6 +994,7 @@
                     <option value="tanda_tangan">Tanda tangan</option>
                     <option value="sesi_absen">Sesi absen</option>
                     <option value="template_checklist">Template checklist</option>
+                    <option value="notulen">Notulen</option>
                     <option value="anggota">Anggota</option>
                     <option value="anggota_sensitif">Anggota (sensitif)</option>
                     <option value="profiles">Akun</option>
@@ -1054,6 +1153,7 @@
   <script src="js/anggota.js"></script>
   <script src="js/absensi.js"></script>
   <script src="js/tugas.js"></script>
+  <script src="js/notulen.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>

@@ -1,0 +1,51 @@
+/* ============================================================
+   notulen.css — Modul Notulen (SAVE FILE)
+   ============================================================ */
+
+/* Dua kolom (Hadir | Tidak hadir), jadi satu kolom di HP */
+.grid-dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+
+/* ---------- Daftar notulen (kartu) ---------- */
+.grid-notulen { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.kartu-notulen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: var(--teks);
+  cursor: pointer;
+}
+.kartu-notulen:hover, .kartu-notulen:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.tanggal-notulen { font: 700 14px "Angka Pixel", "Pixelify Sans", monospace; letter-spacing: 1px; color: var(--teks-redup); }
+.judul-notulen { font-size: 17px; color: var(--judul); }
+.meta-notulen { font-size: 15px; color: var(--teks-redup); }
+.cuplikan-notulen { overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Panel draf AI ---------- */
+.kotak-ai { margin: 0 0 16px; padding: 10px 14px; border: 3px dashed var(--emas); }
+.kotak-ai summary { font: 700 16px "Pixelify Sans", monospace; letter-spacing: 1px; color: var(--judul); cursor: pointer; }
+.kotak-ai[open] summary { margin-bottom: 10px; }
+
+/* ---------- Action item ---------- */
+.daftar-action { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.baris-action { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1.2fr) 160px auto auto; gap: 8px; align-items: center; }
+.baris-action input {
+  min-width: 0;
+  padding: 8px 10px;
+  font: 16px "Plus Jakarta Sans", sans-serif;
+  color: var(--teks);
+  background: var(--latar);
+  border: 3px solid var(--tinta);
+}
+.lencana-tugas-jadi { padding: 4px 8px; font: 700 13px "Angka Pixel", "Pixelify Sans", monospace; color: var(--tinta); white-space: nowrap; background: var(--hijau); }
+
+/* ---------- Layar sempit ---------- */
+@media (max-width: 820px) {
+  .grid-dua { grid-template-columns: minmax(0, 1fr); }
+  .grid-notulen { grid-template-columns: minmax(0, 1fr); }
+  /* Action item: teks satu baris penuh, sisanya di bawahnya */
+  .baris-action { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-bottom: 8px; border-bottom: 2px dashed var(--garis); }
+  .baris-action .ac-teks { grid-column: 1 / -1; }
+}

@@ -69,6 +69,9 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 - 12 Des 2026: Modul Tugas dibuat (js/tugas.js, css/tugas.css, supabase/modul-tugas.sql, BELUM dijalankan).
   Tugas = tabel tenggat (Quest Log) + kolom status/deskripsi/publik; trigger menyelaraskan status <-> selesai.
   Menu Kalender (WORLD MAP) ikut jadi (tenggat + agenda, publik). Berikutnya: Notulen.
+- 12 Des 2026: Modul Notulen dibuat (js/notulen.js, css/notulen.css, supabase/modul-notulen.sql, BELUM dijalankan).
+  Edge Function supabase/functions/draf-notulen (Claude Opus 5.5, structured output; BELUM di-deploy, butuh secret
+  ANTHROPIC_API_KEY, tunggu ⭐ N1). Tanpa kunci: cara gratis SALIN PROMPT → claude.ai → tempel JSON. Berikutnya: Arsip.
 - 12 Des 2026 (⭐ V1, belum dijawab): angka 0-9 pakai Silkscreen lewat @font-face "Angka Pixel" + unicode-range
   (Pixelify Sans: 2 mirip 8, 5 mirip S). Font stack di CSS: "Angka Pixel", "Pixelify Sans", monospace.
 - Tes SQL lokal: brew postgresql@16 + scratchpad/pg-mulai.sh (tiruan auth/storage Supabase).

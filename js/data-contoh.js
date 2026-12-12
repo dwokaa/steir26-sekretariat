@@ -184,4 +184,33 @@ const DATA_CONTOH = {
     { id: 2, waktu: new Date(Date.now() - 30 * 3600000).toISOString(), user_id: "u2", aksi: "hapus", tabel: "pengumuman", objek_id: "9", ringkasan: "Info lama" },
     { id: 1, waktu: new Date(Date.now() - 50 * 3600000).toISOString(), user_id: "u1", aksi: "ubah", tabel: "profiles", objek_id: "u2", ringkasan: "nadia" },
   ],
+
+  // ----- Notulen (tabel notulen) -----
+  notulen: [
+    { id: 1, judul: "Rapat Badan Pengurus #4", tanggal: tanggalGeser(-5), mulai: "19:00", selesai: "21:00", tempat: "Zoom",
+      pimpinan: "Raka", notulis: "Nadia", sesi_id: null,
+      peserta: "Bima\nDeo\nNadia\nRaka\nSalsa", tidak_hadir: "Andi (izin: praktikum)",
+      agenda: "Persiapan Malam Keakraban\nDana angkatan\nData massa",
+      pembahasan: "Malam Keakraban: Aula Barat jadi pilihan utama, cadangan Lapangan Saraga.\n\nDana angkatan: kas terkumpul 6,4 juta dari target 10 juta.\n\nData massa: 8 orang belum mengisi.",
+      keputusan: "Malam Keakraban di Aula Barat\nIuran tambahan Rp20.000 per orang",
+      action_items: [
+        { teks: "Kirim surat peminjaman Aula Barat", pic: "Deo", tenggat: tanggalGeser(-2), tenggat_id: 1 },
+        { teks: "Ingatkan massa yang belum isi data", pic: "Salsa", tenggat: tanggalGeser(4) },
+      ],
+      catatan: null },
+    { id: 2, judul: "Rapat Pleno Angkatan", tanggal: tanggalGeser(-12), mulai: "16:00", selesai: "18:00", tempat: "GKU 1 Jatinangor",
+      pimpinan: "Raka", notulis: "Deo", sesi_id: 2, peserta: "Andi\nBima\nCitra\nEka", tidak_hadir: null,
+      agenda: "Perkenalan pengurus\nProgram kerja semester", pembahasan: "Pengurus memperkenalkan divisi dan program kerja.",
+      keputusan: "Rapat pleno rutin setiap 2 minggu", action_items: [], catatan: null },
+  ],
+  // Contoh jawaban AI (dipakai tombol BUAT DRAF DENGAN AI di mode pratinjau)
+  draf_notulen: {
+    agenda: ["Evaluasi absensi rapat", "Rencana gathering"],
+    pembahasan: "Evaluasi absensi: kehadiran rata-rata 87%, 5 orang di bawah 75%.\n\nGathering: diusulkan Sabtu depan di Lapangan Saraga, butuh izin kegiatan.",
+    keputusan: ["Gathering diadakan Sabtu depan", "Yang kehadirannya di bawah 75% dihubungi personal"],
+    action_items: [
+      { teks: "Ajukan izin kegiatan gathering", pic: "Bima", tenggat: tanggalGeser(3) },
+      { teks: "Hubungi anggota dengan kehadiran rendah", pic: "Nadia", tenggat: "" },
+    ],
+  },
 };
