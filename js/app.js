@@ -483,7 +483,8 @@ function bukaLayar(nama) {
   for (const [kunci, [idLayar]] of Object.entries(LAYAR_JADI)) $(idLayar).hidden = kunci !== nama;
   $("layar-modul").hidden = !info || !!jadi;
   if (jadi) {
-    jadi[1]();
+    window.scrollTo({ top: 0 });
+    return jadi[1](); // dikembalikan supaya pencarian global bisa menunggu layar selesai dimuat
   } else if (info) {
     $("modul-judul").textContent = info.judul;
     $("modul-sub").textContent = info.sub;
@@ -586,6 +587,7 @@ async function mulaiWebsite() {
   pasangTugas();       // modul Tugas + Kalender (js/tugas.js)
   pasangNotulen();     // modul Notulen (js/notulen.js)
   pasangArsip();       // modul Arsip (js/arsip.js)
+  pasangCari();        // pencarian global (js/cari.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status

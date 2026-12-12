@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/tugas.css">
   <link rel="stylesheet" href="css/notulen.css">
   <link rel="stylesheet" href="css/arsip.css">
+  <link rel="stylesheet" href="css/cari.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -65,6 +66,9 @@
         <span id="xp-teks" class="xp-teks">XP 0%</span>
       </span>
       <span class="pengisi"></span>
+      <button id="tombol-cari" class="tombol-ikon" type="button" aria-label="Cari di semua modul (Ctrl+K)" title="Cari (Ctrl+K)">
+        <img src="assets/icons/search-32.png" width="32" height="32" alt="">
+      </button>
       <button id="tombol-suara" class="tombol-ikon" type="button" aria-label="Suara">
         <img src="assets/icons/sound-on-32.png" width="32" height="32" alt="">
       </button>
@@ -990,8 +994,8 @@
               <div id="slot-kategori" class="slot-kategori" role="group" aria-label="Filter kategori"></div>
 
               <div id="alat-arsip" class="panel alat-agenda">
-                <label class="kolom cari-surat">Cari <input id="a-cari" type="search" placeholder="nama berkas, keterangan..."></label>
-                <label class="kolom">Angkatan <select id="a-angkatan"><option value="">Semua</option></select></label>
+                <label class="kolom cari-surat">Cari <input id="ar-cari" type="search" placeholder="nama berkas, keterangan..."></label>
+                <label class="kolom">Angkatan <select id="ar-filter-angkatan"><option value="">Semua</option></select></label>
                 <button id="arsip-unggah" class="tombol tombol-hijau" type="button">+ UNGGAH BERKAS</button>
               </div>
 
@@ -1182,6 +1186,15 @@
   </dialog>
 
   <!-- Dialog reset password (panel admin) -->
+  <!-- Pencarian global (js/cari.js) -->
+  <dialog id="dialog-cari" class="panel dialog-rpg dialog-cari" aria-labelledby="judul-cari">
+    <p id="judul-cari" class="judul-segera">CARI DI SEMUA MODUL</p>
+    <input id="cari-global" type="search" placeholder="ketik minimal 2 huruf: judul, nama, nomor surat, NIM..." aria-describedby="ket-cari" autocomplete="off">
+    <p id="ket-cari" class="catatan-kecil"></p>
+    <div id="hasil-cari" class="hasil-cari" role="list"></div>
+    <div class="tombol-dialog"><button id="cari-tutup" class="tombol tombol-merah" type="button">TUTUP</button></div>
+  </dialog>
+
   <dialog id="dialog-reset" class="panel dialog-rpg">
     <form id="form-reset" novalidate>
       <p class="judul-segera">RESET PASSWORD</p>
@@ -1214,6 +1227,7 @@
   <script src="js/tugas.js"></script>
   <script src="js/notulen.js"></script>
   <script src="js/arsip.js"></script>
+  <script src="js/cari.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>

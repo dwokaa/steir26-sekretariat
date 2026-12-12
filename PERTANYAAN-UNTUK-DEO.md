@@ -4,14 +4,13 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 12 Des 2026, iterasi loop 4
+**Terakhir diperbarui:** 12 Des 2026, iterasi loop 5
 
 **Selesai sejak rekap terakhir** (bisa dicoba di website)
-- ✅ **modul-absensi.sql**, **modul-tugas.sql**, dan **modul-notulen.sql** sudah terpasang. Menu Notulen sudah bisa dipakai.
-- Menu **Arsip** (VAULT): unggah banyak file sekaligus, 10 kategori sesuai BRIEF (kotak "inventaris" dengan jumlah berkas), filter angkatan (untuk arsip warisan), pencarian, UNDUH, HAPUS. Khusus pengurus. Aktif setelah PR 1.
-- **Kompresi foto otomatis** sebelum unggah: foto diperkecil ke maks 2000 px (contoh uji: 2,6 MB → 122 KB). PDF diunggah apa adanya (lihat **R1**).
-- **Indikator kuota**: bar storage x / 1 GB (hijau → kuning ≥75% → merah ≥90%), termasuk gambar tanda tangan.
-- **Semua 6 modul BRIEF sudah dibuat** (Surat, Anggota, Absensi, Tugas, Notulen, Arsip). Iterasi berikutnya: perapian & perbaikan.
+- **Pencarian global** (fitur wajib BRIEF): tombol 🔍 di bar atas, atau tekan **Ctrl+K** / **/**. Satu kotak mencari di tugas, agenda, pengumuman, dan (untuk pengurus) surat, anggota, notulen, arsip. Klik hasil → langsung ke modulnya (surat/anggota/arsip tersaring, notulen & tugas langsung terbuka).
+- 🐞 **Bug diperbaiki:** kotak cari di Arsip tidak berfungsi dan malah mengganggu kotak cari Anggota (id elemen dobel). Sekarang aman.
+- Bar atas di HP dirapikan supaya ikon baru 🔍 tidak mendorong tombol MASUK ke baris kedua.
+- Berikutnya: **notifikasi lonceng** (fitur wajib BRIEF yang belum ada), lalu edit profil/avatar.
 
 **PR untuk Deo (urut)**
 1. **Pasang modul Arsip (±1 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi `supabase/modul-arsip.sql` → **Run** → harus "Success. No rows returned". Sudah diuji Claude di Postgres lokal. (File ini sekarang sudah ada di GitHub.)

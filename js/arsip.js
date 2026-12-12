@@ -103,9 +103,9 @@ function tampilkanKuota() {
 // Pilihan angkatan: dari data + "2026"
 function isiPilihanAngkatan() {
   const semua = [...new Set(["2026", ...dataArsip.daftar.map((b) => b.angkatan)])].sort().reverse();
-  const sekarang = $("a-angkatan").value;
-  $("a-angkatan").innerHTML = `<option value="">Semua</option>` + semua.map((a) => `<option>${aman(a)}</option>`).join("");
-  $("a-angkatan").value = semua.includes(sekarang) ? sekarang : "";
+  const sekarang = $("ar-filter-angkatan").value;
+  $("ar-filter-angkatan").innerHTML = `<option value="">Semua</option>` + semua.map((a) => `<option>${aman(a)}</option>`).join("");
+  $("ar-filter-angkatan").value = semua.includes(sekarang) ? sekarang : "";
   $("daftar-angkatan").innerHTML = semua.map((a) => `<option value="${aman(a)}">`).join("");
 }
 
@@ -124,8 +124,8 @@ function tampilkanSlotKategori() {
 }
 
 function tampilkanDaftarArsip() {
-  const cari = $("a-cari").value.trim().toLowerCase();
-  const angkatan = $("a-angkatan").value;
+  const cari = $("ar-cari").value.trim().toLowerCase();
+  const angkatan = $("ar-filter-angkatan").value;
   const daftar = dataArsip.daftar.filter((b) =>
     (!dataArsip.kategori || b.kategori === dataArsip.kategori) &&
     (!angkatan || b.angkatan === angkatan) &&
@@ -318,8 +318,8 @@ function pasangArsip() {
   $("arsip-unggah").addEventListener("click", () => { Suara.klik(); bukaFormArsip(); });
   $("arsip-batal").addEventListener("click", () => { Suara.batal(); $("form-arsip").hidden = true; });
   $("form-arsip").addEventListener("submit", unggahArsip);
-  $("a-cari").addEventListener("input", tampilkanDaftarArsip);
-  $("a-angkatan").addEventListener("change", tampilkanDaftarArsip);
+  $("ar-cari").addEventListener("input", tampilkanDaftarArsip);
+  $("ar-filter-angkatan").addEventListener("change", tampilkanDaftarArsip);
   $("slot-kategori").addEventListener("click", (e) => {
     const slot = e.target.closest("[data-kategori]");
     if (!slot) return;

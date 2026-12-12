@@ -41,6 +41,7 @@ js/absensi.js           modul Absensi (Check-in) + halaman absen peserta
 js/tugas.js             modul Tugas (Quest Board) + Kalender (World Map)
 js/notulen.js           modul Notulen (Save File) + draf AI
 js/arsip.js             modul Arsip (Vault) + kompresi foto + kuota
+js/cari.js              pencarian global (Ctrl+K)
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -124,6 +125,10 @@ Jalankan `supabase/modul-arsip.sql` di SQL Editor. File ini membuat tabel `berka
 - Unggah banyak file sekaligus, 10 kategori, filter angkatan (arsip warisan), pencarian, unduh, dan hapus.
 - Foto dikompres di browser sebelum diunggah. PDF diunggah apa adanya.
 - Bar kuota menghitung semua file di Storage (termasuk tanda tangan) terhadap batas 1 GB paket gratis.
+
+## Pencarian global
+
+Tombol 🔍 di bar atas (atau Ctrl+K / tombol "/") membuka satu kotak cari untuk semua modul. Guest hanya mencari data publik. Kodenya ada di `js/cari.js`. Sumber data per modul diatur di daftar `SUMBER_CARI`, jadi modul baru cukup ditambah satu entri.
 
 ## Deploy ke Vercel
 

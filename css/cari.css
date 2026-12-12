@@ -1,0 +1,55 @@
+/* ============================================================
+   cari.css — Pencarian global (dialog CARI DI SEMUA MODUL)
+   ============================================================ */
+
+.dialog-cari { max-width: 640px; }
+#cari-global {
+  width: 100%;
+  padding: 10px 12px;
+  font: 17px "Plus Jakarta Sans", sans-serif;
+  color: var(--teks);
+  background: var(--latar);
+  border: 3px solid var(--tinta);
+}
+#cari-global:focus-visible { outline: 3px solid var(--emas); }
+
+/* Daftar hasil bisa digulir supaya dialog tidak melebihi layar */
+.hasil-cari { max-height: min(55vh, 460px); overflow-y: auto; }
+.kelompok-cari {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 4px;
+  font: 700 14px "Pixelify Sans", monospace;
+  letter-spacing: 1px;
+  color: var(--judul);
+}
+.kelompok-cari small { font-family: "Angka Pixel", "Pixelify Sans", monospace; color: var(--teks-redup); }
+.hasil-satu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  text-align: left;
+  color: var(--teks);
+  background: none;
+  border: 0;
+  border-bottom: 2px dashed var(--garis);
+  cursor: pointer;
+}
+.hasil-satu small { font-size: 15px; color: var(--teks-redup); }
+.hasil-satu:hover, .hasil-satu:focus-visible { background: var(--sorot); outline: 2px solid var(--emas); outline-offset: -2px; }
+
+/* Layar sempit: bar atas sekarang punya 3 ikon (cari, suara, mode).
+   Ikon & jarak diperkecil supaya tombol MASUK tetap satu baris di HP. */
+@media (max-width: 820px) {
+  .bar-status { column-gap: 8px; }
+  .tombol-ikon { width: 40px; height: 40px; }
+}
+@media (max-width: 420px) {
+  .bar-status { column-gap: 6px; }
+  .tombol-ikon { width: 36px; height: 36px; }
+  .tombol-ikon img { width: 24px; height: 24px; }
+}
