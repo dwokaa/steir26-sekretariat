@@ -121,9 +121,26 @@ const DATA_CONTOH = {
 
   tanda_tangan: [],
 
+  // ----- Anggota (tabel anggota + anggota_sensitif) -----
+  // Nama dan NIM FIKTIF, hanya untuk pratinjau. Data massa asli tidak pernah ditaruh di kode.
+  anggota: [
+    { id: 1, nim: "16526001", nama: "Andi Contoh Pratama", jenis_kelamin: "Laki-Laki", jalur_masuk: "SNBT", asal_kota: "Denpasar", asal_provinsi: "Bali", asal_sekolah: "SMAN Contoh 1", no_hp: "+6281200000001", id_line: "@andi.contoh", instagram: "@andi.contoh", mbti: "INTJ", jurusan: null, terverifikasi: true, sumber: "impor" },
+    { id: 2, nim: "16526002", nama: "Bunga Lestari Contoh", jenis_kelamin: "Perempuan", jalur_masuk: "SNBP", asal_kota: "Bandung", asal_provinsi: "Jawa Barat", asal_sekolah: "SMAN Contoh 3", no_hp: "081200000002", mbti: "ENFP", jurusan: null, terverifikasi: true, sumber: "impor" },
+    { id: 3, nim: "16526003", nama: "Candra Wijaya", jenis_kelamin: "Laki-Laki", jalur_masuk: "IUP Batch 1", asal_kota: "Surabaya", asal_provinsi: "Jawa Timur", asal_sekolah: "SMA Contoh", no_hp: "+6281200000003", jurusan: null, terverifikasi: true, sumber: "impor" },
+    { id: 4, nim: "16526004", nama: "Dewi Anggraini", jenis_kelamin: "Perempuan", jalur_masuk: "SSU Nilai UTBK", asal_kota: "Medan", asal_provinsi: "Sumatera Utara", asal_sekolah: "SMAN Contoh 2", no_hp: "+6281200000004", jurusan: null, terverifikasi: true, sumber: "impor" },
+    { id: 5, nim: "16526005", nama: "Eka Saputra", jenis_kelamin: "Laki-Laki", jalur_masuk: "SNBT", asal_kota: "Makassar", asal_provinsi: "Sulawesi Selatan", asal_sekolah: "SMAN Contoh 5", no_hp: "+6281200000005", jurusan: null, terverifikasi: true, sumber: "impor" },
+    { id: 6, nim: "13226006", nama: "Fajar Nugraha", jenis_kelamin: "Laki-Laki", jalur_masuk: "SSU Nilai Rapor", asal_kota: "Semarang", asal_provinsi: "Jawa Tengah", asal_sekolah: "SMA Contoh Semarang", no_hp: "+6281200000006", jurusan: null, terverifikasi: true, sumber: "impor" },
+    { id: 7, nim: "18026007", nama: "Gita Permata", jenis_kelamin: "Perempuan", jalur_masuk: "SNBP", asal_kota: "Yogyakarta", asal_provinsi: "DI Yogyakarta", asal_sekolah: "SMAN Contoh 8", no_hp: "+6281200000007", jurusan: null, terverifikasi: true, sumber: "impor" },
+    { id: 8, nim: "16526008", nama: "Hadi Kusuma", jenis_kelamin: "Laki-Laki", jalur_masuk: "IUP Batch 2", asal_kota: "Jakarta Selatan", asal_provinsi: "DKI Jakarta", asal_sekolah: "SMA Contoh Jakarta", no_hp: "+6281200000008", jurusan: null, terverifikasi: false, sumber: "form" },
+  ],
+  anggota_sensitif: [
+    { anggota_id: 1, agama: "Hindu", golongan_darah: "O", penyakit_bawaan: "-", alergi: "Udang", kontak_darurat: "+6281300000001 _ IBU" },
+    { anggota_id: 8, agama: "Islam", golongan_darah: "A", penyakit_bawaan: "Asma", alergi: "-", kontak_darurat: "+6281300000008 _ AYAH" },
+  ],
+
   // ----- Admin & Log (tabel profiles, log) -----
   profiles: [
-    { id: "u1", username: "deo", display_name: "Deo", jabatan: "Sekretaris Angkatan", avatar: "ganesha", role: "admin" },
+    { id: "u1", username: "dwdeo.oka", display_name: "Deo", jabatan: "Sekretaris Angkatan", avatar: "ganesha", role: "admin" },
     { id: "u2", username: "nadia", display_name: "Nadia", jabatan: "Wakil Sekretaris", avatar: "et", role: "pengurus" },
     { id: "u3", username: "raka", display_name: "Raka", jabatan: "Notulis", avatar: "el", role: "pengurus" },
     { id: "u4", username: "salsa", display_name: "Salsa", jabatan: "", avatar: "eb", role: "menunggu" },

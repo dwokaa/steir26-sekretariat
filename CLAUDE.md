@@ -16,6 +16,7 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
   kerjakan bagian lain dulu. Jangan berhenti menunggu.
 - Kumpulkan SEMUA pertanyaan di file `PERTANYAAN-UNTUK-DEO.md` (bernomor, dengan opsi + saran ⭐).
   Deo menjawab sekaligus saat aktif. Hanya tanya langsung kalau benar-benar tidak ada pekerjaan lain.
+- Mode kerja otomatis: kalau sedang berjalan /loop, ikuti `LOOP-KERJA.md` setiap iterasi. Rekap dan PR untuk Deo ada di bagian atas `PERTANYAAN-UNTUK-DEO.md`.
 - Tetap minta konfirmasi untuk hal yang tidak bisa dibatalkan atau berisiko: menghapus data/file,
   memasukkan password, membuat/menghapus akun, mengubah pengaturan akun, atau mempublikasikan ke publik.
 
@@ -60,7 +61,9 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   config.js tersambung, keep-alive jalan (secret terpasang). Sisa: deploy Vercel, akun admin pertama.
 - 12 Des 2026: Fase D modul Surat dibuat (js/surat.js, css/surat.css, supabase/modul-surat.sql),
   SQL-nya sudah dijalankan Claude chat.
-- 12 Des 2026: Panel admin (menu Admin) + halaman Log dibuat (js/admin.js). Modul berikutnya: Anggota.
+- 12 Des 2026: Panel admin (menu Admin) + halaman Log dibuat (js/admin.js).
+- 12 Des 2026: Modul Anggota dibuat (js/anggota.js, css/anggota.css, supabase/modul-anggota.sql), SQL BELUM
+  dijalankan di Supabase (sudah diuji di Postgres lokal). Form massa tanpa login di #isi-data. Berikutnya: Absensi.
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.
@@ -75,7 +78,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 - 11 Des 2026 (Review 3): Di beranda, sprite karakter masuk BERGANTIAN: satu karakter berjalan masuk,
   menyapa (dialog sesuai karakter), lalu berjalan keluar, diganti karakter berikutnya (Ganesha, EP, ET, EL, EB, berulang).
 - 12 Des 2026: Saran ⭐ disetujui Deo: repo PUBLIC "steir26-sekretariat"; penulis commit "Deo" +
-  email noreply GitHub; admin pertama username "deo"; data awal beranda kosong; PIC tenggat boleh
+  email noreply GitHub; admin pertama username "dwdeo.oka" (bukan "deo"); data awal beranda kosong; PIC tenggat boleh
   terlihat guest; bunyi ketik parade hanya di sapaan pertama; zip aset tetap disimpan (di-ignore);
   domain email semu steir26.local (ganti ke steir26.invalid hanya kalau Supabase menolak).
 - 12 Des 2026: Light mode diberi "adegan" (matahari/awan/burung/tanah di hero), bukan pola wallpaper.

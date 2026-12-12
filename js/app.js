@@ -440,7 +440,8 @@ function tampilkanPengumuman() {
 // Nama game + keterangan Indonesia untuk tiap layar
 const INFO_MODUL = {
   surat:    { judul: "MAIL ROOM",    sub: "Surat",    ket: "" },
-  anggota:  { judul: "PARTY ROSTER", sub: "Anggota",  ket: "Data massa STEI-R 26, impor Excel/CSV, dan fitur cek \"Belum Isi\". Data pribadi hanya untuk pengurus." },
+  anggota:  { judul: "PARTY ROSTER", sub: "Anggota",  ket: "" },
+  "isi-data": { judul: "CHARACTER SHEET", sub: "Isi data diri", ket: "" },
   absensi:  { judul: "CHECK-IN",     sub: "Absensi",  ket: "QR yang berganti tiap 30 detik, cek lokasi, rekap persentase, dan ekspor." },
   tugas:    { judul: "QUEST BOARD",  sub: "Tugas",    ket: "Daftar, Kanban, kalender, prioritas ⚡, dan checklist birokrasi." },
   notulen:  { judul: "SAVE FILE",    sub: "Notulen",  ket: "Template notulen, peserta dari absensi, dan action item jadi tugas. Khusus pengurus." },
@@ -453,6 +454,8 @@ const INFO_MODUL = {
 // Modul yang sudah berfungsi punya layar sendiri: nama → [id layar, fungsi pembuka]
 const LAYAR_JADI = {
   surat: ["layar-surat", () => bukaSurat()], // js/surat.js
+  anggota: ["layar-anggota", () => bukaAnggota()],     // js/anggota.js
+  "isi-data": ["layar-isi-data", () => bukaIsiData()], // js/anggota.js (untuk massa, tanpa login)
   log:   ["layar-log",   () => bukaLog()],   // js/admin.js
   admin: ["layar-admin", () => bukaAdmin()], // js/admin.js
 };
@@ -568,6 +571,7 @@ async function mulaiWebsite() {
   pasangMenu();
   pasangSurat();       // tombol-tombol modul Surat (js/surat.js)
   pasangAdmin();       // panel admin + log (js/admin.js)
+  pasangAnggota();     // modul Anggota + form isi data (js/anggota.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status

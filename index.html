@@ -19,6 +19,7 @@
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/surat.css">
+  <link rel="stylesheet" href="css/anggota.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
@@ -419,6 +420,183 @@
           </section>
         </div>
 
+        <!-- ===================== ANGGOTA / PARTY ROSTER (js/anggota.js) ===================== -->
+        <div id="layar-anggota" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">PARTY ROSTER <small>Anggota: data massa STEI-R 26, impor, cek belum isi, ekspor</small></h2>
+
+            <!-- Untuk guest / akun menunggu -->
+            <div id="anggota-terkunci" class="panel layar-segera" hidden>
+              <div id="sprite-anggota-kunci" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">KHUSUS PENGURUS</p>
+                <p class="teks-isi">Data massa berisi data pribadi (NIM, nomor HP, alamat), jadi hanya pengurus yang bisa membukanya.</p>
+                <p class="teks-isi">Kamu massa STEI-R 26 dan belum mengisi data diri? Isi lewat form di bawah.</p>
+                <div class="aksi-surat">
+                  <a href="#isi-data" data-layar="isi-data" class="tombol tombol-hijau">ISI DATA DIRI</a>
+                  <button id="anggota-tombol-masuk" class="tombol tombol-biru" type="button">MASUK</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kalau tabel belum dipasang di Supabase -->
+            <div id="anggota-belum-siap" class="panel layar-segera" hidden>
+              <div id="sprite-anggota-siap" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">MODUL BELUM DIPASANG</p>
+                <p class="teks-isi">Tabel modul Anggota belum ada di database. Admin perlu menjalankan <code>supabase/modul-anggota.sql</code> di SQL Editor Supabase.</p>
+              </div>
+            </div>
+
+            <div id="anggota-isi" hidden>
+              <div class="tab-modul" role="tablist" aria-label="Bagian modul Anggota">
+                <button type="button" role="tab" data-tab="daftar" class="aktif"><img src="assets/icons/members-32.png" alt="">DAFTAR</button>
+                <button type="button" role="tab" data-tab="impor"><img src="assets/icons/add-32.png" alt="">IMPOR</button>
+                <button type="button" role="tab" data-tab="cek"><img src="assets/icons/search-32.png" alt="">CEK BELUM ISI</button>
+                <button type="button" role="tab" data-tab="ekspor"><img src="assets/icons/archive-32.png" alt="">EKSPOR</button>
+              </div>
+
+              <!-- ---------- TAB DAFTAR ---------- -->
+              <div id="tab-a-daftar" class="tab-isi">
+                <div id="statistik-anggota" class="statistik-anggota"></div>
+
+                <div class="panel alat-agenda">
+                  <label class="kolom cari-surat">Cari <input id="a-cari" type="search" placeholder="nama, NIM, asal, sekolah..."></label>
+                  <label class="kolom">Jalur <select id="a-jalur"><option value="">Semua</option></select></label>
+                  <label class="kolom">Jurusan
+                    <select id="a-jurusan">
+                      <option value="">Semua</option><option>EP</option><option>ET</option><option>EL</option><option>EB</option><option value="-">Belum</option>
+                    </select>
+                  </label>
+                  <label class="centang-kolom"><input id="a-perlu-cek" type="checkbox"> Hanya yang perlu dicek</label>
+                  <button id="anggota-baru" class="tombol tombol-hijau" type="button">+ TAMBAH</button>
+                </div>
+
+                <!-- Form tambah / ubah anggota (muncul saat baris diklik) -->
+                <form id="form-anggota" class="panel form-surat" hidden novalidate>
+                  <p id="judul-form-anggota" class="judul-segera">ANGGOTA</p>
+                  <fieldset>
+                    <legend>DATA UMUM <small>(terlihat semua pengurus)</small></legend>
+                    <div id="isian-umum" class="grid-isian"></div>
+                  </fieldset>
+                  <fieldset id="fs-sensitif">
+                    <legend>DATA SENSITIF <small>(hanya admin)</small></legend>
+                    <div id="isian-sensitif" class="grid-isian"></div>
+                  </fieldset>
+                  <p id="pesan-anggota" class="pesan-error" role="alert"></p>
+                  <div class="aksi-surat">
+                    <button id="anggota-batal" class="tombol" type="button">TUTUP</button>
+                    <button id="anggota-hapus" class="tombol tombol-merah" type="button">HAPUS</button>
+                    <button id="anggota-verifikasi" class="tombol tombol-kuning" type="button">TANDAI SUDAH DICEK</button>
+                    <button id="anggota-simpan" class="tombol tombol-hijau" type="submit">SIMPAN</button>
+                  </div>
+                </form>
+
+                <div class="panel"><div id="daftar-anggota"></div></div>
+              </div>
+
+              <!-- ---------- TAB IMPOR ---------- -->
+              <div id="tab-a-impor" class="tab-isi" hidden>
+                <div class="panel form-surat">
+                  <p class="teks-isi">Unggah file data massa (<b>.xlsx</b> atau <b>.csv</b>, misalnya hasil Google Form).
+                    Baris dengan NIM yang sudah ada akan <b>diperbarui</b> (kolom kosong di file tidak menghapus data lama), NIM baru akan <b>ditambahkan</b>.</p>
+                  <label class="kolom">File data massa <input id="impor-file" type="file" accept=".csv,.xlsx,.xls"></label>
+                  <p id="impor-info" class="catatan-kecil"></p>
+                </div>
+                <div id="impor-langkah" hidden>
+                  <div class="panel form-surat">
+                    <p class="judul-segera">1. COCOKKAN KOLOM</p>
+                    <p class="catatan-kecil">Sudah ditebak otomatis dari judul kolom. Ubah kalau ada yang salah; pilih "— abaikan —" untuk kolom yang tidak perlu.</p>
+                    <div id="impor-pemetaan"></div>
+                  </div>
+                  <div class="panel form-surat">
+                    <p class="judul-segera">2. PERIKSA</p>
+                    <div id="impor-ringkasan"></div>
+                    <p id="pesan-impor" class="pesan-error" role="alert"></p>
+                    <div class="aksi-surat">
+                      <button id="impor-mulai" class="tombol tombol-hijau" type="button">IMPOR SEKARANG</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ---------- TAB CEK BELUM ISI ---------- -->
+              <div id="tab-a-cek" class="tab-isi" hidden>
+                <div class="panel form-surat">
+                  <p class="teks-isi">Cari siapa yang <b>belum isi form / vote / TTD</b>: unggah file respons Google Form (.xlsx atau .csv).
+                    NIM di file dicocokkan dengan data anggota.</p>
+                  <div class="dua">
+                    <label class="kolom">Nama kegiatan (untuk nama file) <input id="cek-judul" value="Isi_Form" placeholder="contoh: Vote_Ketua"></label>
+                    <label class="kolom">File respons <input id="cek-file" type="file" accept=".csv,.xlsx,.xls"></label>
+                  </div>
+                  <label class="kolom" id="kolom-cek-nim" hidden>Kolom NIM di file <select id="cek-kolom-nim"></select></label>
+                </div>
+                <div id="cek-hasil"></div>
+              </div>
+
+              <!-- ---------- TAB EKSPOR ---------- -->
+              <div id="tab-a-ekspor" class="tab-isi" hidden>
+                <div class="panel form-surat">
+                  <p class="judul-segera">PILIH KOLOM</p>
+                  <div class="aksi-surat">
+                    <button class="tombol tombol-kecil" type="button" data-preset="kontak">KONTAK</button>
+                    <button class="tombol tombol-kecil" type="button" data-preset="umum">DATA UMUM</button>
+                    <button class="tombol tombol-kecil" type="button" data-preset="semua">SEMUA</button>
+                    <button class="tombol tombol-kecil" type="button" data-preset="kosong">KOSONGKAN</button>
+                  </div>
+                  <div id="ekspor-kolom" class="pilihan-kolom"></div>
+                  <label class="centang-kolom"><input id="ekspor-ikut-filter" type="checkbox"> Hanya anggota yang tampil di tab DAFTAR (ikut cari &amp; filter)</label>
+                  <p id="ekspor-info" class="catatan-kecil"></p>
+                  <div class="aksi-surat">
+                    <button id="ekspor-xlsx" class="tombol tombol-hijau" type="button">UNDUH EXCEL</button>
+                    <button id="ekspor-csv" class="tombol tombol-biru" type="button">UNDUH CSV</button>
+                  </div>
+                  <p class="catatan-kecil">File berisi data pribadi: simpan di tempat aman dan jangan diunggah ke GitHub atau grup umum.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===================== FORM ISI DATA MANDIRI (untuk massa, tanpa login) ===================== -->
+        <div id="layar-isi-data" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">CHARACTER SHEET <small>Isi data diri massa STEI-R 2026</small></h2>
+            <div class="panel layar-segera">
+              <div id="sprite-isi-data" class="sprite sprite-besar" role="img" aria-label="Karakter gajah"></div>
+              <div>
+                <p class="judul-segera">HALO, MASSA STEI-R 26!</p>
+                <p class="teks-isi">Isi data dirimu sekali saja. Data ini hanya bisa dilihat pengurus sekretariat, dan bagian kesehatan &amp; kontak darurat hanya bisa dilihat admin.
+                  Kalau NIM-mu sudah terdaftar, kamu tidak perlu mengisi lagi.</p>
+              </div>
+            </div>
+            <form id="form-isi-data" class="panel form-surat" novalidate>
+              <fieldset>
+                <legend>DATA DIRI</legend>
+                <div id="isian-mandiri" class="grid-isian"></div>
+              </fieldset>
+              <fieldset>
+                <legend>KESEHATAN &amp; KONTAK DARURAT <small>(hanya admin)</small></legend>
+                <div id="isian-mandiri-sensitif" class="grid-isian"></div>
+              </fieldset>
+              <label class="centang-kolom"><input id="isi-setuju" type="checkbox">
+                Saya massa STEI-R 2026 dan setuju data ini disimpan sekretariat angkatan untuk keperluan angkatan.</label>
+              <p id="pesan-isi-data" class="pesan-error" role="alert"></p>
+              <div class="aksi-surat">
+                <button id="isi-kirim" class="tombol tombol-hijau" type="submit">KIRIM</button>
+              </div>
+            </form>
+            <div id="isi-data-selesai" class="panel layar-segera" hidden>
+              <div id="sprite-isi-selesai" class="sprite sprite-besar" role="img" aria-label="Karakter gajah senang"></div>
+              <div>
+                <p class="judul-segera">DATA TERSIMPAN!</p>
+                <p class="teks-isi">Terima kasih! Datamu sudah masuk dan akan dicek pengurus sekretariat.</p>
+                <a href="#beranda" data-layar="beranda" class="tombol tombol-kuning">KE BERANDA</a>
+              </div>
+            </div>
+          </section>
+        </div>
+
         <!-- ===================== LOG AKTIVITAS (js/admin.js) ===================== -->
         <div id="layar-log" hidden>
           <section class="bagian">
@@ -442,6 +620,8 @@
                     <option value="kartu">Party Stats</option>
                     <option value="template_surat">Template surat</option>
                     <option value="tanda_tangan">Tanda tangan</option>
+                    <option value="anggota">Anggota</option>
+                    <option value="anggota_sensitif">Anggota (sensitif)</option>
                     <option value="profiles">Akun</option>
                   </select>
                 </label>
@@ -595,6 +775,7 @@
   <script src="js/akun.js"></script>
   <script src="js/surat.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/anggota.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>

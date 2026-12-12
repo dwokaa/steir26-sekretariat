@@ -171,7 +171,7 @@ async function bukaSurat() {
 }
 
 function gantiTab(nama) {
-  document.querySelectorAll(".tab-modul button").forEach((b) => {
+  document.querySelectorAll("#surat-isi .tab-modul button").forEach((b) => {
     const aktif = b.dataset.tab === nama;
     b.classList.toggle("aktif", aktif);
     b.setAttribute("aria-selected", aktif);
@@ -855,7 +855,7 @@ async function hapusTtd(id) {
 
 function pasangSurat() {
   // Tab
-  document.querySelectorAll(".tab-modul button").forEach((b) =>
+  document.querySelectorAll("#surat-isi .tab-modul button").forEach((b) =>
     b.addEventListener("click", () => { Suara.pindah(); gantiTab(b.dataset.tab); }));
 
   // Form TULIS: setiap ketikan langsung memperbarui pratinjau

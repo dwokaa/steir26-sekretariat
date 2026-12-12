@@ -35,6 +35,8 @@ js/karakter.js          animasi sprite 5 karakter gajah
 js/app.js               logika beranda
 js/akun.js              login, register, peran
 js/surat.js             modul Surat (Mail Room)
+js/admin.js             panel admin + halaman log
+js/anggota.js           modul Anggota (Party Roster) + form isi data
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -56,9 +58,9 @@ supabase/functions/     Edge Function reset-password (khusus admin)
    Kunci **service_role** jangan pernah disalin ke kode.
 6. Register akun sendiri lewat website, lalu jadikan admin pertama lewat SQL Editor:
    ```sql
-   update public.profiles set role = 'admin' where username = 'deo';
+   update public.profiles set role = 'admin' where username = 'USERNAME_KAMU';
    ```
-   Pendaftar lain disetujui dengan SQL yang sama memakai `'pengurus'` (tombol setuju di panel admin menyusul).
+   (Admin pertama proyek ini: `dwdeo.oka`, sudah admin.) Pendaftar lain disetujui lewat menu **Admin** di website.
 7. Edge Function `reset-password`: **Edge Functions > Deploy a new function > Via Editor**,
    beri nama `reset-password`, lalu tempel isi `supabase/functions/reset-password/index.ts`.
    (Atau lewat Supabase CLI: `supabase functions deploy reset-password`.)
@@ -71,6 +73,16 @@ Isinya tabel surat, template, buku nomor (anti-bentrok), tanda tangan, dan bucke
 - **CETAK / PDF:** membuka jendela cetak browser. Pilih "Simpan sebagai PDF" untuk mendapat file PDF.
 - **UNDUH WORD:** file `.doc` yang bisa dibuka di Word atau Google Docs.
 - **Mail merge:** unggah CSV, lalu tulis `{{nama_kolom}}` di kolom mana pun.
+
+## Modul Anggota
+
+Jalankan `supabase/modul-anggota.sql` di SQL Editor (sekali saja). Setelah itu:
+
+- **IMPOR:** unggah `.xlsx`/`.csv` data massa. Kolom ditebak otomatis dari judul kolom Google Form.
+- **CEK BELUM ISI:** unggah respons Google Form, lalu unduh `Belum_<kegiatan>.xlsx` (No, NIM, Nama, Nomor WA, Link WA).
+- **EKSPOR:** pilih kolom, lalu unduh Excel/CSV.
+- Data sensitif (kesehatan, agama, kontak darurat) ada di tabel terpisah `anggota_sensitif` yang hanya bisa dibaca admin.
+- Form untuk massa tanpa login: `/#isi-data`.
 
 ## Deploy ke Vercel
 

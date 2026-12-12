@@ -17,14 +17,47 @@ Deo mendaftar dengan username `dwdeo.oka` (bukan `deo`), lalu Claude chat menjad
 **d. Pasang modul Surat ✅ SELESAI (12 Des)**
 modul-surat.sql sudah dijalankan Claude chat (cek: 5 template, bucket ttd, 37 policy).
 
+**d2. Pasang modul Anggota (±1 menit)** ← BARU
+Supabase → **SQL Editor** → **New query** → tempel **seluruh** isi `supabase/modul-anggota.sql` → **Run** → harus "Success. No rows returned".
+(Sudah diuji Claude di Postgres lokal: tanpa error, aturan akses benar.)
+Lalu di website: menu **Anggota** → tab **IMPOR** → pilih file `DATA MASSA STEI-R 2026 - Form Responses 1.csv` dari laptopmu → cek pencocokan kolom → **IMPOR SEKARANG**.
+File itu hanya dibaca browser-mu dan dikirim ke Supabase; tidak masuk GitHub. Di file itu ada 1 NIM 9 angka (akan dilewati, perbaiki manual) dan 1 NIM ganda.
+Form isi data untuk massa yang belum mengisi: **https://steir26-sekretariat.vercel.app/#isi-data** (bisa dibagikan ke grup angkatan).
+
 **e. Password database Supabase (0 menit)**
 Kalau belum tersimpan di password manager, tidak apa-apa. Bisa di-reset kapan saja di **Project Settings → Database → Reset database password**. Website tidak memakai password ini.
 
 **f. Hambatan lain & catatan**
 - **Panel admin sudah ada** (menu **Admin**, hanya muncul untuk admin). Isinya: SETUJUI pendaftar, ubah peran & jabatan, RESET PW.
   Peranmu sendiri sengaja tidak bisa diubah dari situ, supaya tidak terkunci tanpa sengaja.
+- **Tes RESET PW belum dilakukan:** tunggu sampai ada akun kedua (misalnya admin kedua mendaftar), lalu coba reset password akun itu dari menu Admin.
 - **Admin kedua:** siapa? Sebaiknya ada, supaya ada yang bisa mereset password admin lain. Jawab kapan saja.
 - File `steir26-assets.zip` (10 MB) tetap disimpan sebagai cadangan. File itu tidak ikut ke GitHub.
+
+---
+
+## ❓ Pertanyaan modul Anggota
+
+Sementara Claude memakai saran ⭐.
+
+**A1. Siapa yang boleh menghapus anggota**
+- A. Admin saja ⭐ (sekarang begini)  B. Semua pengurus
+
+**A2. Data apa yang dianggap sensitif (hanya admin)**
+Sekarang: kontak darurat, agama, golongan darah, penyakit bawaan, alergi/pantangan.
+- A. Sudah pas ⭐  B. Tambah tanggal lahir / alamat Jatinangor  C. Agama dipindah ke data umum
+
+**A3. Form isi data mandiri (#isi-data)**
+Massa tanpa login bisa menambah datanya sendiri; NIM ganda ditolak, isian ditandai "BARU" sampai dicek pengurus. Rem anti-spam: maksimal 30 isian / 10 menit.
+- A. Biarkan terbuka ⭐  B. Matikan, cukup impor dari Google Form
+
+**A4. NIM**
+Sekarang wajib tepat 8 angka (325 dari 326 data massa sudah begitu).
+- A. Tetap 8 angka ⭐  B. Longgarkan
+
+**A5. Foto dari Google Form**
+Kolom foto disimpan sebagai tautan Drive saja (tidak diunggah ulang).
+- A. Cukup tautan ⭐  B. Tampilkan foto di daftar (butuh izin akses Drive per file)
 
 ---
 

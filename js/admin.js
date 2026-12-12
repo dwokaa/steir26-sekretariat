@@ -139,8 +139,8 @@ function resetPassword(id) {
 
 // ---------- HALAMAN LOG ----------
 
-const NAMA_AKSI = { tambah: "TAMBAH", ubah: "UBAH", hapus: "HAPUS", selesai: "SELESAI" };
-const WARNA_AKSI = { tambah: "lencana-hijau", ubah: "lencana-biru", hapus: "lencana-merah", selesai: "lencana-emas" };
+const NAMA_AKSI = { tambah: "TAMBAH", ubah: "UBAH", hapus: "HAPUS", selesai: "SELESAI", impor: "IMPOR" };
+const WARNA_AKSI = { tambah: "lencana-hijau", ubah: "lencana-biru", hapus: "lencana-merah", selesai: "lencana-emas", impor: "lencana-emas" };
 
 async function bukaLog() {
   const boleh = bolehMengubah();
