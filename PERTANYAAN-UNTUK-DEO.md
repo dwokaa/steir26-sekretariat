@@ -46,6 +46,7 @@
 **Catatan**
 - ✅ Semua SQL modul (schema, policies, surat, anggota, absensi, tugas, notulen, arsip, notifikasi) sudah terpasang.
 - Semua pertanyaanmu sudah terjawab dan dicatat di CLAUDE.md ("Keputusan tambahan").
+- 13 Des pagi: jadwal otomatis GitHub (keep-alive 08.00 WIB, pengingat email 07.07 WIB) belum dijalankan GitHub; jadwal GitHub memang bisa telat berjam-jam. Uji manual workflow email: berhasil (hanya peringatan "belum disiapkan", sesuai rancangan). Loop memantau; kunjungan ke website juga ikut menjaga Supabase tetap aktif.
 - Password database Supabase tidak dipakai website. Bisa di-reset kapan saja di Project Settings → Database.
 
 ---
