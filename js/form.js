@@ -195,10 +195,13 @@ async function muatDaftarForm() {
   dataForm.siap = !error || !belumTerpasang(error);
   dataForm.daftar = data || [];
   if (error) { console.error("Form:", error.message); return; }
-  // Hitung jawaban per form (hanya kolom form_id, supaya ringan)
-  const jwb = await sb.from("form_jawaban").select("form_id");
+  // Hitung jawaban per form. Pakai count (tanpa mengambil barisnya), karena Supabase
+  // hanya mengirim maksimal 1000 baris per permintaan.
   dataForm.jumlah = {};
-  for (const j of jwb.data || []) dataForm.jumlah[j.form_id] = (dataForm.jumlah[j.form_id] || 0) + 1;
+  await Promise.all(dataForm.daftar.map(async (f) => {
+    const { count } = await sb.from("form_jawaban").select("id", { count: "exact", head: true }).eq("form_id", f.id);
+    dataForm.jumlah[f.id] = count || 0;
+  }));
 }
 
 // Menu FORM (tanpa ?id=): daftar form untuk pengurus
@@ -602,6 +605,7 @@ async function bukaHasilForm(id) {
   } else {
     const [q, j, u] = await Promise.all([
       sb.from("form_pertanyaan").select("*").eq("form_id", id).order("urut"),
+      // Maksimal 1000 jawaban per form (batas Supabase per permintaan); cukup untuk 1 angkatan
       sb.from("form_jawaban").select("*").eq("form_id", id).order("dikirim"),
       sb.from("form_unggahan").select("*").eq("form_id", id),
     ]);

@@ -105,6 +105,8 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   (assets/banners/og-image-night-1200x630.jpg), js/lokal.js (localStorage aman). Laporan: CEK-BETA.md. Paket: BETA-LAUNCH.md.
 - 17 Des 2026: TTD SEKALI PAKAI di modul Surat (js/surat.js bagian 11b, supabase/migrasi-ttd-sekali.sql,
   supabase/functions/ttd-sekali). FINAL = bernomor & tanpa persetujuan, atau DISETUJUI. Satu TTD sekali pakai per surat.
+- 18 Des 2026 dini hari: MODUL FORM selesai & tayang (js/form.js, css/form.css, supabase/migrasi-form.sql BELUM dipasang).
+  Route #form (pengurus) dan #form?id=N (layar isi-form, publik, tanpa PRESS START). Hotbar HP jadi 6 kolom.
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.
