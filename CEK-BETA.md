@@ -1,9 +1,9 @@
 # CEK-BETA.md — Pemeriksaan sebelum peluncuran BETA
 
-**Tanggal:** 17 Des 2026 · **Diperiksa oleh:** Claude Code · **Website:** https://steir26-sekretariat.vercel.app
+**Tanggal:** 17 Des 2026, **diperbarui 18 Des 2026** (modul Form, TTD sekali pakai, form isi data) · **Diperiksa oleh:** Claude Code · **Website:** https://steir26-sekretariat.vercel.app
 
 > Semua uji memakai **data contoh** (mode pratinjau lokal) atau **Postgres lokal** berisi data palsu.
-> Database live (324 massa) **tidak** dibaca, disalin, atau di-ss.
+> Database live (322 massa) **tidak** dibaca, disalin, atau di-ss. Uji live dengan kunci anon hanya meminta **jumlah baris** (tanpa isi).
 
 ## Ringkasan
 
@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 1 | Keamanan (RLS, rahasia, file internal) | ✅ LULUS | Temuan sedang T1 (absen: NIM→nama) sudah diperbaiki, lihat 1d. |
 | 2 | Fungsi 14 jalur utama | ✅ 14/14 LULUS | Di pratinjau. Uji dengan akun asli = PR untukmu. |
-| 3 | Tampilan 216 kombinasi layar | ✅ 0 error, 0 meluber | Safari iOS diemulasikan (bukan HP asli). |
+| 3 | Tampilan 248 kombinasi layar (+ 88 langkah Form) | ✅ 0 error, 0 meluber | Safari iOS diemulasikan (bukan HP asli). |
 | 4 | Lighthouse beranda (HP) | ✅ Perf 89–95, A11y 100 | Target ≥ 80 / ≥ 90 tercapai. CLS 0,216 → 0,001. |
 | 5 | Ketahanan | ✅ LULUS | 9 pesan error teknis diganti kalimat ramah. |
 | 6 | Batas paket gratis | ✅ aman untuk ±350 orang | Risiko utama: unduhan file Arsip besar & kuota 1 GB. |
@@ -42,8 +42,14 @@ Setiap percobaan dibatalkan lagi (rollback). `-` = ditolak/tidak terlihat.
 | profiles | – | R/U diri sendiri | R semua, U diri sendiri | R semua, U semua |
 | email_pengingat | – | – | milik sendiri | – (admin pun tidak bisa baca email orang lain) |
 | pengingat_terkirim | – | – | – | – (hanya Edge Function) |
-| **masukan (baru)** | – (kirim lewat fungsi) | – | **–** | R + D |
-| Storage `arsip`, `ttd` | 0 file terlihat | 0 file terlihat | terlihat | terlihat |
+| **masukan** | – (kirim lewat fungsi) | – | **–** | R + D |
+| setelan (buka/tutup form isi data) | – | – | R saja (diubah admin lewat fungsi) | R saja |
+| **form, form_bagian, form_pertanyaan** (18 Des) | – (lewat fungsi) | – | RCU, D: pertanyaan; form hanya pembuat | RCUD |
+| **form_jawaban, form_unggahan** (18 Des) | – (lewat fungsi) | – | R; D jawaban hanya pembuat form | R + D |
+| form_laporan ("Bukan saya?") | – | – | – | R |
+| form_nim_gagal (rem NIM salah) | – | – | – | – |
+| Storage `arsip`, `ttd`, `form-unggahan` | 0 file terlihat | 0 file terlihat | terlihat | terlihat |
+| Storage `form-header` (poster form) | publik lewat URL (memang untuk umum) | | unggah/hapus | unggah/hapus |
 
 Pemeriksaan tambahan (lulus):
 - Tugas INTERNAL (publik = false) tidak terlihat guest/menunggu.
@@ -58,6 +64,12 @@ Pemeriksaan tambahan (lulus):
 | `absen_lokasi`, `ajukan_izin` | absen & izin peserta | hanya saat sesi dibuka, NIM harus terdaftar |
 | `kirim_masukan` (baru) | form masukan beta | maks 5 kiriman/10 menit/perangkat, maks 60/10 menit total, teks ≤ 1000 huruf, rating 1–5 |
 | `jarak_meter` | hitung jarak | matematika saja |
+| `status_isi_data`, `isi_data_mandiri` | form isi data #isi-data | admin bisa TUTUP; maks 30 isian/10 menit; NIM ganda ditolak tanpa data pemilik |
+| `info_form` (18 Des) | judul & pertanyaan form | pertanyaan hanya dikirim saat form buka; tanpa data pengisi |
+| `cek_nim_form` | NIM → nama **tersamar** | 10 NIM salah/perangkat/form = diblokir |
+| `izin_unggah_form` | izin unggah 1 file | form buka, NIM terdaftar, ≤ 10 MB, PDF/JPG/PNG/DOCX, 20 file/10 menit/perangkat, tolak kalau Storage > 900 MB; file hanya bisa diunggah ke path berizin selama 15 menit |
+| `kirim_jawaban`, `ubah_jawaban`, `ambil_jawaban_saya` | isi & edit jawaban | semua aturan dicek ulang di server (wajib, tipe, pilihan, kuota, jam, sekali/berkali, alur bagian); edit butuh token rahasia (disimpan sebagai md5); 10 kiriman/10 menit/perangkat |
+| `lapor_bukan_saya` | laporan ke admin | 3/hari/perangkat, 30/jam total |
 
 ### 1c. Rahasia di riwayat git (101 commit, semua cabang)
 - Satu-satunya kunci yang pernah ter-commit: kunci **anon** (role `anon`, memang publik). ✅
@@ -80,6 +92,11 @@ Pemeriksaan tambahan (lulus):
 
 ---
 
+### 1f. Uji RLS ulang 18 Des 2026
+- **Postgres lokal**, semua migrasi (termasuk `migrasi-form.sql`), matriks 31 tabel × 4 peran: hasil seperti tabel 1a. Tabel form tidak terbaca guest/menunggu; jawaban hanya bisa dihapus pembuat form/admin (pengurus lain: 0 baris terhapus).
+- **Website live, kunci anon** (hanya jumlah baris, tanpa isi): `anggota`, `anggota_sensitif`, `kehadiran`, `log`, `surat`, `tanda_tangan`, `notulen`, `profiles`, `berkas`, `notifikasi`, `nomor_surat`, dan lainnya = **0 baris**. `masukan`, `setelan`, `sesi_absen`, `absen_gagal`, `email_pengingat`, `pengingat_terkirim` = **ditolak (401)**. Yang terlihat hanya tabel beranda publik (1 pengumuman). Storage `arsip` & `ttd` = **0 file**. Tabel form belum ada di live (menunggu pemasangan).
+- Uji khusus Form di Postgres lokal (13 kelompok, semua lulus): NIM tak terdaftar ditolak, rem 10 NIM salah, kuota penuh & tutup otomatis + notifikasi, jam tutup/belum buka, branching (bagian yang dilompati diabaikan walau ada pertanyaan wajib), file > 10 MB/tipe salah/path liar ditolak, file milik NIM lain tidak bisa dipakai, sekali bisa diedit (token salah ditolak), rem 10 kiriman, "Bukan saya?" ke admin, log tidak kebanjiran, migrasi aman dijalankan ulang.
+
 ## 2. Fungsi (pratinjau lokal, data contoh, Chrome headless)
 
 | Jalur | Hasil |
@@ -93,6 +110,9 @@ Pemeriksaan tambahan (lulus):
 | Arsip: unggah foto 1600×1200 (dikompres) | ✅ |
 | Kalender (publik) | ✅ |
 | Admin: daftar akun + daftar masukan beta | ✅ |
+| Surat: TTD sekali pakai (unggah/gambar, terkunci setelah FINAL, tertanam di .docx) | ✅ 12/12 (17 Des) |
+| Form isi data #isi-data: NIM 8 angka, NIM ganda, centang persetujuan, BUKA/TUTUP admin | ✅ 6/6 (17 Des) |
+| **Form (18 Des):** link langsung, NIM salah/tak terdaftar, nama tersamar + Bukan saya?, wajib, branching + KEMBALI, unggah (tipe/ukuran), KIRIM, sekali + EDIT JAWABAN, kuota/jam tutup/belum buka, SALIN LINK/WA, template, editor semua tipe, hasil JAWABAN/REKAP/BELUM + SALIN, unduh Excel, hapus jawaban, TUTUP | ✅ 15/15 |
 | Log | ✅ |
 | Notifikasi: buka panel → TANDAI DIBACA | ✅ |
 | Cari (Ctrl+K) "rapat" → 12 hasil | ✅ |
@@ -122,6 +142,9 @@ Pemeriksaan tambahan (lulus):
 | **Sesudah perbaikan** (3 putaran, live 17 Des) | **89 / 95 / 95** | **100** | **100** | **100** |
 
 Angka sesudah: FCP 1,1–1,4 s · LCP 2,9–3,2 s · TBT 0–100 ms · CLS 0,001.
+
+**18 Des (modul Form, pratinjau lokal):** halaman isi `#form?id=1` A11y **100** (HP & laptop), menu Form A11y 96 → **100** setelah
+tombol hijau (#2E9A4C 3,6:1 → #237F3E 5,0:1) dan tombol biru bawaan (#2F8ACC → #2878B5 4,7:1) digelapkan untuk seluruh website.
 
 Yang diperbaiki:
 - **Layout shift (CLS 0,216 → 0):** pita beta dulu muncul setelah JavaScript jalan sehingga isi halaman terdorong. Sekarang pita ada sejak awal dan disembunyikan sebelum halaman tergambar kalau sudah ditutup.

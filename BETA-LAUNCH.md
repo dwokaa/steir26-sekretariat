@@ -17,6 +17,7 @@
 - [ ] Buat cadangan pertama (CEK-BETA.md bagian 7, Cara A).
 - [ ] Cek pratinjau link: tempel link website di chat WhatsApp ke dirimu sendiri → harus muncul gambar logo + 5 gajah.
 - [ ] Minta 2–3 pengurus login dan isi NIM di PROFIL.
+- [ ] Modul Form: pastikan `supabase/migrasi-form.sql` sudah dipasang (menu Form tidak lagi "menunggu pemasangan database"). Buat 1 form uji dari template → isi dari HP → cek HASIL → HAPUS form uji.
 
 ### Hari-H
 - [ ] Pagi: buka website di HP & laptop, mode Malam & Siang. Tidak ada pita merah "DATA GAGAL DIMUAT".
@@ -40,7 +41,7 @@
 > Website **Sekretariat STEI-R 26** sekarang bisa dicoba dalam **versi BETA**:
 > 👉 https://steir26-sekretariat.vercel.app
 >
-> Di sana ada pengumuman, agenda minggu ini, tenggat (Quest Log), kalender, dan absen lewat link.
+> Di sana ada pengumuman, agenda minggu ini, tenggat (Quest Log), kalender, absen lewat link, dan form pendaftaran/survei yang cukup diisi pakai NIM.
 > Tampilannya pixel art ala game, ada mode Siang & Malam juga 😆
 >
 > Kami butuh bantuan kalian: coba buka di HP, klik-klik sebentar (±5 menit), lalu isi masukan di sini:
@@ -74,6 +75,8 @@
 | 5 | Pengurus | Daftar akun → setelah disetujui, isi NIM di PROFIL → buat **Tugas** dengan checklist → pindahkan di KANBAN → tandai selesai. | Notifikasi lonceng muncul untuk PIC? |
 | 6 | Pengurus (sekretaris) | **Surat**: tulis surat dari template → AMBIL NOMOR → UNDUH WORD → buka di Word/Google Docs. | Kop & tanda tangan rapi? Nomor benar? |
 | 7 | Pengurus | **Absensi**: buat sesi + PILIH DI PETA → bagikan link → lihat daftar hadir & rekap Excel. **Notulen**: buat notulen dari sesi itu → SALIN UNTUK WA. | Data hadir masuk real-time? Rekap cocok? |
+| 8 | Massa | Buka link **form** dari pengurus (`…/#form?id=N`) → ketik NIM → cek namamu tampil tersamar → isi sampai KIRIM → coba **EDIT JAWABAN**. Coba juga NIM salah sekali. | Nama tersamar benar? Pertanyaan per bagian jelas di HP? Unggah file jalan? |
+| 9 | Pengurus | **Form**: buat form dari template (misalnya Konfirmasi Kehadiran) → atur jam tutup & kuota → SALIN PESAN WA → setelah ada jawaban, buka HASIL: REKAP, BELUM MENGISI (+ SALIN DAFTAR), UNDUH EXCEL. Lalu HAPUS form uji. | Editor mudah dipahami? Lompat bagian benar? Excel rapi? |
 
 ---
 
