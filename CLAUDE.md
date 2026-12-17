@@ -28,7 +28,8 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ modul-arsip.sql, modul-notifikasi.sql: 12 Des 12:40 (dipasang Claude chat; cek: tabel berkas, bucket arsip, trigger notifikasi aktif)
 - ✅ migrasi-absensi-lokasi, migrasi-anggota-sensitif, migrasi-surat-nomor, migrasi-pengingat-email: 17 Des 13:30 (dipasang Claude chat; cek: 324 tgl lahir + 319 alamat pindah utuh, kolom lama hilang, nomor terakhir 023 → berikutnya 024)
 - ✅ migrasi-testimoni.sql (17 Des 14:42) dan migrasi-absen-samaran.sql (terdeteksi terpasang 17 Des ±15.45: fungsi baru aktif, absen_gagal tertutup untuk guest)
-- ⏳ migrasi-ttd-sekali.sql + Edge Function ttd-sekali: belum (push 17 Des malam; TTD sekali pakai di modul Surat)
+- ✅ migrasi-ttd-sekali.sql (terdeteksi terpasang 17 Des ±19.40: fungsi ada, anon ditolak 42501)
+- ⏳ Edge Function ttd-sekali: belum di-deploy (404). Tanpa secret baru.
 - ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
 ## Stack (jangan diganti tanpa izin Deo)
