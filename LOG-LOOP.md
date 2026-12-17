@@ -83,3 +83,4 @@
 2026-12-18 03:05 | Uji ujung-ke-ujung Form (website asli -> PostgREST lokal -> Postgres palsu) 8/8; bug file tertinggal setelah HAPUS FORM diperbaiki di migrasi-form.sql (belum terpasang) | lihat commit
 2026-12-18 03:15 | Uji ujung-ke-ujung jalur publik (#isi-data, #masukan, absen lokasi) ke PostgREST lokal 4/4; CEK-BETA 2b | lihat commit
 2026-12-18 03:40 | Cek ringan: migrasi-form belum terpasang (404), tanpa jawaban baru; sapuan live 0 luber/0 error (timeout gambar sesaat, diulang bersih) | -
+2026-12-18 04:06 | Tidak ada pekerjaan baru: migrasi-form belum terpasang (404), tanpa jawaban baru; struktur & komentar form.js dicek rapi | -
