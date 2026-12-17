@@ -4,9 +4,11 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 17 Des 2026, ±21.15 WIB (form isi data AKTIF)
+**Terakhir diperbarui:** 18 Des 2026, ±00.25 WIB (modul FORM jadi, menunggu pemasangan database)
 
 **Selesai sejak rekap terakhir** (sudah tayang di website)
+- **🆕 MODUL FORM (ala Google Form) sudah tayang, menunggu database (PR 0):** menu **Form** di hotbar. Kamu bisa membuat form baru atau memakai 4 template, dengan semua tipe pertanyaan termasuk unggah file, bagian + lompat bagian, gambar header, jam buka–tutup, kuota, TUTUP, sekali/berkali-kali, data Anggota yang ikut, pesan terima kasih, SALIN LINK, dan SALIN PESAN WA. Massa mengisi tanpa login di `#form?id=N`: ketik NIM → nama tersamar + BUKAN SAYA? → isi per bagian → KIRIM → EDIT JAWABAN. Hasil tersedia di tab JAWABAN / REKAP (pie & batang) / BELUM MENGISI (+ SALIN), plus UNDUH EXCEL/CSV dan unduh file unggahan. Diuji di Postgres lokal (13 kelompok uji: NIM tak terdaftar, rem 10 NIM salah, kuota, jam tutup, branching, file >10 MB/tipe salah, guest tidak bisa membaca jawaban, sekali bisa diedit) + pratinjau 15/15. Sapuan 248 layar: tidak ada yang meluber dan tidak ada error. Lighthouse aksesibilitas 100.
+- **Perbaikan kecil yang ikut:** judul berfont pixel yang mengandung "fi" dulu tampil aneh ("Konfirmasi" → "KonArmasi"), sekarang benar. Tombol hijau dan tombol biru bawaan sedikit digelapkan supaya tulisannya lebih terbaca (kontras ≥ 4,5:1).
 - **Form isi data mandiri `#isi-data` dinyalakan lagi:** link https://steir26-sekretariat.vercel.app/#isi-data (tombol SALIN LINK di menu Anggota). Data pribadi & kesehatan masuk ke data sensitif (khusus admin), ada centang persetujuan + tautan Privasi, dan kamu (admin) bisa BUKA/TUTUP FORM di menu Anggota setelah pendataan selesai. ✅ AKTIF & TERBUKA (dipasang Claude chat 21:00). Coba sekali dari HP dengan NIM uji, cek tanda BARU di Anggota, lalu HAPUS data uji itu.
 - **TTD sekali pakai (modul Surat):** tombol INSERT TANDA TANGAN (SEKALI PAKAI) di editor surat, dengan dua cara: UNGGAH gambar (latar putih otomatis transparan) atau GAMBAR LANGSUNG pakai jari. TTD dikunci ke satu surat, tidak masuk pustaka, terkunci setelah FINAL/DISETUJUI, ikut terhapus bersama suratnya, dan tercatat di Log. ✅ AKTIF (database + Edge Function terpasang Claude chat 19:45).
 - **Halaman Privasi final:** label DRAF dihapus, kontak permintaan lihat/koreksi/hapus data = LINE **Dwdeo.oka**.
@@ -19,7 +21,7 @@
 - **Paket peluncuran → `BETA-LAUNCH.md`:** checklist hari-H, pesan ajakan (grup + japri), 7 skenario tester, cara membaca/ekspor testimoni.
 
 **PR untuk Deo (urut)**
-0. **Pasang `supabase/migrasi-form.sql` (±2 menit, minta Claude chat):** modul FORM baru (sedang dibuat). Sebelum dipasang, menu FORM menampilkan "menunggu pemasangan database" dan bagian website lain tetap jalan. Tidak butuh Edge Function atau kunci apa pun.
+0. **Pasang `supabase/migrasi-form.sql` (±2 menit, minta Claude chat), lalu coba modul Form (±5 menit):** file ini hanya MENAMBAH tabel/fungsi/bucket baru (form-unggahan privat, form-header publik untuk poster) dan tidak mengubah data lama. Tidak butuh Edge Function atau kunci. Setelah terpasang: Form → template Konfirmasi Kehadiran → SIMPAN → SALIN LINK → buka di HP → isi dengan NIM-mu → cek tab JAWABAN/REKAP → HAPUS form uji itu.
 1. **Kembalikan nomor surat ke 024 (±2 menit, minta Claude chat):** jalankan `supabase/perbaikan-nomor-uji.sql`. Langkah 1 di file itu hanya MENAMPILKAN nomor 024–026 dan surat ujinya; pastikan ketiganya memang surat uji, baru jalankan seluruh file. Hasil: 3 nomor uji dihapus dari buku nomor, surat uji kembali DRAF (hapus sendiri di Surat kalau mau), surat berikutnya 024. Pengaman: kalau ternyata bukan tepat 3 nomor setelah 023, file batal tanpa mengubah apa pun. Lain kali, tes AMBIL NOMOR cukup di pratinjau lokal.
 2. **Ikuti checklist H-1 di `BETA-LAUNCH.md` (±20 menit):** kirim 1 masukan uji di `#masukan` lalu HAPUS di Admin → FEEDBACK, cek pratinjau link di WhatsApp, dan cadangan pertama.
 3. **Tes di iPhone asli (±5 menit):** Safari iPhone, Malam & Siang, kirim masukan. Kirim ss kalau ada yang aneh.
