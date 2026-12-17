@@ -4,7 +4,7 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 17 Des 2026, ±20.55 WIB (form isi data dinyalakan lagi)
+**Terakhir diperbarui:** 17 Des 2026, ±20.45 WIB (form isi data dinyalakan lagi)
 
 **Selesai sejak rekap terakhir** (sudah tayang di website)
 - **Form isi data mandiri `#isi-data` dinyalakan lagi:** link https://steir26-sekretariat.vercel.app/#isi-data (tombol SALIN LINK di menu Anggota). Data pribadi & kesehatan masuk ke data sensitif (khusus admin), ada centang persetujuan + tautan Privasi, dan kamu (admin) bisa BUKA/TUTUP FORM di menu Anggota setelah pendataan selesai. Aktif setelah PR 1; sebelum itu halamannya bertuliskan "menunggu pemasangan database".
