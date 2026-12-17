@@ -314,6 +314,7 @@ async function bukaEditorForm(id, kunciTemplate) {
   // Gambar header yang tersimpan di database saat editor dibuka (untuk membersihkan yang lama saat diganti)
   dataForm.edit.headerAwal = dataForm.edit.form.header_path;
   isiPengaturanForm();
+  await muatPemakaianStorage();
   gambarEditor();
   $("pesan-editor-form").textContent = "";
   tampilkanBagianForm("editor");
@@ -369,6 +370,24 @@ async function unggahHeaderForm() {
   tampilkanHeaderEditor();
 }
 
+// Pemakaian storage seluruh website (fungsi pemakaian_storage dari modul Arsip), untuk peringatan kuota 1 GB
+async function muatPemakaianStorage() {
+  if (MODE_PRATINJAU) { dataForm.storage = 412 * 1024 * 1024; return; }
+  const { data, error } = await sb.rpc("pemakaian_storage");
+  dataForm.storage = error ? null : Number(data);
+}
+
+function tampilkanPeringatanStorage() {
+  const adaUnggah = dataForm.edit.pertanyaan.some((q) => q.tipe === "unggah");
+  const el = $("fe-peringatan-storage");
+  el.hidden = !adaUnggah;
+  if (!adaUnggah) return;
+  const pakai = dataForm.storage;
+  const teksPakai = pakai == null ? "" : ` Sekarang terpakai <b>${ukuranTeks(pakai)}</b> dari 1 GB (${Math.round((pakai / (1024 * 1024 * 1024)) * 100)}%).`;
+  el.innerHTML = `⚠ Form ini menerima <b>unggah file</b> (maks 10 MB per file). Penyimpanan gratis website total hanya <b>1 GB</b> untuk semua modul.${teksPakai} ` +
+    `Contoh: 100 orang × 5 MB = 500 MB. Minta file kecil (PDF dikompres), dan hapus form lama yang sudah tidak dipakai. Unggahan baru ditolak otomatis kalau total lewat 900 MB.`;
+}
+
 // Pilihan tujuan "lompat ke" (untuk bagian dan untuk jawaban)
 function opsiTujuan(terpilih, teksKosong) {
   const ed = dataForm.edit;
@@ -381,6 +400,7 @@ function opsiTujuan(terpilih, teksKosong) {
 // (lihat ubahIsianEditor), jadi gambar ulang hanya perlu saat susunan berubah.
 function gambarEditor() {
   const ed = dataForm.edit;
+  tampilkanPeringatanStorage();
   const banyakBagian = ed.bagian.length > 1;
   $("fe-bagian").innerHTML = ed.bagian.map((b, ib) => {
     const daftarQ = ed.pertanyaan.map((q, iq) => ({ q, iq })).filter((x) => x.q.bagian_kunci === b.kunci);
