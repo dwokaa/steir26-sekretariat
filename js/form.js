@@ -314,6 +314,9 @@ async function bukaEditorForm(id, kunciTemplate) {
   // Gambar header yang tersimpan di database saat editor dibuka (untuk membersihkan yang lama saat diganti)
   dataForm.edit.headerAwal = dataForm.edit.form.header_path;
   isiPengaturanForm();
+  // HAPUS FORM hanya untuk pembuat form atau admin (form baru cukup BATAL)
+  const f = dataForm.edit.form;
+  $("fe-hapus").hidden = !f.id || !(MODE_PRATINJAU || adalahAdmin() || f.dibuat_oleh === profilSaya?.id);
   await muatPemakaianStorage();
   gambarEditor();
   $("pesan-editor-form").textContent = "";
@@ -613,15 +616,17 @@ async function hapusFormIni() {
     DATA_CONTOH.form = DATA_CONTOH.form.filter((x) => x.id !== f.id);
     DATA_CONTOH.form_jawaban = DATA_CONTOH.form_jawaban.filter((x) => x.form_id !== f.id);
   } else {
-    // File di storage dihapus dulu (database tidak bisa menghapus file storage sendiri)
+    // Catat lokasi file dulu, lalu hapus form di database (jawaban & catatan file ikut terhapus).
+    // File di storage baru dibuang SETELAH database berhasil, supaya kalau ditolak (bukan pembuat form)
+    // tidak ada file yang hilang sementara jawabannya masih ada.
     const { data: file } = await sb.from("form_unggahan").select("path").eq("form_id", f.id);
     const paths = (file || []).map((x) => x.path);
-    if (paths.length) await sb.storage.from("form-unggahan").remove(paths);
     const { data: terhapus, error } = await sb.from("form").delete().eq("id", f.id).select("id");
     if (error || !terhapus?.length) {
       dialogRPG({ judul: "GAGAL", teks: error ? pesanGagalForm(error) : "Hanya pembuat form atau admin yang bisa menghapus form ini.", pose: "panic" });
       return;
     }
+    if (paths.length) await sb.storage.from("form-unggahan").remove(paths);
     if (f.header_path) await sb.storage.from("form-header").remove([f.header_path]);
   }
   kabar("FORM DIHAPUS");
@@ -657,9 +662,10 @@ async function bukaHasilForm(id) {
   gantiTabHasil(dataForm.tabHasil);
 }
 
-// File yang diunggah tapi tidak jadi dipakai (pengisi batal / ganti file) dibersihkan setelah 1 jam
+// File yang diunggah tapi tidak jadi dipakai (pengisi batal / ganti file) dibersihkan setelah 24 jam.
+// (Tidak lebih cepat: orang yang mengisi form pelan-pelan belum tentu sudah menekan KIRIM.)
 async function bersihkanFileYatim(unggahan) {
-  const batas = Date.now() - 3600000;
+  const batas = Date.now() - 24 * 3600000;
   const yatim = unggahan.filter((x) => !x.jawaban_id && new Date(x.dibuat) < batas);
   if (!yatim.length) return;
   await sb.storage.from("form-unggahan").remove(yatim.map((x) => x.path));
@@ -734,13 +740,14 @@ async function hapusJawabanForm(id) {
   if (!(await dialogRPG({ judul: "HAPUS JAWABAN?", teks: `Jawaban ${j.nim} (${j.nama}) beserta file unggahannya dihapus permanen.`, konfirmasi: true, pose: "panic" }))) return;
   if (MODE_PRATINJAU) DATA_CONTOH.form_jawaban = DATA_CONTOH.form_jawaban.filter((x) => x.id !== id);
   else {
+    // Database dulu, file storage sesudahnya (alasannya sama dengan hapusFormIni)
     const paths = dataForm.hasil.unggahan.filter((u) => u.jawaban_id === id).map((u) => u.path);
-    if (paths.length) await sb.storage.from("form-unggahan").remove(paths);
     const { data: terhapus, error } = await sb.from("form_jawaban").delete().eq("id", id).select("id");
     if (error || !terhapus?.length) {
       dialogRPG({ judul: "GAGAL", teks: error ? pesanGagalForm(error) : "Hanya pembuat form atau admin yang bisa menghapus jawaban.", pose: "panic" });
       return;
     }
+    if (paths.length) await sb.storage.from("form-unggahan").remove(paths);
   }
   kabar("JAWABAN DIHAPUS");
   await muatDaftarForm();
