@@ -45,8 +45,14 @@ js/cari.js              pencarian global (Ctrl+K)
 js/notifikasi.js        lonceng notifikasi
 js/profil.js            dialog profil & ganti password
 js/kelola.js            EDIT MODE: kelola pengumuman, agenda, Party Stats
+js/tentang.js           halaman publik Tentang STEI-R 26
+js/masukan.js           BETA: pita beta, form masukan & testimoni (#masukan), daftar masukan admin
+js/lokal.js             simpan/baca localStorage dengan aman (try/catch)
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
+supabase/migrasi-testimoni.sql  tabel masukan BETA + fungsi kirim_masukan (guest)
+CEK-BETA.md             laporan pemeriksaan sebelum beta (keamanan, fungsi, tampilan, kuota, cadangan)
+BETA-LAUNCH.md          paket peluncuran beta (checklist, pesan ajakan, skenario tester)
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
 supabase/schema.sql     tabel, fungsi peran, trigger log
 supabase/policies.sql   aturan akses (Row Level Security)
@@ -151,6 +157,12 @@ Pengurus yang login melihat tombol **✎ KELOLA** di bagian Party Stats, Event S
 ## Profil
 
 Klik avatar + nama di kanan atas (setelah login): ganti nama tampilan, avatar karakter, dan password sendiri (`js/profil.js`). Username, role, dan jabatan hanya bisa diubah admin; ini dijaga trigger `jaga_profil` di database.
+
+## Masukan & testimoni BETA
+
+Jalankan `supabase/migrasi-testimoni.sql` di SQL Editor (sekali saja). Siapa saja bisa mengisi form di `#masukan` tanpa login
+(maks 5 kiriman per 10 menit per perangkat). Hanya admin yang bisa membaca, menyaring, mengunduh (Excel/CSV), dan menghapus
+masukan di menu **Admin → FEEDBACK**. Halaman `#privasi` menjelaskan data yang disimpan. Cara mencadangkan data: `CEK-BETA.md` bagian 7.
 
 ## Pengingat email (opsional)
 
