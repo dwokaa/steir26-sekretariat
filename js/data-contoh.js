@@ -247,4 +247,37 @@ const DATA_CONTOH = {
     { id: 2, dibuat: new Date(Date.now() - 2 * 3600000).toISOString(), nama: null, angkatan: null, peran: "massa", rating: 3, suka: "Absen pakai link cepat.", perbaiki: "Di HP kecil tombol menu agak rapat.", boleh_dikutip: false },
     { id: 1, dibuat: new Date(Date.now() - 26 * 3600000).toISOString(), nama: "Contoh Massa", angkatan: "2026", peran: "massa", rating: 5, suka: "Tampilan pixel-nya lucu, pengumuman gampang dicari!", perbaiki: null, boleh_dikutip: true },
   ],
+
+  // ----- Modul Form (tabel form, form_bagian, form_pertanyaan, form_jawaban) -----
+  // Form 1: dua bagian dengan lompat bagian ("Tidak hadir" → bagian alasan). Form 2: ditutup.
+  form: [
+    { id: 1, judul: "Konfirmasi Kehadiran Makrab", deskripsi: "Konfirmasi kehadiranmu di Malam Keakraban angkatan.", header_path: null,
+      buka_mulai: null, buka_sampai: new Date(Date.now() + 3 * 86400000).toISOString(), kuota: 150, ditutup: false, mode: "sekali",
+      data_anggota: "dasar", pesan_terima_kasih: "Terima kasih! Sampai jumpa di Makrab.", dibuat_oleh: "u1", dibuat: new Date(Date.now() - 2 * 86400000).toISOString() },
+    { id: 2, judul: "Pendataan Ukuran Baju Angkatan", deskripsi: "Pilih ukuran baju angkatan.", header_path: null,
+      buka_mulai: null, buka_sampai: null, kuota: null, ditutup: true, mode: "sekali",
+      data_anggota: "kontak", pesan_terima_kasih: "Terima kasih!", dibuat_oleh: "u1", dibuat: new Date(Date.now() - 9 * 86400000).toISOString() },
+  ],
+  form_bagian: [
+    { form_id: 1, kunci: "b_hadir", judul: "Kehadiran", deskripsi: "", lanjut: null },
+    { form_id: 1, kunci: "b_alasan", judul: "Alasan tidak hadir", deskripsi: "", lanjut: null },
+    { form_id: 2, kunci: "b_ukuran", judul: "Ukuran", deskripsi: "", lanjut: null },
+  ],
+  form_pertanyaan: [
+    { form_id: 1, bagian_kunci: "b_hadir", kunci: "q_hadir", tipe: "pilihan_ganda", judul: "Apakah kamu akan hadir?", keterangan: "", wajib: true,
+      pilihan: ["Hadir", "Tidak hadir"], lompat: { "Hadir": "kirim", "Tidak hadir": "b_alasan" }, pengaturan: {} },
+    { form_id: 1, bagian_kunci: "b_hadir", kunci: "q_semangat", tipe: "skala", judul: "Seberapa semangat kamu?", keterangan: "", wajib: false, pilihan: [], lompat: {}, pengaturan: {} },
+    { form_id: 1, bagian_kunci: "b_hadir", kunci: "q_makan", tipe: "kotak_centang", judul: "Pantangan makanan", keterangan: "Boleh lebih dari satu", wajib: false,
+      pilihan: ["Tidak ada", "Vegetarian", "Alergi kacang", "Alergi seafood"], lompat: {}, pengaturan: {} },
+    { form_id: 1, bagian_kunci: "b_alasan", kunci: "q_alasan", tipe: "paragraf", judul: "Alasan tidak hadir", keterangan: "", wajib: true, pilihan: [], lompat: {}, pengaturan: {} },
+    { form_id: 1, bagian_kunci: "b_alasan", kunci: "q_bukti", tipe: "unggah", judul: "Surat izin (opsional)", keterangan: "", wajib: false, pilihan: [], lompat: {}, pengaturan: {} },
+    { form_id: 2, bagian_kunci: "b_ukuran", kunci: "q_ukuran", tipe: "pilihan_ganda", judul: "Ukuran baju", keterangan: "", wajib: true, pilihan: ["S", "M", "L", "XL"], lompat: {}, pengaturan: {} },
+    { form_id: 2, bagian_kunci: "b_ukuran", kunci: "q_jumlah", tipe: "angka", judul: "Jumlah baju", keterangan: "", wajib: true, pilihan: [], lompat: {}, pengaturan: { min: 1, max: 5 } },
+  ],
+  form_jawaban: [
+    { id: 1, form_id: 1, nim: "16526002", nama: "Bunga Lestari Contoh", jurusan: null, isi: { q_hadir: "Hadir", q_semangat: 5, q_makan: ["Vegetarian"] }, dikirim: new Date(Date.now() - 30 * 3600000).toISOString() },
+    { id: 2, form_id: 1, nim: "16526003", nama: "Candra Wijaya", jurusan: null, isi: { q_hadir: "Hadir", q_semangat: 4, q_makan: ["Tidak ada"] }, dikirim: new Date(Date.now() - 20 * 3600000).toISOString() },
+    { id: 3, form_id: 1, nim: "16526004", nama: "Dewi Anggraini", jurusan: null, isi: { q_hadir: "Tidak hadir", q_alasan: "Pulang kampung, tiket sudah dibeli." }, dikirim: new Date(Date.now() - 5 * 3600000).toISOString() },
+    { id: 4, form_id: 2, nim: "16526001", nama: "Andi Contoh Pratama", jurusan: null, no_hp: "+6281200000001", id_line: "@andi.contoh", isi: { q_ukuran: "L", q_jumlah: 2 }, dikirim: new Date(Date.now() - 8 * 86400000).toISOString() },
+  ],
 };

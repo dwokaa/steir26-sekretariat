@@ -47,10 +47,12 @@ js/profil.js            dialog profil & ganti password
 js/kelola.js            EDIT MODE: kelola pengumuman, agenda, Party Stats
 js/tentang.js           halaman publik Tentang STEI-R 26
 js/masukan.js           BETA: pita beta, form masukan & testimoni (#masukan), daftar masukan admin
+js/form.js              modul Form (pembuat form ala Google Form) + halaman isi #form?id=N
 js/lokal.js             simpan/baca localStorage dengan aman (try/catch)
 css/surat.css           tampilan modul Surat
 supabase/modul-surat.sql  tabel + aturan akses modul Surat
 supabase/migrasi-testimoni.sql  tabel masukan BETA + fungsi kirim_masukan (guest)
+supabase/migrasi-form.sql       modul Form: tabel form, jawaban, unggahan + fungsi untuk pengisi (guest)
 CEK-BETA.md             laporan pemeriksaan sebelum beta (keamanan, fungsi, tampilan, kuota, cadangan)
 BETA-LAUNCH.md          paket peluncuran beta (checklist, pesan ajakan, skenario tester)
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
@@ -148,6 +150,20 @@ Jalankan `supabase/modul-arsip.sql` di SQL Editor. File ini membuat tabel `berka
 - Unggah banyak file sekaligus, 10 kategori, filter angkatan (arsip warisan), pencarian, unduh, dan hapus.
 - Foto dikompres di browser sebelum diunggah. PDF diunggah apa adanya.
 - Bar kuota menghitung semua file di Storage (termasuk tanda tangan) terhadap batas 1 GB paket gratis.
+
+## Modul Form
+
+Pasang `supabase/migrasi-form.sql` (sekali). Sebelum dipasang, menu Form menampilkan "menunggu pemasangan database" dan bagian lain website tetap jalan. Tidak butuh Edge Function atau kunci rahasia.
+
+- **Pengurus (menu FORM):** + FORM BARU atau mulai dari 4 template (Pendaftaran Panitia, Survei Kepuasan Acara, Pendataan Ukuran Baju, Konfirmasi Kehadiran). Semua tipe pertanyaan: singkat, paragraf, pilihan ganda, kotak centang, dropdown, tanggal, jam, skala 1–5, angka (min/maks), unggah file.
+- **Bagian & lompat bagian:** tiap bagian punya aturan "setelah bagian ini"; pilihan ganda/dropdown bisa melompat ke bagian lain atau langsung kirim berdasarkan jawaban.
+- **Pengaturan:** jam buka–tutup (WIB), kuota (form tutup otomatis saat penuh), tombol TUTUP, "sekali per NIM (bisa diedit)" atau "berkali-kali", data Anggota yang ikut (nama+NIM+jurusan, atau + No HP & ID LINE), gambar header, pesan terima kasih.
+- **Bagikan:** SALIN LINK (`https://steir26-sekretariat.vercel.app/#form?id=N`) atau SALIN PESAN WA.
+- **Massa (tanpa login):** buka link → ketik NIM → nama tampil tersamar ("Andi C*** P***") + tombol BUKAN SAYA? (lapor ke admin) → isi per bagian → KIRIM. 10 NIM salah dari satu perangkat di satu form = perangkat itu diblokir di form itu. EDIT JAWABAN hanya dari perangkat yang dipakai mengisi (token rahasia di browser).
+- **Hasil:** tab JAWABAN (tabel, hapus jawaban: pembuat form/admin), REKAP (pie untuk pilihan ganda/dropdown, batang untuk kotak centang/skala, ringkasan angka, daftar teks), BELUM MENGISI (dibanding daftar Anggota + SALIN DAFTAR), UNDUH EXCEL/CSV, unduh file unggahan (link berlaku 5 menit).
+- **Unggahan:** bucket privat `form-unggahan` (maks 10 MB; PDF/JPG/PNG/DOCX). Guest hanya bisa mengunggah ke lokasi yang baru diizinkan server (15 menit). File ikut terhapus saat jawaban/form dihapus; file yang tidak jadi dipakai dibersihkan saat pengurus membuka hasil. Server menolak unggahan baru kalau total Storage > 900 MB (batas gratis 1 GB).
+- **Notifikasi lonceng** untuk pembuat form: kuota hampir penuh (90%), kuota penuh, form ditutup orang lain. Laporan "Bukan saya?" masuk ke lonceng admin.
+- Semua aturan (wajib, tipe, pilihan, kuota, jam, sekali/berkali, ukuran & tipe file, rem spam) diperiksa ulang di server.
 
 ## Pencarian global
 

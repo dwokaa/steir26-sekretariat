@@ -120,7 +120,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   diizinkan izin_unggah_form (15 menit); pengurus membuka lewat signed URL 5 menit dan menghapus file dari browser
   (tanpa Edge Function). Poster header di bucket publik form-header. Jawaban dihapus hanya oleh pembuat form/admin.
   File: supabase/migrasi-form.sql, js/form.js, css/form.css.
-- 17 Des 2026 ~20:55 (Claude chat, atas permintaan Deo): 3 NIM bertanda merah di sheet DATA MASSA dihapus dari website (13226035, 13226031, 18026024). Syady 'Aqil Fairuz Meji ditambahkan dengan NIM 16526104 (di form ia salah tulis 16526105, yang milik Vino). Total anggota sekarang 322.
+- 17 Des 2026 ~20:55 (Claude chat, atas permintaan Deo): 3 NIM bertanda merah di sheet DATA MASSA dihapus dari website (13226035, 13226031, 18026024). Syady 'Aqil Fairuz Meji ditambahkan dengan NIM 16526104 (di form ia salah tulis 16526105, yang milik Vino). Total anggota sekarang 322. JANGAN impor ulang CSV/Google Form lama tanpa membetulkan NIM Syady dulu. Pada hari yang sama form #isi-data dibuka lagi (migrasi-isi-data-lagi terpasang) dan TTD sekali pakai terpasang.
 - 17 Des 2026 (menggantikan A3): form isi data mandiri #isi-data DINYALAKAN LAGI untuk massa yang belum terdaftar.
   Sama seperti versi lama (NIM 8 angka, NIM ganda ditolak tanpa data pemilik, tanda BARU, rem 30 isian/10 menit),
   ditambah: data pribadi & kesehatan masuk anggota_sensitif, centang persetujuan + tautan Privasi, SALIN LINK di modul

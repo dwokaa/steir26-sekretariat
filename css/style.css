@@ -83,6 +83,9 @@ html {
 }
 
 body {
+  /* Matikan ligatur: di Pixelify Sans "fi" tergambar seperti "A" (Konfirmasi → KonArmasi).
+     Dipakai font-feature-settings (bukan font-variant-ligatures) karena tidak direset oleh "font:" */
+  font-feature-settings: "liga" 0, "clig" 0;
   margin: 0;
   overflow-wrap: break-word;    /* kata/URL yang terlalu panjang dipotong ke baris baru, tidak meluber */
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -264,7 +267,7 @@ img { max-width: 100%; }
   letter-spacing: 1px;
   color: #fff;
   text-decoration: none;
-  background: var(--warna-tombol, var(--biru));
+  background: var(--warna-tombol, #2878B5);  /* bawaan: biru sedikit lebih gelap dari --biru supaya tulisan putih kontras ≥ 4,5:1 */
   border: 3px solid var(--tinta);
   box-shadow:
     inset 0 3px 0 rgba(255, 255, 255, 0.28),  /* kilau atas */
@@ -292,7 +295,7 @@ img { max-width: 100%; }
 .tombol-kecil { padding: 5px 12px 3px; font-size: 15px; }
 .tombol-biru   { --warna-tombol: #2878B5; }  /* biru sedikit lebih gelap: tulisan putih kontras ≥ 4,5:1 */
 .tombol-merah  { --warna-tombol: var(--merah); }
-.tombol-hijau  { --warna-tombol: #2E9A4C; }
+.tombol-hijau  { --warna-tombol: #237F3E; }  /* hijau gelap: tulisan putih kontras 5:1 */
 .tombol-kuning { --warna-tombol: var(--emas); color: var(--tinta); }
 
 /* Judul bagian: istilah game + keterangan Indonesia di bawahnya */
@@ -748,8 +751,8 @@ img { max-width: 100%; }
     padding: 0;
   }
   .judul-menu { display: none; }
-  /* 5 kolom (2 baris): semua menu kelihatan tanpa digeser, tidak ada yang terpotong */
-  .menu-rpg ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+  /* 6 kolom (2 baris, termasuk menu Admin): semua menu kelihatan tanpa digeser, tidak ada yang terpotong */
+  .menu-rpg ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
   .menu-rpg li[hidden] { display: none; }
   .menu-rpg a { flex-direction: column; gap: 1px; padding: 2px 2px 3px; font-size: 13px; text-align: center; }
   .menu-rpg a::before { display: none; }

@@ -486,6 +486,8 @@ const INFO_MODUL = {
   absen:    { judul: "ABSEN",        sub: "Absen",    ket: "" },
   tugas:    { judul: "QUEST BOARD",  sub: "Tugas",    ket: "" },
   notulen:  { judul: "SAVE FILE",    sub: "Notulen",  ket: "Template notulen, peserta dari absensi, dan action item jadi tugas. Khusus pengurus." },
+  form:     { judul: "FORM FORGE",   sub: "Form",     ket: "" },
+  "isi-form": { judul: "FORM",       sub: "Isi form", ket: "" },
   arsip:    { judul: "VAULT",        sub: "Arsip",    ket: "Penyimpanan berkas per kategori, dengan kompresi dan indikator kuota." },
   kalender: { judul: "WORLD MAP",    sub: "Kalender", ket: "" },
   log:      { judul: "SYSTEM LOG",   sub: "Log aktivitas", ket: "" },
@@ -507,6 +509,8 @@ const LAYAR_JADI = {
   kalender: ["layar-kalender", () => bukaKalenderUmum()], // js/tugas.js (semua orang)
   notulen:  ["layar-notulen",  () => bukaNotulen()],   // js/notulen.js (pengurus)
   arsip:    ["layar-arsip",    () => bukaArsip()],     // js/arsip.js (pengurus)
+  form:     ["layar-form",     () => bukaForm()],      // js/form.js (pengurus: daftar, editor, hasil)
+  "isi-form": ["layar-isi-form", () => bukaIsiFormPublik()], // js/form.js (massa, tanpa login: #form?id=N)
   log:   ["layar-log",   () => bukaLog()],   // js/admin.js
   admin: ["layar-admin", () => bukaAdmin()], // js/admin.js
   kelola: ["layar-kelola", () => bukaKelola()], // js/kelola.js (pengurus)
@@ -543,7 +547,10 @@ function bukaLayar(nama) {
 
 // Buka layar sesuai alamat (#surat, #beranda, ...)
 function bukaDariAlamat() {
-  const nama = location.hash.replace("#", "") || "beranda";
+  // Buang bagian "?..." (misalnya #form?id=3 → "form")
+  let nama = location.hash.replace("#", "").split("?")[0] || "beranda";
+  // #form dengan ?id= adalah halaman isi form untuk massa
+  if (nama === "form" && /[?&]id=\d+/.test(location.hash)) nama = "isi-form";
   bukaLayar(INFO_MODUL[nama] ? nama : "beranda");
 }
 
@@ -572,7 +579,7 @@ function pasangMenu() {
 function pasangLayarStart() {
   // Hanya sekali per sesi (sessionStorage hilang saat tab ditutup)
   // Peserta yang datang dari link/QR absen, link masukan, atau link isi data langsung ke formnya, tanpa layar PRESS START
-  const langsung = ["#absen", "#masukan", "#isi-data"].includes(location.hash);
+  const langsung = ["#absen", "#masukan", "#isi-data"].includes(location.hash) || location.hash.startsWith("#form?id=");
   if (bacaLokal("steir26-start", null, "sessionStorage") || langsung) { paradeKarakter(); return; }
   const layar = $("layar-start");
   layar.hidden = false;
@@ -639,6 +646,7 @@ async function mulaiWebsite() {
   pasangNotifikasi();  // lonceng notifikasi (js/notifikasi.js)
   pasangProfil();      // dialog profil (js/profil.js)
   pasangKelola();      // EDIT MODE: kelola beranda (js/kelola.js)
+  pasangForm();        // modul Form + halaman isi form (js/form.js)
   pasangMasukan();     // BETA: pita beta, form masukan, daftar masukan admin (js/masukan.js)
   bukaDariAlamat();
 
