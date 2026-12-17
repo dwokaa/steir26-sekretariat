@@ -27,6 +27,7 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ modul-notulen.sql: 12 Des 11:05
 - ✅ modul-arsip.sql, modul-notifikasi.sql: 12 Des 12:40 (dipasang Claude chat; cek: tabel berkas, bucket arsip, trigger notifikasi aktif)
 - ✅ migrasi-absensi-lokasi, migrasi-anggota-sensitif, migrasi-surat-nomor, migrasi-pengingat-email: 17 Des 13:30 (dipasang Claude chat; cek: 324 tgl lahir + 319 alamat pindah utuh, kolom lama hilang, nomor terakhir 023 → berikutnya 024)
+- ✅ migrasi-testimoni.sql: 17 Des 14:42 (dipasang Claude chat)
 - ⏳ migrasi-testimoni.sql: belum (push 17 Des; tabel masukan + fungsi kirim_masukan untuk form #masukan BETA)
 - ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
@@ -105,6 +106,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 17 Des 2026 14:42: P1 = A. Di halaman absen, nama ditampilkan DISAMARKAN (mis. "Andi C*** P***") + batasi 10 percobaan NIM salah per perangkat per sesi. Buat file migrasi baru; Claude chat yang memasang.
 - 12 Des 2026 (jawaban Deo 12:43–12:46, SUDAH DITERAPKAN; migrasi SQL baru di PR Deo):
   - Absensi B1: TANPA QR berganti. Sesi = jam dibuka/ditutup + titik lokasi + radius (bawaan 100 m). QR/link statis
     `?s=ID#absen`. Di luar radius / izin lokasi ditolak = tetap tercatat, kehadiran.valid=false (TIDAK VALID), pengurus

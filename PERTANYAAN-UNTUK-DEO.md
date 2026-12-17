@@ -15,6 +15,9 @@
 - **Paket peluncuran → `BETA-LAUNCH.md`:** checklist hari-H, pesan ajakan (grup + japri), 7 skenario tester, cara membaca/ekspor testimoni.
 
 **PR untuk Deo (urut)**
+
+> **Update 17 Des 14:42 (Claude chat):** PR 1 (migrasi-testimoni) SELESAI dipasang. P1 dijawab: **A** (nama disamarkan + batas 10 percobaan). Kerjakan P1 di iterasi berikutnya.
+
 1. **Pasang `supabase/migrasi-testimoni.sql` (±2 menit, atau minta Claude chat):** SQL Editor → tempel seluruh isi → Run → "Success". Sudah diuji di Postgres lokal & aman dijalankan ulang. Sebelum dipasang, form masukan menampilkan "menunggu pemasangan database" (tidak rusak).
 2. **Cek halaman Privasi (±5 menit):** kaki halaman → Privasi. Isi kontak resmi di bagian `[DRAF: ...]`; kalau sudah oke, bilang "privasi oke" supaya label DRAF dihapus.
 3. **Jawab P1 di bawah (±1 menit).**
