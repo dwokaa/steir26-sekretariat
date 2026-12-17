@@ -56,3 +56,4 @@
 2026-12-13 11:08 | LOOP DIHENTIKAN atas permintaan Deo (job a586f304 dihapus, caffeinate & server lokal dimatikan); menunggu PR 1 | -
 2026-12-17 15:10 | persiapan BETA: OG meta, fitur beta (BETA, pita, #masukan, #privasi, admin FEEDBACK, migrasi-testimoni.sql), CEK-BETA.md (RLS/rahasia/fungsi/tampilan/Lighthouse 89-95 & 100/ketahanan/kuota/cadangan), BETA-LAUNCH.md | f0c1372..468b5de
 2026-12-17 15:20 | loop iterasi 1 (beta): README diperbarui (file baru, bagian Masukan BETA); live bersih, menunggu PR 1 (migrasi-testimoni) & P1 | 955b6eb+
+2026-12-17 14:15 | Tidak ada pekerjaan baru: migrasi-testimoni belum terpasang (RPC PGRST202), P1 belum dijawab, live 200 | -
