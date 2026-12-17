@@ -28,6 +28,7 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ modul-arsip.sql, modul-notifikasi.sql: 12 Des 12:40 (dipasang Claude chat; cek: tabel berkas, bucket arsip, trigger notifikasi aktif)
 - ✅ migrasi-absensi-lokasi, migrasi-anggota-sensitif, migrasi-surat-nomor, migrasi-pengingat-email: 17 Des 13:30 (dipasang Claude chat; cek: 324 tgl lahir + 319 alamat pindah utuh, kolom lama hilang, nomor terakhir 023 → berikutnya 024)
 - ✅ migrasi-testimoni.sql (17 Des 14:42) dan migrasi-absen-samaran.sql (terdeteksi terpasang 17 Des ±15.45: fungsi baru aktif, absen_gagal tertutup untuk guest)
+- ⏳ migrasi-ttd-sekali.sql + Edge Function ttd-sekali: belum (push 17 Des malam; TTD sekali pakai di modul Surat)
 - ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
 ## Stack (jangan diganti tanpa izin Deo)
@@ -99,6 +100,8 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 - 17 Des 2026: persiapan BETA: lencana BETA + pita beta (bisa ditutup), form masukan publik #masukan (js/masukan.js,
   css/masukan.css, supabase/migrasi-testimoni.sql), halaman #privasi, daftar masukan di Admin, meta Open Graph
   (assets/banners/og-image-night-1200x630.jpg), js/lokal.js (localStorage aman). Laporan: CEK-BETA.md. Paket: BETA-LAUNCH.md.
+- 17 Des 2026: TTD SEKALI PAKAI di modul Surat (js/surat.js bagian 11b, supabase/migrasi-ttd-sekali.sql,
+  supabase/functions/ttd-sekali). FINAL = bernomor & tanpa persetujuan, atau DISETUJUI. Satu TTD sekali pakai per surat.
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.

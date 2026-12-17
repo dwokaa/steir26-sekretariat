@@ -65,3 +65,4 @@
 2026-12-17 18:05 | Tidak ada pekerjaan baru: tanpa jawaban/file baru; uji asap live 56 layar (1440/390, Malam/Siang) 0 error 0 meluber | -
 2026-12-17 18:13 | Tidak ada pekerjaan baru: tanpa jawaban/file baru, live 200 | -
 2026-12-17 18:43 | Tidak ada pekerjaan baru: tanpa jawaban/file baru, live 200 | -
+2026-12-17 19:30 | Fitur TTD sekali pakai (Surat): migrasi-ttd-sekali.sql + Edge Function ttd-sekali + surat.js 11b; uji SQL lokal, 12 uji pratinjau, docx menempel, 216 layar 0 luber, regresi 14/14 | lihat commit

@@ -12,7 +12,8 @@
 //   8. Mail merge (CSV)
 //   9. Buku agenda + surat masuk
 //  10. Template
-//  11. Tanda tangan
+//  11. Tanda tangan (pustaka)
+//  11b. TTD sekali pakai (khusus satu surat)
 //  12. Pasang semua tombol
 //
 // Aturan sebenarnya (siapa boleh apa, nomor anti-bentrok) dijaga di server:
@@ -27,6 +28,8 @@ const dataSurat = {
   template: [],     // template_surat
   ttd: [],          // tanda_tangan
   urlTtd: {},       // id tanda tangan -> alamat gambar sementara
+  urlSekali: {},    // id surat -> { url, waktu } gambar TTD sekali pakai (link 5 menit)
+  sekaliSiap: false, // migrasi-ttd-sekali.sql sudah dipasang?
   aktif: null,      // surat yang sedang dibuka di tab TULIS
   merge: [],        // baris CSV untuk mail merge
   posisiMerge: 0,   // penerima yang sedang dipratinjau
@@ -111,6 +114,7 @@ async function muatDataSurat() {
       dataSurat.ttd = salin(DATA_CONTOH.tanda_tangan);
     }
     dataSurat.sudahDimuat = true;
+    dataSurat.sekaliSiap = true;
     return true;
   }
 
@@ -136,6 +140,9 @@ async function muatDataSurat() {
     const { data: url } = await sb.storage.from("ttd").createSignedUrls(dataSurat.ttd.map((x) => x.berkas), 3600);
     (url || []).forEach((u, i) => { if (u.signedUrl) dataSurat.urlTtd[dataSurat.ttd[i].id] = u.signedUrl; });
   }
+  // Kolom TTD sekali pakai ada? (belum ada = migrasi-ttd-sekali.sql belum dipasang)
+  const cek = await sb.from("surat").select("ttd_sekali_path").limit(1);
+  dataSurat.sekaliSiap = !cek.error;
   dataSurat.sudahDimuat = true;
   return true;
 }
@@ -248,7 +255,10 @@ function isiForm(s) {
   $("f-nama-kanan").value = i.ttd?.kanan?.nama || "";
   $("f-persetujuan").checked = !!s.perlu_persetujuan;
   $("pesan-surat").textContent = "";
+  $("ttd-sekali-panel").hidden = true;
   perbaruiTampilanTulis();
+  // TTD sekali pakai: minta link gambarnya (5 menit), lalu gambar ulang kertasnya
+  if (s.ttd_sekali_path) ambilUrlSekali(s).then(() => { if (dataSurat.aktif === s) perbaruiTampilanTulis(); });
 }
 
 // Isi form -> objek surat (digabung dengan data surat aktif: id, nomor, persetujuan)
@@ -304,6 +314,7 @@ function pakaiTtd(sisi) {
 
 // Perbarui lencana status, tombol, dan pratinjau
 function perbaruiTampilanTulis() {
+  tampilkanTtdSekali();
   const s = bacaForm();
   $("kolom-rincian").hidden = !s.isi.pakai_rincian;
 
@@ -370,13 +381,16 @@ function htmlKertas(s, baris) {
   }
 
   // Kolom tanda tangan
-  function kolomTtd(x) {
+  function kolomTtd(sisi) {
+    const x = isiKolomTtd(s, sisi);
     if (!x || (!x.nama && !x.jabatan)) return `<td></td>`;
-    const url = x.id ? dataSurat.urlTtd[x.id] : null;
+    const url = x.sekali ? dataSurat.urlSekali[s.id]?.url : (x.id ? dataSurat.urlTtd[x.id] : null);
     const gambar = url
       ? `<img class="k-ttd-gambar" src="${aman(url)}" alt="Tanda tangan ${aman(x.nama)}" height="70">`
       : `<div class="k-ttd-ruang"></div>`;
-    return `<td>${t(x.jabatan)}<br>${gambar}<br><span class="k-ttd-nama">${t(x.nama) || "(nama)"}</span></td>`;
+    // Penanda kecil untuk pengurus; disembunyikan saat dicetak (css/surat.css)
+    const tanda = x.sekali ? `<br><span class="k-tanda-sekali">TTD sekali pakai</span>` : "";
+    return `<td>${t(x.jabatan)}<br>${gambar}${tanda}<br><span class="k-ttd-nama">${t(x.nama) || "(nama)"}</span></td>`;
   }
 
   const nomorTampil = s.nomor
@@ -411,7 +425,7 @@ function htmlKertas(s, baris) {
       ${i.kontak ? `<p class="k-paragraf">Informasi lebih lanjut dapat menghubungi narahubung: ${t(i.kontak)}.</p>` : ""}
       ${i.penutup ? `<p class="k-paragraf">${t(i.penutup)}</p>` : ""}
 
-      <table class="k-ttd"><tr>${kolomTtd(i.ttd?.kiri)}${kolomTtd(i.ttd?.kanan)}</tr></table>
+      <table class="k-ttd"><tr>${kolomTtd("kiri")}${kolomTtd("kanan")}</tr></table>
     </article>`;
 }
 
@@ -510,7 +524,10 @@ async function hapusSurat(s) {
   if (!MODE_PRATINJAU) {
     const { error } = await sb.from("surat").delete().eq("id", s.id);
     if (error) { kabar("GAGAL MENGHAPUS"); Suara.batal(); return false; }
+    // File TTD sekali pakai surat ini ikut dihapus dari storage (lewat Edge Function)
+    if (s.ttd_sekali_path) panggilTtdSekali({ aksi: "bersihkan" }).catch((e) => console.warn("TTD sekali:", e.message));
   }
+  delete dataSurat.urlSekali[s.id];
   dataSurat.surat = dataSurat.surat.filter((x) => x.id !== s.id);
   Suara.batal();
   kabar("DIHAPUS");
@@ -523,8 +540,10 @@ async function hapusSurat(s) {
 
 // Cetak: isi #area-cetak dengan semua halaman, lalu buka jendela cetak browser.
 // Di jendela cetak, pilih "Simpan sebagai PDF" untuk mendapat file PDF.
-function cetakSurat() {
+async function cetakSurat() {
   Suara.klik();
+  // TTD sekali pakai: minta link baru dulu supaya gambarnya pasti termuat
+  if (dataSurat.aktif?.ttd_sekali_path) await ambilUrlSekali(dataSurat.aktif, true);
   $("area-cetak").innerHTML = semuaHalaman().join("");
   // Tunggu gambar (logo, TTD) termuat dulu supaya ikut tercetak
   const gambar = [...$("area-cetak").querySelectorAll("img")];
@@ -639,9 +658,10 @@ function halamanWord(s, baris, gambar) {
   if (i.penutup) hasil.push(paragraf(isi(i.penutup), rata));
 
   // Tanda tangan kiri & kanan (gambar TTD menempel kalau ada)
-  const kolomTtd = (x) => {
+  const kolomTtd = (sisi) => {
+    const x = isiKolomTtd(s, sisi);
     if (!x || (!x.nama && !x.jabatan)) return sel([new D.Paragraph("")], lebar(4536));
-    const g = x.id ? gambar.ttd[x.id] : null;
+    const g = x.sekali ? gambar.sekali : (x.id ? gambar.ttd[x.id] : null);
     return sel([
       new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: potong(isi(x.jabatan)) }),
       new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { before: g ? 60 : 900 }, children: g ? [gambarRun(g, 70)] : [] }),
@@ -649,7 +669,7 @@ function halamanWord(s, baris, gambar) {
     ], lebar(4536));
   };
   hasil.push(new D.Paragraph({ spacing: { after: 240 } }));
-  hasil.push(tabel([4536, 4536], [new D.TableRow({ children: [kolomTtd(i.ttd?.kiri), kolomTtd(i.ttd?.kanan)] })]));
+  hasil.push(tabel([4536, 4536], [new D.TableRow({ children: [kolomTtd("kiri"), kolomTtd("kanan")] })]));
   return hasil;
 }
 
@@ -665,6 +685,11 @@ async function unduhWord() {
     const gambar = { logo: await gambarUntukWord("assets/logo/logo-main-day-8x.png"), ttd: {} };
     for (const x of [s.isi.ttd?.kiri, s.isi.ttd?.kanan]) {
       if (x?.id && dataSurat.urlTtd[x.id]) gambar.ttd[x.id] = await gambarUntukWord(dataSurat.urlTtd[x.id]);
+    }
+    // TTD sekali pakai: link baru (5 menit), lalu gambarnya DITEMPEL ke file (bukan tautan)
+    if (s.ttd_sekali_path) {
+      const url = await ambilUrlSekali(s, true);
+      gambar.sekali = url ? await gambarUntukWord(url) : null;
     }
     const D = window.docx;
     const dokumen = new D.Document({
@@ -788,7 +813,7 @@ function tampilkanDaftarSurat() {
             <td data-label="Nomor" class="sel-nomor">${aman(s.nomor || "—")}</td>
             <td data-label="Hal"><b>${aman(s.perihal)}</b></td>
             <td data-label="${s.arah === "masuk" ? "Dari" : "Kepada"}">${aman((s.arah === "masuk" ? s.dari : s.kepada) || "—")}</td>
-            <td data-label="Status"><span class="lencana ${kelas}">${st}</span></td>
+            <td data-label="Status"><span class="lencana ${kelas}">${st}</span>${s.ttd_sekali_path ? ` <span class="lencana lencana-redup" title="Memakai TTD sekali pakai">TTD SEKALI</span>` : ""}</td>
           </tr>`;
         }).join("")}
       </tbody>
@@ -982,6 +1007,281 @@ async function hapusTtd(id) {
 }
 
 
+// ---------- 11b. TTD SEKALI PAKAI ----------
+// Gambar TTD yang dikunci ke SATU surat. Tidak masuk pustaka (tab TANDA TANGAN),
+// tidak muncul di pilihan TTD surat lain, dan terkunci setelah surat FINAL/DISETUJUI.
+// Aturan sebenarnya dijaga server: supabase/migrasi-ttd-sekali.sql + Edge Function ttd-sekali.
+
+const MAKS_TTD_SEKALI = 2 * 1024 * 1024; // 2 MB
+const ttdSekali = { gambar: null, cara: "unggah", adaCoretan: false };  // gambar = data URL PNG siap kirim
+
+// Terkunci = sudah DISETUJUI, atau sudah bernomor dan tidak butuh persetujuan (FINAL). Sama dengan server.
+function ttdSekaliTerkunci(s) {
+  return !!s.disetujui_oleh || (!!s.nomor && !s.perlu_persetujuan);
+}
+
+// Isi satu kolom tanda tangan (kiri/kanan): TTD sekali pakai menang atas pilihan pustaka
+function isiKolomTtd(s, sisi) {
+  if (s.ttd_sekali_path && s.ttd_sekali_sisi === sisi) {
+    return { id: null, nama: s.ttd_sekali_nama || "", jabatan: s.ttd_sekali_jabatan || "", sekali: true };
+  }
+  return s.isi?.ttd?.[sisi];
+}
+
+// Panggil Edge Function ttd-sekali. Gagal = lempar Error dengan pesan yang ramah.
+async function panggilTtdSekali(isi) {
+  const { data, error } = await sb.functions.invoke("ttd-sekali", { body: isi });
+  if (!error && !data?.error) return data;
+  let pesan = data?.error || "";
+  try { pesan = (await error.context.json()).error || pesan; } catch { /* bukan JSON */ }
+  // Fungsinya belum di-deploy: tidak ada jawaban { error } dari kita
+  if (!pesan) pesan = "Fungsi server ttd-sekali belum dipasang (menunggu pemasangan). Coba lagi nanti.";
+  throw new Error(pesan);
+}
+
+// Link gambar TTD sekali pakai (berlaku 5 menit). paksa = selalu minta link baru (untuk cetak & Word).
+async function ambilUrlSekali(s, paksa = false) {
+  if (!s?.id || !s.ttd_sekali_path) return null;
+  if (MODE_PRATINJAU) return dataSurat.urlSekali[s.id]?.url || null;
+  const simpan = dataSurat.urlSekali[s.id];
+  if (!paksa && simpan && Date.now() - simpan.waktu < 4 * 60 * 1000) return simpan.url; // masih segar (< 4 menit)
+  try {
+    const hasil = await panggilTtdSekali({ aksi: "url", surat_id: s.id });
+    dataSurat.urlSekali[s.id] = { url: hasil.url, waktu: Date.now() };
+    return hasil.url;
+  } catch (e) {
+    console.warn("TTD sekali:", e.message);
+    return null;
+  }
+}
+
+// Perbarui teks status, tombol, dan kolom form TTD sesuai surat aktif
+function tampilkanTtdSekali() {
+  const s = dataSurat.aktif;
+  if (!s) return;
+  const buka = $("ttd-sekali-buka"), lepas = $("ttd-sekali-lepas"), status = $("ttd-sekali-status");
+  const terpasang = !!s.ttd_sekali_path;
+  const kunci = ttdSekaliTerkunci(s);
+
+  // Kolom kiri/kanan: sisi yang memakai TTD sekali pakai dikunci (isinya dari TTD itu)
+  for (const sisi of ["kiri", "kanan"]) {
+    const pakai = terpasang && s.ttd_sekali_sisi === sisi;
+    ["f-ttd-", "f-nama-", "f-jabatan-"].forEach((awal) => { $(awal + sisi).disabled = pakai; });
+    if (pakai) {
+      $("f-ttd-" + sisi).value = "";
+      $("f-nama-" + sisi).value = s.ttd_sekali_nama || "";
+      $("f-jabatan-" + sisi).value = s.ttd_sekali_jabatan || "";
+    }
+  }
+
+  buka.textContent = terpasang ? "GANTI TTD SEKALI PAKAI" : "INSERT TANDA TANGAN (SEKALI PAKAI)";
+  lepas.hidden = !terpasang || kunci;
+  buka.disabled = !dataSurat.sekaliSiap || kunci;
+
+  if (!dataSurat.sekaliSiap) {
+    status.textContent = "Menunggu pemasangan database (migrasi-ttd-sekali.sql). Tombol aktif setelah dipasang.";
+  } else if (terpasang) {
+    const kapan = s.ttd_sekali_pada ? " · dipasang " + tanggalPendek(s.ttd_sekali_pada.slice(0, 10)) : "";
+    status.textContent = `✔ Terpasang di kolom ${s.ttd_sekali_sisi}: ${s.ttd_sekali_nama}${s.ttd_sekali_jabatan ? " · " + s.ttd_sekali_jabatan : ""}${kapan}.`
+      + (kunci ? " Terkunci: surat sudah FINAL/DISETUJUI, hanya bisa diunduh sebagai bagian surat ini." : "");
+  } else if (kunci) {
+    status.textContent = "Surat sudah FINAL/DISETUJUI, jadi TTD sekali pakai tidak bisa dipasang lagi.";
+  } else {
+    status.textContent = "Untuk penanda tangan yang TTD-nya tidak disimpan di pustaka (ketua, dosen, pihak luar). Pasang sebelum surat FINAL/DISETUJUI.";
+  }
+}
+
+// Buka panel INSERT
+function bukaPanelSekali() {
+  Suara.klik();
+  const s = dataSurat.aktif;
+  ttdSekali.gambar = null;
+  $("ttd-sekali-hasil").hidden = true;
+  $("ttd-sekali-file").value = "";
+  $("ttd-sekali-setuju").checked = false;
+  $("ttd-sekali-pesan").textContent = "";
+  $("ttd-sekali-nama").value = s.ttd_sekali_nama || "";
+  $("ttd-sekali-jabatan").value = s.ttd_sekali_jabatan || "";
+  const sisi = s.ttd_sekali_sisi || "kanan";
+  document.querySelector(`input[name="ttd-sekali-sisi"][value="${sisi}"]`).checked = true;
+  const nomor = s.nomor || `(belum bernomor; hal: ${nilai("f-perihal").trim() || "—"})`;
+  $("ttd-sekali-teks-setuju").textContent =
+    `Saya penanda tangan / sudah mendapat izin penanda tangan, dan TTD ini hanya untuk surat nomor ${nomor}`;
+  gantiCaraSekali(ttdSekali.cara);
+  $("ttd-sekali-panel").hidden = false;
+}
+
+// UNGGAH atau GAMBAR LANGSUNG
+function gantiCaraSekali(cara) {
+  ttdSekali.cara = cara;
+  document.querySelectorAll(".cara-ttd button").forEach((b) => {
+    b.classList.toggle("aktif", b.dataset.cara === cara);
+    b.setAttribute("aria-selected", b.dataset.cara === cara);
+  });
+  $("ttd-sekali-cara-unggah").hidden = cara !== "unggah";
+  $("ttd-sekali-cara-gambar").hidden = cara !== "gambar";
+  if (cara === "gambar") ulangiKanvas();
+  ttdSekali.gambar = null;
+  $("ttd-sekali-hasil").hidden = true;
+}
+
+// Unggah: muat gambar, perkecil (lebar maks 1000 px), dan buat latar putih transparan
+async function bacaFileSekali(file) {
+  const pesan = $("ttd-sekali-pesan");
+  pesan.textContent = "";
+  ttdSekali.gambar = null;
+  $("ttd-sekali-hasil").hidden = true;
+  if (!file) return;
+  if (!["image/png", "image/jpeg"].includes(file.type)) { pesan.textContent = "Pilih gambar PNG atau JPG."; return; }
+  if (file.size > MAKS_TTD_SEKALI) { pesan.textContent = "Gambar terlalu besar (maks 2 MB)."; return; }
+
+  const alamat = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((ok, gagal) => { img.onload = ok; img.onerror = gagal; img.src = alamat; });
+    const skala = Math.min(1, 1000 / img.naturalWidth);
+    const kanvas = document.createElement("canvas");
+    kanvas.width = Math.round(img.naturalWidth * skala);
+    kanvas.height = Math.round(img.naturalHeight * skala);
+    const ctx = kanvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, kanvas.width, kanvas.height);
+    // Ambang sederhana: piksel yang hampir putih (R, G, B semuanya > 200) dibuat transparan
+    const piksel = ctx.getImageData(0, 0, kanvas.width, kanvas.height);
+    const d = piksel.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) d[i + 3] = 0;
+    }
+    ctx.putImageData(piksel, 0, 0);
+    tampilkanHasilSekali(kanvas.toDataURL("image/png"));
+  } catch {
+    pesan.textContent = "Gambar tidak bisa dibaca. Coba file lain.";
+  } finally {
+    URL.revokeObjectURL(alamat);
+  }
+}
+
+function tampilkanHasilSekali(dataUrl) {
+  // Panjang data URL base64 ≈ 4/3 ukuran file
+  if (dataUrl.length * 0.75 > MAKS_TTD_SEKALI) { $("ttd-sekali-pesan").textContent = "Hasil gambar lebih dari 2 MB. Pakai gambar yang lebih kecil."; return; }
+  ttdSekali.gambar = dataUrl;
+  $("ttd-sekali-hasil").src = dataUrl;
+  $("ttd-sekali-hasil").hidden = false;
+}
+
+// ----- Kanvas GAMBAR LANGSUNG (mouse, jari, atau pena) -----
+function ulangiKanvas() {
+  const k = $("ttd-sekali-kanvas");
+  k.getContext("2d").clearRect(0, 0, k.width, k.height);  // latar tetap transparan
+  ttdSekali.adaCoretan = false;
+  ttdSekali.gambar = null;
+  $("ttd-sekali-hasil").hidden = true;
+}
+
+function pasangKanvasSekali() {
+  const k = $("ttd-sekali-kanvas");
+  const ctx = k.getContext("2d");
+  let menggambar = false;
+  // Posisi jari/mouse dalam satuan piksel kanvas (kanvas bisa tampil lebih kecil di HP)
+  const titik = (e) => {
+    const r = k.getBoundingClientRect();
+    return [(e.clientX - r.left) * (k.width / r.width), (e.clientY - r.top) * (k.height / r.height)];
+  };
+  k.addEventListener("pointerdown", (e) => {
+    menggambar = true;
+    k.setPointerCapture(e.pointerId);
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#111";
+    ctx.beginPath();
+    ctx.moveTo(...titik(e));
+  });
+  k.addEventListener("pointermove", (e) => {
+    if (!menggambar) return;
+    ctx.lineTo(...titik(e));
+    ctx.stroke();
+    ttdSekali.adaCoretan = true;
+  });
+  const selesai = () => { menggambar = false; };
+  k.addEventListener("pointerup", selesai);
+  k.addEventListener("pointercancel", selesai);
+}
+
+// PAKAI: simpan surat, lalu kirim gambar + data ke server
+async function pakaiTtdSekali() {
+  const pesan = $("ttd-sekali-pesan");
+  pesan.textContent = "";
+  if (ttdSekali.cara === "gambar") {
+    if (!ttdSekali.adaCoretan) { pesan.textContent = "Gambar tanda tangan dulu di kotak putih."; Suara.batal(); return; }
+    tampilkanHasilSekali($("ttd-sekali-kanvas").toDataURL("image/png"));
+  }
+  const nama = nilai("ttd-sekali-nama").trim();
+  const jabatan = nilai("ttd-sekali-jabatan").trim();
+  const sisi = document.querySelector('input[name="ttd-sekali-sisi"]:checked').value;
+  if (!ttdSekali.gambar) { pesan.textContent = "Pilih gambar TTD dulu."; Suara.batal(); return; }
+  if (!nama) { pesan.textContent = "Nama penanda tangan wajib diisi."; Suara.batal(); return; }
+  if (!$("ttd-sekali-setuju").checked) { pesan.textContent = "Centang persetujuan penanda tangan dulu."; Suara.batal(); return; }
+
+  // Surat harus tersimpan dulu (butuh id surat)
+  if (!(await simpanSurat(true))) { pesan.textContent = $("pesan-surat").textContent; return; }
+  const s = dataSurat.aktif;
+  if (ttdSekaliTerkunci(s)) { pesan.textContent = "Surat sudah FINAL/DISETUJUI."; Suara.batal(); return; }
+
+  const tombol = $("ttd-sekali-pakai");
+  tombol.disabled = true;
+  try {
+    if (MODE_PRATINJAU) {
+      Object.assign(s, { ttd_sekali_path: `ttd-sekali/${s.id}/pratinjau.png`, ttd_sekali_sisi: sisi, ttd_sekali_nama: nama,
+        ttd_sekali_jabatan: jabatan, ttd_sekali_oleh: "pratinjau", ttd_sekali_pada: new Date().toISOString() });
+      dataSurat.urlSekali[s.id] = { url: ttdSekali.gambar, waktu: Date.now() };
+    } else {
+      await panggilTtdSekali({ aksi: "pasang", surat_id: s.id, gambar: ttdSekali.gambar, sisi, nama, jabatan, setuju: true });
+      await muatUlangSuratAktif();
+      await ambilUrlSekali(dataSurat.aktif, true);
+    }
+    Suara.selesai();
+    kabar("TTD TERPASANG");
+    isiForm(dataSurat.aktif);
+    tampilkanDaftarSurat();
+  } catch (e) {
+    pesan.textContent = "Belum terpasang. " + e.message;
+    Suara.batal();
+  } finally {
+    tombol.disabled = false;
+  }
+}
+
+// LEPAS: hapus TTD sekali pakai dari surat yang belum FINAL
+async function lepasTtdSekali() {
+  const s = dataSurat.aktif;
+  if (!(await dialogRPG({ judul: "LEPAS TTD?", teks: `Lepas TTD sekali pakai ${s.ttd_sekali_nama} dari surat ini? Gambarnya dihapus permanen.`, konfirmasi: true, pose: "panic" }))) return;
+  try {
+    if (MODE_PRATINJAU) {
+      Object.assign(s, { ttd_sekali_path: null, ttd_sekali_sisi: null, ttd_sekali_nama: null, ttd_sekali_jabatan: null, ttd_sekali_oleh: null, ttd_sekali_pada: null });
+    } else {
+      await panggilTtdSekali({ aksi: "lepas", surat_id: s.id });
+      await muatUlangSuratAktif();
+    }
+    delete dataSurat.urlSekali[s.id];
+    Suara.batal();
+    kabar("TTD DILEPAS");
+    isiForm(dataSurat.aktif);
+    tampilkanDaftarSurat();
+  } catch (e) {
+    $("pesan-surat").textContent = "TTD belum dilepas. " + e.message;
+    Suara.batal();
+  }
+}
+
+// Ambil ulang baris surat aktif dari server (kolom ttd_sekali_* diisi server)
+async function muatUlangSuratAktif() {
+  const { data, error } = await sb.from("surat").select("*").eq("id", dataSurat.aktif.id).single();
+  if (error) throw error;
+  dataSurat.surat = dataSurat.surat.map((x) => (x.id === data.id ? data : x));
+  dataSurat.aktif = data;
+}
+
+
 // ---------- 12. PASANG SEMUA TOMBOL ----------
 // Dipanggil sekali dari mulaiWebsite() di app.js
 
@@ -1042,6 +1342,17 @@ function pasangSurat() {
   $("template-baru").addEventListener("click", () => { Suara.klik(); bukaTemplate(null); $("t-nama").focus(); });
   $("template-simpan").addEventListener("click", simpanTemplate);
   $("template-hapus").addEventListener("click", hapusTemplate);
+
+  // TTD sekali pakai
+  $("ttd-sekali-buka").addEventListener("click", bukaPanelSekali);
+  $("ttd-sekali-lepas").addEventListener("click", lepasTtdSekali);
+  $("ttd-sekali-batal").addEventListener("click", () => { Suara.batal(); $("ttd-sekali-panel").hidden = true; });
+  $("ttd-sekali-pakai").addEventListener("click", pakaiTtdSekali);
+  $("ttd-sekali-ulangi").addEventListener("click", () => { Suara.klik(); ulangiKanvas(); });
+  $("ttd-sekali-file").addEventListener("change", (e) => bacaFileSekali(e.target.files[0]));
+  document.querySelectorAll(".cara-ttd button").forEach((b) =>
+    b.addEventListener("click", () => { Suara.pindah(); gantiCaraSekali(b.dataset.cara); }));
+  pasangKanvasSekali();
 
   // Tanda tangan
   $("ttd-simpan").addEventListener("click", simpanTtd);

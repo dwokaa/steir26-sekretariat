@@ -379,6 +379,52 @@
                           <label class="kolom">Nama <input id="f-nama-kanan"></label>
                         </div>
                       </div>
+                      <!-- TTD SEKALI PAKAI: gambar TTD khusus untuk surat ini saja (js/surat.js bagian 11b) -->
+                      <div class="ttd-sekali" id="ttd-sekali">
+                        <p class="sub-kolom">TTD sekali pakai <span class="lencana lencana-emas">KHUSUS SURAT INI</span></p>
+                        <p id="ttd-sekali-status" class="catatan-ttd-sekali">Untuk penanda tangan yang TTD-nya tidak disimpan di pustaka (ketua, dosen, pihak luar).</p>
+                        <div class="baris-tombol">
+                          <button id="ttd-sekali-buka" class="tombol tombol-kecil tombol-kuning" type="button">INSERT TANDA TANGAN (SEKALI PAKAI)</button>
+                          <button id="ttd-sekali-lepas" class="tombol tombol-kecil tombol-merah" type="button" hidden>LEPAS</button>
+                        </div>
+
+                        <div id="ttd-sekali-panel" class="panel-ttd-sekali" hidden>
+                          <div class="pilih-sisi" role="radiogroup" aria-label="Kolom tanda tangan">
+                            <span>Kolom:</span>
+                            <label><input type="radio" name="ttd-sekali-sisi" value="kiri"> Kiri</label>
+                            <label><input type="radio" name="ttd-sekali-sisi" value="kanan" checked> Kanan</label>
+                          </div>
+                          <div class="cara-ttd" role="tablist" aria-label="Cara memasukkan TTD">
+                            <button type="button" class="aktif" data-cara="unggah" role="tab">UNGGAH</button>
+                            <button type="button" data-cara="gambar" role="tab">GAMBAR LANGSUNG</button>
+                          </div>
+                          <div id="ttd-sekali-cara-unggah">
+                            <label class="kolom">Gambar TTD (PNG/JPG, maks 2 MB; latar putih otomatis jadi transparan)
+                              <input id="ttd-sekali-file" type="file" accept="image/png,image/jpeg">
+                            </label>
+                          </div>
+                          <div id="ttd-sekali-cara-gambar" hidden>
+                            <p class="catatan-ttd-sekali">Tanda tangan di kotak ini (pakai jari di HP, atau mouse).</p>
+                            <canvas id="ttd-sekali-kanvas" class="kanvas-ttd" width="600" height="220" aria-label="Kotak untuk menggambar tanda tangan"></canvas>
+                            <button id="ttd-sekali-ulangi" class="tombol tombol-kecil" type="button">ULANGI</button>
+                          </div>
+                          <div class="hasil-ttd-sekali"><img id="ttd-sekali-hasil" alt="Pratinjau tanda tangan" hidden></div>
+                          <div class="dua">
+                            <label class="kolom">Nama penanda tangan <input id="ttd-sekali-nama" maxlength="120"></label>
+                            <label class="kolom">Jabatan <input id="ttd-sekali-jabatan" maxlength="120"></label>
+                          </div>
+                          <label class="centang-kolom">
+                            <input id="ttd-sekali-setuju" type="checkbox">
+                            <span id="ttd-sekali-teks-setuju">Saya penanda tangan / sudah mendapat izin penanda tangan, dan TTD ini hanya untuk surat nomor ___</span>
+                          </label>
+                          <p class="catatan-ttd-sekali">Siapa pun yang bisa melihat surat ini tetap bisa melihat gambar TTD-nya. Fitur ini mencegah pemakaian ulang di website, bukan screenshot.</p>
+                          <div class="baris-tombol">
+                            <button id="ttd-sekali-pakai" class="tombol tombol-kecil tombol-hijau" type="button">PAKAI</button>
+                            <button id="ttd-sekali-batal" class="tombol tombol-kecil" type="button">BATAL</button>
+                          </div>
+                          <p id="ttd-sekali-pesan" class="pesan-error" role="alert"></p>
+                        </div>
+                      </div>
                       <label class="centang-kolom">
                         <input id="f-persetujuan" type="checkbox"> Perlu persetujuan admin sebelum dikirim
                       </label>

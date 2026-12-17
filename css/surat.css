@@ -155,14 +155,14 @@
 /* ---------- Buku agenda ---------- */
 .alat-agenda { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 20px; }
 .filter-arah { display: flex; gap: 4px; }
-.filter-arah button, .daftar-pilihan button {
+.filter-arah button, .daftar-pilihan button, .cara-ttd button {
   padding: 6px 12px;
   font: 700 15px "Angka Pixel", "Pixelify Sans", monospace;
   color: var(--teks-redup);
   background: transparent;
   border: 3px solid var(--garis);
 }
-.filter-arah button.aktif, .daftar-pilihan button.aktif { color: var(--tinta); background: var(--emas); border-color: var(--tinta); }
+.filter-arah button.aktif, .daftar-pilihan button.aktif, .cara-ttd button.aktif { color: var(--tinta); background: var(--emas); border-color: var(--tinta); }
 .cari-surat { flex: 1; min-width: 200px; margin-bottom: 0; }
 #form-masuk-surat { margin-bottom: 20px; }
 
@@ -292,3 +292,33 @@
 @media (max-width: 820px) {
   .sel-aksi { justify-content: flex-start; }
 }
+
+
+/* ---------- TTD sekali pakai (editor surat) ---------- */
+.ttd-sekali { margin: 4px 0 16px; padding: 12px; border: 3px dashed var(--garis); }
+.ttd-sekali .sub-kolom { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.catatan-ttd-sekali { margin: 0 0 10px; font-size: 15px; color: var(--teks-redup); }
+.ttd-sekali .baris-tombol { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.panel-ttd-sekali { margin-top: 12px; padding-top: 12px; border-top: 3px solid var(--garis); }
+.pilih-sisi { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 10px; font-size: 15px; }
+.pilih-sisi input { accent-color: var(--emas); }
+.cara-ttd { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+#ttd-sekali-cara-gambar { margin-bottom: 14px; }
+/* Kotak gambar: selalu putih supaya tinta hitam terlihat di mode Malam & Siang */
+.kanvas-ttd {
+  display: block; width: 100%; max-width: 600px; height: auto; aspect-ratio: 600 / 220;
+  margin-bottom: 8px; background: #fff; border: 3px solid var(--tinta);
+  touch-action: none; cursor: crosshair;
+}
+.hasil-ttd-sekali img {
+  display: block; max-width: 100%; max-height: 110px; margin: 4px 0 12px; padding: 6px;
+  background: #fff repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 16px 16px; /* kotak-kotak = transparan */
+  border: 3px solid var(--garis);
+}
+/* Penanda kecil di kertas pratinjau (tidak ikut tercetak / ke Word) */
+.k-tanda-sekali {
+  display: inline-block; margin: 2px 0; padding: 1px 6px;
+  font: 700 11px/1.4 system-ui, sans-serif; color: #7a4b00; background: #FCE977; border: 1px solid #b07d00;
+}
+#area-cetak .k-tanda-sekali { display: none; }
+@media print { .k-tanda-sekali { display: none !important; } }

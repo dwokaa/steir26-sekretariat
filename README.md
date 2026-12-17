@@ -56,7 +56,7 @@ BETA-LAUNCH.md          paket peluncuran beta (checklist, pesan ajakan, skenario
 assets/                 paket desain (logo, karakter, ikon, UI, banner)
 supabase/schema.sql     tabel, fungsi peran, trigger log
 supabase/policies.sql   aturan akses (Row Level Security)
-supabase/functions/     Edge Function reset-password (khusus admin)
+supabase/functions/     Edge Function reset-password (khusus admin), ttd-sekali (TTD sekali pakai)
 .github/workflows/      keep-alive.yml (menyapa Supabase tiap 3 hari)
 ```
 
@@ -89,6 +89,14 @@ Isinya tabel surat, template, buku nomor (anti-bentrok), tanda tangan, dan bucke
 - **CETAK / PDF:** membuka jendela cetak browser. Pilih "Simpan sebagai PDF" untuk mendapat file PDF.
 - **UNDUH WORD:** file `.docx` asli (pustaka `docx` dari CDN). Logo dan gambar tanda tangan menempel di file.
 - **Mail merge:** unggah CSV, lalu tulis `{{nama_kolom}}` di kolom mana pun.
+- **TTD sekali pakai:** tombol INSERT TANDA TANGAN (SEKALI PAKAI) di editor surat. Gambar diunggah (latar putih
+  otomatis transparan) atau digambar langsung, lalu dikunci ke SATU surat: tidak masuk pustaka TTD, tidak bisa dipakai
+  surat lain, dan tidak bisa diganti setelah surat FINAL (bernomor tanpa persetujuan) atau DISETUJUI. File disimpan di
+  `ttd/ttd-sekali/<id surat>/` dan hanya bisa dibuka lewat Edge Function `ttd-sekali` (link 5 menit, khusus pengurus).
+  Pasang: jalankan `supabase/migrasi-ttd-sekali.sql`, lalu deploy `supabase/functions/ttd-sekali` (tanpa kunci baru:
+  `supabase functions deploy ttd-sekali`, atau Edge Functions > Deploy a new function > Via Editor, nama `ttd-sekali`).
+  Catatan jujur: siapa pun yang bisa melihat surat tetap bisa melihat gambarnya; fitur ini mencegah pemakaian ulang
+  di website, bukan screenshot.
 
 ## Modul Anggota
 
