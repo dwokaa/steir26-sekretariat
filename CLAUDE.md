@@ -30,7 +30,6 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ migrasi-testimoni.sql (17 Des 14:42) dan migrasi-absen-samaran.sql (terdeteksi terpasang 17 Des ±15.45: fungsi baru aktif, absen_gagal tertutup untuk guest)
 - ✅ migrasi-ttd-sekali.sql + Edge Function ttd-sekali: 17 Des 19:45 (dipasang Claude chat; tes tanpa login → 401 "Harus login.")
 - ✅ migrasi-isi-data-lagi.sql: 17 Des 21:00 (dipasang Claude chat; form #isi-data TERBUKA)
-- ⏳ migrasi-isi-data-lagi.sql: belum (push 17 Des malam; form #isi-data dinyalakan lagi + saklar buka/tutup admin)
 - ⏳ perbaikan-nomor-uji.sql (sekali jalan, 17 Des malam): hapus nomor uji 024–026 → berikutnya 024 lagi. Pengaman: batal kalau bukan tepat 3.
 - ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
