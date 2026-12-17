@@ -165,11 +165,12 @@ drop policy if exists "pemilik hapus" on public.form_jawaban;
 create policy "pengurus baca" on public.form_jawaban for select to authenticated using (public.is_pengurus());
 create policy "pemilik hapus" on public.form_jawaban for delete to authenticated using (public.is_pengurus() and public.pemilik_form(form_id));
 
--- Catatan unggahan: pengurus membaca & membersihkan yang yatim
+-- Catatan unggahan: semua pengurus membaca; yang membersihkan (hapus) hanya pembuat form / admin
 drop policy if exists "pengurus baca" on public.form_unggahan;
 drop policy if exists "pengurus hapus" on public.form_unggahan;
+drop policy if exists "pemilik hapus" on public.form_unggahan;
 create policy "pengurus baca" on public.form_unggahan for select to authenticated using (public.is_pengurus());
-create policy "pengurus hapus" on public.form_unggahan for delete to authenticated using (public.is_pengurus());
+create policy "pemilik hapus" on public.form_unggahan for delete to authenticated using (public.is_pengurus() and public.pemilik_form(form_id));
 
 -- Laporan "Bukan saya?": khusus admin
 drop policy if exists "admin baca" on public.form_laporan;
@@ -212,8 +213,11 @@ create policy "form-unggahan: lihat berizin" on storage.objects for select to an
   using (bucket_id = 'form-unggahan' and public.unggahan_diizinkan(name));
 create policy "form-unggahan: pengurus baca" on storage.objects for select to authenticated
   using (bucket_id = 'form-unggahan' and public.is_pengurus());
+-- Hapus file: hanya pembuat form / admin. Path = jawaban/<id form>/<acak>/<nama file>
 create policy "form-unggahan: pengurus hapus" on storage.objects for delete to authenticated
-  using (bucket_id = 'form-unggahan' and public.is_pengurus());
+  using (bucket_id = 'form-unggahan' and public.is_pengurus()
+         and split_part(name, '/', 2) ~ '^[0-9]{1,18}$'
+         and public.pemilik_form(split_part(name, '/', 2)::bigint));
 
 -- Poster: publik dibaca lewat URL publik; pengurus mengunggah / menghapus
 drop policy if exists "form-header: pengurus baca" on storage.objects;

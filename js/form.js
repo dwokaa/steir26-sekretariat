@@ -665,6 +665,8 @@ async function bukaHasilForm(id) {
 // File yang diunggah tapi tidak jadi dipakai (pengisi batal / ganti file) dibersihkan setelah 24 jam.
 // (Tidak lebih cepat: orang yang mengisi form pelan-pelan belum tentu sudah menekan KIRIM.)
 async function bersihkanFileYatim(unggahan) {
+  const f = dataForm.daftar.find((x) => x.id === unggahan[0]?.form_id);
+  if (!f || !(adalahAdmin() || f.dibuat_oleh === profilSaya?.id)) return; // hanya pembuat form / admin yang boleh menghapus
   const batas = Date.now() - 24 * 3600000;
   const yatim = unggahan.filter((x) => !x.jawaban_id && new Date(x.dibuat) < batas);
   if (!yatim.length) return;
