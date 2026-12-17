@@ -820,3 +820,11 @@ select { max-width: 100%; }
 }
 .pita-koneksi p { margin: 0; font-weight: 700; }
 .pita-koneksi[hidden] { display: none; }
+
+/* ---------- 12. HP KECIL (di bawah 375 px, misalnya iPhone SE lama 320 px) ----------
+   - Hotbar 6 kolom: label dikecilkan supaya "Kalender", "Anggota", dkk. tidak terpotong.
+   - Quest Log: "TERLAMBAT 2 hari" boleh turun baris supaya halaman tidak melebar. */
+@media (max-width: 374px) {
+  .menu-rpg a { font-size: 11px; padding-left: 0; padding-right: 0; }
+  .sisa-hari { white-space: normal; }
+}
