@@ -58,3 +58,4 @@
 2026-12-17 15:20 | loop iterasi 1 (beta): README diperbarui (file baru, bagian Masukan BETA); live bersih, menunggu PR 1 (migrasi-testimoni) & P1 | 955b6eb+
 2026-12-17 14:15 | Tidak ada pekerjaan baru: migrasi-testimoni belum terpasang (RPC PGRST202), P1 belum dijawab, live 200 | -
 2026-12-17 14:50 | P1 = A: migrasi-absen-samaran.sql (nama tersamar + rem 10 NIM salah/perangkat/sesi, diuji lokal), absensi.js pakai p_perangkat dengan cadangan versi lama, Privasi & CEK-BETA diperbarui, rekap dirapikan | lihat commit
+2026-12-17 15:15 | Tidak ada pekerjaan baru: migrasi-absen-samaran belum terpasang (PGRST202), tanpa jawaban baru, live 200 | -
