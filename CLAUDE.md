@@ -27,7 +27,7 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ modul-notulen.sql: 12 Des 11:05
 - ✅ modul-arsip.sql, modul-notifikasi.sql: 12 Des 12:40 (dipasang Claude chat; cek: tabel berkas, bucket arsip, trigger notifikasi aktif)
 - ✅ migrasi-absensi-lokasi, migrasi-anggota-sensitif, migrasi-surat-nomor, migrasi-pengingat-email: 17 Des 13:30 (dipasang Claude chat; cek: 324 tgl lahir + 319 alamat pindah utuh, kolom lama hilang, nomor terakhir 023 → berikutnya 024)
-- ⏳ migrasi-absensi-lokasi.sql, migrasi-anggota-sensitif.sql, migrasi-surat-nomor.sql, migrasi-pengingat-email.sql: belum (push 12 Des sore, urut seperti ini)
+- ⏳ migrasi-testimoni.sql: belum (push 17 Des; tabel masukan + fungsi kirim_masukan untuk form #masukan BETA)
 - ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
 ## Stack (jangan diganti tanpa izin Deo)
@@ -96,6 +96,9 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   sekarang wrap.
 - 12 Des 2026: hotbar HP grid 5 kolom; keadaan kosong pakai karakter; fitur "nanti" BRIEF SELESAI: peringatan kehadiran
   rendah (absensi, ≥ 3 sesi), riwayat keaktifan (form anggota), halaman publik #tentang (js/tentang.js). Berikutnya: cari bug.
+- 17 Des 2026: persiapan BETA: lencana BETA + pita beta (bisa ditutup), form masukan publik #masukan (js/masukan.js,
+  css/masukan.css, supabase/migrasi-testimoni.sql), halaman #privasi (DRAF), daftar masukan di Admin, meta Open Graph
+  (assets/banners/og-image-night-1200x630.jpg), js/lokal.js (localStorage aman). Laporan: CEK-BETA.md. Paket: BETA-LAUNCH.md.
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
 - Urutan modul: Surat, Anggota, Absensi, Tugas, Notulen, Arsip.
