@@ -4,9 +4,10 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 17 Des 2026, ±19.50 WIB (TTD sekali pakai terpasang penuh)
+**Terakhir diperbarui:** 17 Des 2026, ±20.55 WIB (form isi data dinyalakan lagi)
 
 **Selesai sejak rekap terakhir** (sudah tayang di website)
+- **Form isi data mandiri `#isi-data` dinyalakan lagi:** link https://steir26-sekretariat.vercel.app/#isi-data (tombol SALIN LINK di menu Anggota). Data pribadi & kesehatan masuk ke data sensitif (khusus admin), ada centang persetujuan + tautan Privasi, dan kamu (admin) bisa BUKA/TUTUP FORM di menu Anggota setelah pendataan selesai. Aktif setelah PR 1; sebelum itu halamannya bertuliskan "menunggu pemasangan database".
 - **TTD sekali pakai (modul Surat):** tombol INSERT TANDA TANGAN (SEKALI PAKAI) di editor surat, dengan dua cara: UNGGAH gambar (latar putih otomatis transparan) atau GAMBAR LANGSUNG pakai jari. TTD dikunci ke satu surat, tidak masuk pustaka, terkunci setelah FINAL/DISETUJUI, ikut terhapus bersama suratnya, dan tercatat di Log. ✅ AKTIF (database + Edge Function terpasang Claude chat 19:45).
 - **Halaman Privasi final:** label DRAF dihapus, kontak permintaan lihat/koreksi/hapus data = LINE **Dwdeo.oka**.
 - **P1 = A diterapkan:** di halaman absen, nama sekarang tampil tersamar ("Andi C*** P***"), dan setelah 10 NIM salah dari satu HP di satu sesi, HP itu tidak bisa absen lagi di sesi itu (peserta asli minta dicatat manual). ✅ Sudah AKTIF (migrasinya terpasang).
@@ -18,19 +19,20 @@
 - **Paket peluncuran → `BETA-LAUNCH.md`:** checklist hari-H, pesan ajakan (grup + japri), 7 skenario tester, cara membaca/ekspor testimoni.
 
 **PR untuk Deo (urut)**
-1. **Ikuti checklist H-1 di `BETA-LAUNCH.md` (±20 menit):** kirim 1 masukan uji di `#masukan` lalu HAPUS di Admin → FEEDBACK, cek pratinjau link di WhatsApp, dan cadangan pertama.
-2. **Tes di iPhone asli (±5 menit):** Safari iPhone, Malam & Siang, kirim masukan. Kirim ss kalau ada yang aneh.
-3. **Coba absensi (±3 menit):** Absensi → + SESI BARU → PILIH DI PETA → SIMPAN → SALIN LINK ABSEN → buka di HP → ketik NIM (nama harus tersamar). Coba sekali dengan izin lokasi ditolak (harus TIDAK VALID).
-4. **Coba UNDUH WORD + TTD sekali pakai (±3 menit):** Surat → buka surat draf → INSERT TANDA TANGAN (SEKALI PAKAI) → GAMBAR LANGSUNG → PAKAI → UNDUH WORD → buka di Word/Google Docs (TTD harus menempel). Cek juga Admin → Log.
-5. **Isi NIM di PROFIL (±1 menit)** dan minta pengurus lain juga.
-6. **Tes RESET PW (±2 menit)** antara kamu & Than.
-7. **Pengingat email (opsional, ±10 menit):** README bagian "Pengingat email" (Resend). Kunci diketik sendiri di Supabase, jangan ditempel ke chat.
+1. **Pasang `supabase/migrasi-isi-data-lagi.sql` (±2 menit, atau minta Claude chat):** SQL Editor → tempel seluruh isi → Run → "Success". Form langsung TERBUKA setelah dipasang. Sudah diuji di Postgres lokal (NIM ganda, rem 30/10 menit, buka/tutup admin, guest tidak bisa membaca data) & aman dijalankan ulang. Setelah itu coba sendiri: buka link #isi-data dari HP, isi dengan NIM uji, lalu cek tanda BARU di Anggota (dan HAPUS data uji itu).
+2. **Ikuti checklist H-1 di `BETA-LAUNCH.md` (±20 menit):** kirim 1 masukan uji di `#masukan` lalu HAPUS di Admin → FEEDBACK, cek pratinjau link di WhatsApp, dan cadangan pertama.
+3. **Tes di iPhone asli (±5 menit):** Safari iPhone, Malam & Siang, kirim masukan. Kirim ss kalau ada yang aneh.
+4. **Coba absensi (±3 menit):** Absensi → + SESI BARU → PILIH DI PETA → SIMPAN → SALIN LINK ABSEN → buka di HP → ketik NIM (nama harus tersamar). Coba sekali dengan izin lokasi ditolak (harus TIDAK VALID).
+5. **Coba UNDUH WORD + TTD sekali pakai (±3 menit):** Surat → buka surat draf → INSERT TANDA TANGAN (SEKALI PAKAI) → GAMBAR LANGSUNG → PAKAI → UNDUH WORD → buka di Word/Google Docs (TTD harus menempel). Cek juga Admin → Log.
+6. **Isi NIM di PROFIL (±1 menit)** dan minta pengurus lain juga.
+7. **Tes RESET PW (±2 menit)** antara kamu & Than.
+8. **Pengingat email (opsional, ±10 menit):** README bagian "Pengingat email" (Resend). Kunci diketik sendiri di Supabase, jangan ditempel ke chat.
 
 **Pertanyaan**
 - Tidak ada pertanyaan terbuka. (P1 dijawab A dan sudah diterapkan.)
 
 **Catatan**
-- ✅ PR lama "pasang 4 migrasi" SELESAI (dipasang Claude chat 17 Des 13:30). ✅ SEMUA SQL + Edge Function ttd-sekali sudah terpasang. Yang belum hanya Edge Function pengingat-email (opsional).
+- ✅ PR lama "pasang 4 migrasi" SELESAI (dipasang Claude chat 17 Des 13:30). Semua SQL + Edge Function ttd-sekali sudah terpasang, kecuali `migrasi-isi-data-lagi.sql` (PR 1, baru) dan Edge Function pengingat-email (opsional).
 - Data massa asli tidak pernah dibaca/di-ss Claude; semua uji memakai data contoh & Postgres lokal.
 - Lighthouse dijalankan dengan Lighthouse lokal (kuota PageSpeed Google habis); angka akhir ada di CEK-BETA.md bagian 4.
 

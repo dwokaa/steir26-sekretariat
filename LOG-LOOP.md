@@ -70,3 +70,4 @@
 2026-12-17 19:45 | migrasi-ttd-sekali terdeteksi terpasang (42501 untuk anon), Edge Function ttd-sekali belum (404); status & PR 1 diperbarui | lihat commit
 2026-12-17 19:50 | Edge Function ttd-sekali terdeteksi ter-deploy (guest: Harus login.); PR 1 dicoret, TTD sekali pakai aktif penuh | lihat commit
 2026-12-17 20:13 | Tidak ada pekerjaan baru: tanpa jawaban/file baru, live 200 | -
+2026-12-17 20:55 | Form #isi-data dinyalakan lagi: migrasi-isi-data-lagi.sql (setelan buka/tutup, isi_data_mandiri baru ke anggota_sensitif), SALIN LINK + BUKA/TUTUP admin; uji SQL lokal, 6 uji pratinjau, 224 layar 0 luber, regresi lulus | lihat commit

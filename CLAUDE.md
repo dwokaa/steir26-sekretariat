@@ -29,6 +29,7 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ migrasi-absensi-lokasi, migrasi-anggota-sensitif, migrasi-surat-nomor, migrasi-pengingat-email: 17 Des 13:30 (dipasang Claude chat; cek: 324 tgl lahir + 319 alamat pindah utuh, kolom lama hilang, nomor terakhir 023 → berikutnya 024)
 - ✅ migrasi-testimoni.sql (17 Des 14:42) dan migrasi-absen-samaran.sql (terdeteksi terpasang 17 Des ±15.45: fungsi baru aktif, absen_gagal tertutup untuk guest)
 - ✅ migrasi-ttd-sekali.sql + Edge Function ttd-sekali: 17 Des 19:45 (dipasang Claude chat; tes tanpa login → 401 "Harus login.")
+- ⏳ migrasi-isi-data-lagi.sql: belum (push 17 Des malam; form #isi-data dinyalakan lagi + saklar buka/tutup admin)
 - ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
 ## Stack (jangan diganti tanpa izin Deo)
@@ -108,6 +109,10 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 17 Des 2026 (menggantikan A3): form isi data mandiri #isi-data DINYALAKAN LAGI untuk massa yang belum terdaftar.
+  Sama seperti versi lama (NIM 8 angka, NIM ganda ditolak tanpa data pemilik, tanda BARU, rem 30 isian/10 menit),
+  ditambah: data pribadi & kesehatan masuk anggota_sensitif, centang persetujuan + tautan Privasi, SALIN LINK di modul
+  Anggota, dan tombol BUKA/TUTUP FORM khusus admin (tabel setelan). File: supabase/migrasi-isi-data-lagi.sql.
 - 17 Des 2026: "privasi oke" dari Deo. Label DRAF dihapus; kontak hak data di halaman Privasi = LINE "Dwdeo.oka".
 - 17 Des 2026 14:42: P1 = A (SUDAH DITERAPKAN & migrasinya terpasang). Di halaman absen, nama ditampilkan DISAMARKAN (mis. "Andi C*** P***") + batasi 10 percobaan NIM salah per perangkat per sesi. Buat file migrasi baru; Claude chat yang memasang.
 - 12 Des 2026 (jawaban Deo 12:43–12:46, SUDAH DITERAPKAN; migrasi SQL baru di PR Deo):
@@ -116,7 +121,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
     bisa ubah. B2 gugur. B3: kolom profiles.nim, sesi pengurus direkap. B4: link izin tetap terbuka.
     (supabase/migrasi-absensi-lokasi.sql: fungsi absen_lokasi; absen_qr/token_absen/kode_jendela & kolom rahasia dihapus)
   - Anggota: A1 hanya admin menghapus. A2 tanggal_lahir & alamat_jatinangor pindah ke anggota_sensitif.
-    A3 form #isi-data DIMATIKAN, fungsi isi_data_mandiri dihapus (migrasi-anggota-sensitif.sql). A4 NIM wajib 8 angka.
+    A3 form #isi-data DIMATIKAN, fungsi isi_data_mandiri dihapus (migrasi-anggota-sensitif.sql) [DIGANTI 17 Des: form dinyalakan lagi]. A4 NIM wajib 8 angka.
     A5 foto cukup tautan.
   - Surat: S1 nomor lanjut dari arsip (terakhir 023 → berikutnya 024, dikonfirmasi). S2 bulan/tahun nomor = hari AMBIL
     NOMOR (WIB). S3 mail merge satu nomor. S4 yang menyetujui = admin. S5 alamat kop "Jl. Ganesa No. 10, Bandung 40132".

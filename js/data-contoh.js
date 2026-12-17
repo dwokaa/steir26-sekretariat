@@ -133,6 +133,9 @@ const DATA_CONTOH = {
     { id: 7, nim: "18026007", nama: "Gita Permata", jenis_kelamin: "Perempuan", jalur_masuk: "SNBP", asal_kota: "Yogyakarta", asal_provinsi: "DI Yogyakarta", asal_sekolah: "SMAN Contoh 8", no_hp: "+6281200000007", jurusan: null, terverifikasi: true, sumber: "impor" },
     { id: 8, nim: "16526008", nama: "Hadi Kusuma", jenis_kelamin: "Laki-Laki", jalur_masuk: "IUP Batch 2", asal_kota: "Jakarta Selatan", asal_provinsi: "DKI Jakarta", asal_sekolah: "SMA Contoh Jakarta", no_hp: "+6281200000008", jurusan: null, terverifikasi: false, sumber: "form" },
   ],
+  // Saklar form isi data mandiri (tabel setelan di migrasi-isi-data-lagi.sql)
+  setelan: { isi_data_buka: true },
+
   anggota_sensitif: [
     { anggota_id: 1, agama: "Hindu", golongan_darah: "O", penyakit_bawaan: "-", alergi: "Udang", kontak_darurat: "+6281300000001 _ IBU" },
     { anggota_id: 8, agama: "Islam", golongan_darah: "A", penyakit_bawaan: "Asma", alergi: "-", kontak_darurat: "+6281300000008 _ AYAH" },

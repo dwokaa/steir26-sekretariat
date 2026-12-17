@@ -106,7 +106,10 @@ Jalankan `supabase/modul-anggota.sql`, lalu `supabase/migrasi-anggota-sensitif.s
 - **CEK BELUM ISI:** unggah respons Google Form, lalu unduh `Belum_<kegiatan>.xlsx` (No, NIM, Nama, Nomor WA, Link WA).
 - **EKSPOR:** pilih kolom, lalu unduh Excel/CSV.
 - Data sensitif (tanggal lahir, alamat Jatinangor, kesehatan, agama, kontak darurat) ada di tabel terpisah `anggota_sensitif` yang hanya bisa dibaca admin.
-- Tidak ada form isi data tanpa login: data massa hanya masuk lewat impor Google Form.
+- **Form isi data mandiri `#isi-data`** (tanpa login, dinyalakan lagi 17 Des 2026): untuk massa yang belum terdaftar.
+  Pasang `supabase/migrasi-isi-data-lagi.sql`. NIM 8 angka, NIM ganda ditolak tanpa menampilkan data pemiliknya,
+  maksimal 30 isian / 10 menit, isian ditandai BARU sampai dicek pengurus. Tanggal lahir, alamat, kesehatan & kontak
+  darurat masuk `anggota_sensitif` (khusus admin). Di tab Anggota: SALIN LINK, dan admin bisa BUKA/TUTUP FORM.
 
 ## Modul Absensi
 

@@ -5,41 +5,42 @@
 // Tab IMPOR  : unggah .xlsx/.csv data massa, cocokkan kolom, impor sekaligus
 // Tab CEK    : unggah respons Google Form → siapa yang BELUM isi/vote/TTD
 // Tab EKSPOR : pilih kolom → unduh Excel/CSV
-// (Form isi data mandiri #isi-data DIMATIKAN 12 Des 2026, jawaban Deo A3: data hanya lewat impor.)
+// Layar #isi-data : form untuk massa tanpa login (DINYALAKAN LAGI 17 Des 2026, bagian 8)
 //
 // Aturan akses dijaga server (supabase/modul-anggota.sql):
-// pengurus = data umum, admin = juga data sensitif, guest = tidak bisa apa-apa.
+// pengurus = data umum, admin = juga data sensitif, guest = hanya form isi data (kalau dibuka admin).
 // ============================================================
 
 // Daftar kolom anggota. Dipakai untuk form, tabel impor, dan ekspor sekaligus.
 //   k        = nama kolom di database
 //   kunci    = potongan kata di judul kolom file Excel/Google Form (untuk tebak otomatis)
 //   sensitif = hanya admin
+//   mandiri  = muncul di form isi data mandiri (#isi-data)
 const KOLOM_ANGGOTA = [
-  { k: "nim",               label: "NIM",                    kunci: ["nim"], wajib: true, ketik: "numeric", contoh: "16526xxx" },
-  { k: "nama",              label: "Nama lengkap",           kunci: ["nama"], wajib: true },
-  { k: "jenis_kelamin",     label: "Jenis kelamin",          kunci: ["kelamin"], pilihan: ["Laki-Laki", "Perempuan"] },
+  { k: "nim",               label: "NIM",                    kunci: ["nim"], wajib: true, ketik: "numeric", contoh: "16526xxx", mandiri: true },
+  { k: "nama",              label: "Nama lengkap",           kunci: ["nama"], wajib: true, mandiri: true },
+  { k: "jenis_kelamin",     label: "Jenis kelamin",          kunci: ["kelamin"], pilihan: ["Laki-Laki", "Perempuan"], mandiri: true },
   { k: "jurusan",           label: "Jurusan",                kunci: ["jurusan", "prodi"], pilihan: ["EP", "ET", "EL", "EB"] },
-  { k: "jalur_masuk",       label: "Jalur masuk",            kunci: ["jalur"], contoh: "SNBT / SNBP / IUP ..." },
-  { k: "asal_kota",         label: "Asal kota",              kunci: ["kota", "daerah"] },
-  { k: "asal_provinsi",     label: "Asal provinsi",          kunci: ["provinsi"] },
-  { k: "asal_sekolah",      label: "Asal sekolah",           kunci: ["sekolah"] },
-  { k: "no_hp",             label: "Nomor HP / WA",          kunci: ["nomor hp", "no hp", "no. hp", "whatsapp", "nomor wa", "no wa"], ketik: "tel", contoh: "+62812..." },
-  { k: "email",             label: "Email",                  kunci: ["email"], ketik: "email" },
-  { k: "id_line",           label: "ID Line",                kunci: ["line"] },
-  { k: "instagram",         label: "Instagram",              kunci: ["instagram"], contoh: "@username" },
-  { k: "mbti",              label: "MBTI",                   kunci: ["mbti"] },
+  { k: "jalur_masuk",       label: "Jalur masuk",            kunci: ["jalur"], contoh: "SNBT / SNBP / IUP ...", mandiri: true },
+  { k: "asal_kota",         label: "Asal kota",              kunci: ["kota", "daerah"], mandiri: true },
+  { k: "asal_provinsi",     label: "Asal provinsi",          kunci: ["provinsi"], mandiri: true },
+  { k: "asal_sekolah",      label: "Asal sekolah",           kunci: ["sekolah"], mandiri: true },
+  { k: "no_hp",             label: "Nomor HP / WA",          kunci: ["nomor hp", "no hp", "no. hp", "whatsapp", "nomor wa", "no wa"], ketik: "tel", contoh: "+62812...", mandiri: true },
+  { k: "email",             label: "Email",                  kunci: ["email"], ketik: "email", mandiri: true },
+  { k: "id_line",           label: "ID Line",                kunci: ["line"], mandiri: true },
+  { k: "instagram",         label: "Instagram",              kunci: ["instagram"], contoh: "@username", mandiri: true },
+  { k: "mbti",              label: "MBTI",                   kunci: ["mbti"], mandiri: true },
   { k: "foto",              label: "Tautan foto",            kunci: ["foto"] },
   { k: "catatan",           label: "Catatan pengurus",       kunci: [] },
   // ----- sensitif (hanya admin) -----
   // tanggal_lahir & alamat_jatinangor pindah ke sini (jawaban Deo A2, migrasi-anggota-sensitif.sql)
-  { k: "tanggal_lahir",     label: "Tanggal lahir",          kunci: ["lahir"], sensitif: true, pindahan: true, contoh: "17/08/2008" },
-  { k: "alamat_jatinangor", label: "Alamat di Jatinangor",   kunci: ["alamat"], sensitif: true, pindahan: true },
-  { k: "kontak_darurat",    label: "Kontak darurat (wali)",  kunci: ["darurat", "wali"], sensitif: true, contoh: "+62812... _ IBU" },
-  { k: "agama",             label: "Agama",                  kunci: ["agama"], sensitif: true },
-  { k: "golongan_darah",    label: "Golongan darah",         kunci: ["golongan darah", "gol. darah", "goldar"], sensitif: true },
-  { k: "penyakit_bawaan",   label: "Penyakit bawaan",        kunci: ["penyakit"], sensitif: true, contoh: "isi - kalau tidak ada" },
-  { k: "alergi",            label: "Alergi / pantangan makanan", kunci: ["alergi", "pantangan"], sensitif: true, contoh: "isi - kalau tidak ada" },
+  { k: "tanggal_lahir",     label: "Tanggal lahir",          kunci: ["lahir"], sensitif: true, pindahan: true, contoh: "17/08/2008", mandiri: true },
+  { k: "alamat_jatinangor", label: "Alamat di Jatinangor",   kunci: ["alamat"], sensitif: true, pindahan: true, mandiri: true },
+  { k: "kontak_darurat",    label: "Kontak darurat (wali)",  kunci: ["darurat", "wali"], sensitif: true, contoh: "+62812... _ IBU", mandiri: true },
+  { k: "agama",             label: "Agama",                  kunci: ["agama"], sensitif: true, mandiri: true },
+  { k: "golongan_darah",    label: "Golongan darah",         kunci: ["golongan darah", "gol. darah", "goldar"], sensitif: true, mandiri: true },
+  { k: "penyakit_bawaan",   label: "Penyakit bawaan",        kunci: ["penyakit"], sensitif: true, contoh: "isi - kalau tidak ada", mandiri: true },
+  { k: "alergi",            label: "Alergi / pantangan makanan", kunci: ["alergi", "pantangan"], sensitif: true, contoh: "isi - kalau tidak ada", mandiri: true },
 ];
 let KOLOM_SENSITIF = KOLOM_ANGGOTA.filter((k) => k.sensitif).map((k) => k.k);
 
@@ -62,6 +63,7 @@ const dataAnggota = {
   aktif: null,         // anggota yang sedang dibuka di form (null = tambah baru)
   impor: null,         // { judul: [...], baris: [[...]], peta: [...] } dari file impor
   cekBelum: [],        // hasil terakhir tab CEK
+  formBuka: null,      // form #isi-data sedang dibuka? (null = migrasi belum dipasang)
 };
 
 
@@ -194,6 +196,7 @@ async function bukaAnggota() {
   }
   $("anggota-isi").hidden = false;
   $("fs-sensitif").hidden = !adalahAdmin();
+  tampilkanPanelIsiData();
   isiPilihanJalur();
   tampilkanStatistik();
   tampilkanDaftarAnggota();
@@ -709,7 +712,114 @@ function ekspor(jenis) {
 }
 
 
-// ---------- 8. PASANG TOMBOL ----------
+// ---------- 8. FORM ISI DATA MANDIRI (#isi-data) ----------
+// Untuk massa yang belum terdaftar, tanpa login. Dinyalakan lagi 17 Des 2026 (keputusan Deo).
+// Server (supabase/migrasi-isi-data-lagi.sql) yang menjaga: form buka/tutup, NIM 8 angka,
+// NIM ganda ditolak tanpa menampilkan data pemiliknya, rem 30 isian / 10 menit,
+// data pribadi & kesehatan masuk anggota_sensitif (khusus admin), isian ditandai BARU.
+
+// Form sedang dibuka? Jawaban: true / false, atau null kalau migrasinya belum dipasang.
+async function bacaStatusIsiData() {
+  if (MODE_PRATINJAU) return DATA_CONTOH.setelan.isi_data_buka;
+  const { data, error } = await sb.rpc("status_isi_data");
+  if (error) return error.code === "PGRST202" ? null : false;
+  return data === true;
+}
+
+// Buka halaman #isi-data
+async function bukaIsiData() {
+  const form = $("form-isi-data"), status = $("isi-data-status");
+  form.hidden = true;
+  status.hidden = true;
+  $("isi-data-selesai").hidden = true;
+  pasangSprite($("sprite-isi-data"), karakterAcak(), "wave");
+
+  const buka = await bacaStatusIsiData();
+  if (buka === true) { form.hidden = false; return; }
+  status.textContent = buka === null
+    ? "Form isi data sedang disiapkan (menunggu pemasangan database). Coba lagi nanti, ya."
+    : "Form isi data sedang DITUTUP karena pendataan sudah selesai. Kalau datamu belum masuk, hubungi sekretariat angkatan (kontak di halaman Privasi).";
+  status.hidden = false;
+}
+
+async function kirimIsiData(e) {
+  e.preventDefault();
+  const pesan = $("pesan-isi-data");
+  const isi = {};
+  for (const k of KOLOM_ANGGOTA.filter((x) => x.mandiri)) isi[k.k] = bersih($("im-" + k.k).value);
+  isi.nim = hanyaAngka(isi.nim);
+  if (!/^\d{8}$/.test(isi.nim)) { pesan.textContent = "NIM harus 8 angka."; Suara.batal(); return; }
+  if (isi.nama.length < 3) { pesan.textContent = "Nama lengkap wajib diisi."; Suara.batal(); return; }
+  if (!$("isi-setuju").checked) { pesan.textContent = "Centang persetujuan dulu, ya."; Suara.batal(); return; }
+  isi.setuju = "true";
+
+  pesan.textContent = "Mengirim...";
+  $("isi-kirim").disabled = true;
+  let gagal = null;
+  if (MODE_PRATINJAU) {
+    // Pratinjau: cek NIM ganda di data contoh (pesannya sama dengan server: tanpa nama pemilik)
+    if (!DATA_CONTOH.setelan.isi_data_buka) gagal = "Form isi data sedang ditutup. Hubungi sekretariat angkatan.";
+    else if (DATA_CONTOH.anggota.some((a) => a.nim === isi.nim)) gagal = `NIM ${isi.nim} sudah terdaftar. Kalau ada data yang perlu diubah, hubungi sekretariat.`;
+  } else {
+    const { error } = await sb.rpc("isi_data_mandiri", { p: isi });
+    if (error) {
+      gagal = error.code === "PGRST202" ? "Form isi data belum siap (menunggu pemasangan database)."
+        : error.code === "P0001" ? error.message   // pesan dari server sudah ramah
+        : pesanGagal(error);
+    }
+  }
+  $("isi-kirim").disabled = false;
+  if (gagal) { pesan.textContent = gagal; Suara.batal(); return; }
+
+  pesan.textContent = "";
+  $("form-isi-data").reset();
+  $("form-isi-data").hidden = true;
+  $("isi-data-selesai").hidden = false;
+  pasangSprite($("sprite-isi-selesai"), karakterAcak(), "happy");
+  Suara.selesai();
+  window.scrollTo({ top: 0 });
+}
+
+// Panel di modul Anggota: status form, SALIN LINK, BUKA/TUTUP (admin)
+async function tampilkanPanelIsiData() {
+  const lencana = $("status-form-isi"), tombol = $("atur-form-isi");
+  const buka = await bacaStatusIsiData();
+  dataAnggota.formBuka = buka;
+  lencana.textContent = buka === null ? "MENUNGGU PEMASANGAN DATABASE" : buka ? "TERBUKA" : "TERTUTUP";
+  lencana.className = "lencana " + (buka === null ? "lencana-redup" : buka ? "lencana-hijau" : "lencana-merah");
+  tombol.hidden = !adalahAdmin() || buka === null;
+  tombol.textContent = buka ? "TUTUP FORM" : "BUKA FORM";
+  tombol.className = "tombol tombol-kecil " + (buka ? "tombol-merah" : "tombol-hijau");
+}
+
+async function salinLinkIsiData() {
+  const link = location.origin + location.pathname + "#isi-data";
+  const teks = `Massa STEI-R 2026 yang belum terdaftar di data angkatan, isi data dirimu di sini: ${link}`;
+  try { await navigator.clipboard.writeText(teks); Suara.klik(); kabar("LINK DISALIN"); }
+  catch { dialogRPG({ judul: "LINK ISI DATA", teks }); }
+}
+
+async function aturFormIsiData() {
+  const buka = !dataAnggota.formBuka;
+  const ya = await dialogRPG({
+    judul: buka ? "BUKA FORM?" : "TUTUP FORM?",
+    teks: buka ? "Massa bisa mengisi data diri lewat link #isi-data." : "Link #isi-data akan menampilkan \"form ditutup\". Data yang sudah masuk tetap aman.",
+    konfirmasi: true,
+  });
+  if (!ya) return;
+  if (MODE_PRATINJAU) {
+    DATA_CONTOH.setelan.isi_data_buka = buka;
+  } else {
+    const { error } = await sb.rpc("atur_isi_data", { p_buka: buka });
+    if (error) { kabar("GAGAL"); dialogRPG({ judul: "GAGAL", teks: pesanGagal(error) }); return; }
+  }
+  Suara.selesai();
+  kabar(buka ? "FORM DIBUKA" : "FORM DITUTUP");
+  tampilkanPanelIsiData();
+}
+
+
+// ---------- 9. PASANG TOMBOL ----------
 // Dipanggil sekali dari mulaiWebsite() di app.js
 
 // Isian form anggota dibuat dari daftar kolom (umum & sensitif)
@@ -720,6 +830,12 @@ function buatFormAnggota() {
 
 function pasangAnggota() {
   buatFormAnggota();
+  // Form isi data mandiri: data umum di atas, data pribadi/kesehatan (khusus admin) di bawah
+  $("isian-mandiri").innerHTML = buatIsian(KOLOM_ANGGOTA.filter((k) => k.mandiri && !k.sensitif), "im-");
+  $("isian-mandiri-sensitif").innerHTML = buatIsian(KOLOM_ANGGOTA.filter((k) => k.mandiri && k.sensitif), "im-");
+  $("form-isi-data").addEventListener("submit", kirimIsiData);
+  $("salin-link-isi").addEventListener("click", salinLinkIsiData);
+  $("atur-form-isi").addEventListener("click", aturFormIsiData);
 
   document.querySelectorAll("#anggota-isi .tab-modul button").forEach((b) =>
     b.addEventListener("click", () => { Suara.pindah(); gantiTabAnggota(b.dataset.tab); }));

@@ -29,6 +29,11 @@
 [data-mode="siang"] .stat-hijau { --warna-stat: #2A8A45; }
 
 /* ---------- Isian form (grid otomatis) ---------- */
+.panel-isi-data { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 16px; padding: 12px 16px; }
+.panel-isi-data .teks-isi { margin: 0; }
+.panel-isi-data .aksi-surat { margin: 0; }
+.catatan-isi-data { display: block; margin-top: 4px; font-size: 15px; color: var(--teks-redup); }
+#isi-data-status { margin: 0 0 16px; padding: 14px 16px; }
 .grid-isian { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0 14px; }
 
 /* ---------- Tabel ---------- */
