@@ -4,7 +4,7 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 18 Des 2026, ±01.45 WIB (modul FORM jadi, menunggu pemasangan database)
+**Terakhir diperbarui:** 18 Des 2026, ±02.10 WIB (modul FORM jadi, menunggu pemasangan database)
 
 **Selesai sejak rekap terakhir** (sudah tayang di website)
 - **🆕 MODUL FORM (ala Google Form) sudah tayang, menunggu database (PR 0):** menu **Form** di hotbar. Kamu bisa membuat form baru atau memakai 4 template, dengan semua tipe pertanyaan termasuk unggah file, bagian + lompat bagian, gambar header, jam buka–tutup, kuota, TUTUP, sekali/berkali-kali, data Anggota yang ikut, pesan terima kasih, SALIN LINK, dan SALIN PESAN WA. Massa mengisi tanpa login di `#form?id=N`: ketik NIM → nama tersamar + BUKAN SAYA? → isi per bagian → KIRIM → EDIT JAWABAN. Hasil tersedia di tab JAWABAN / REKAP (pie & batang) / BELUM MENGISI (+ SALIN), plus UNDUH EXCEL/CSV dan unduh file unggahan. Diuji di Postgres lokal (13 kelompok uji: NIM tak terdaftar, rem 10 NIM salah, kuota, jam tutup, branching, file >10 MB/tipe salah, guest tidak bisa membaca jawaban, sekali bisa diedit) + pratinjau 15/15. Sapuan 248 layar: tidak ada yang meluber dan tidak ada error. Lighthouse aksesibilitas 100.
@@ -26,7 +26,7 @@
 - **Paket peluncuran → `BETA-LAUNCH.md`:** checklist hari-H, pesan ajakan (grup + japri), 7 skenario tester, cara membaca/ekspor testimoni.
 
 **PR untuk Deo (urut)**
-0. **Pasang `supabase/migrasi-form.sql` (±2 menit, minta Claude chat), lalu coba modul Form (±5 menit):** file ini hanya MENAMBAH tabel/fungsi/bucket baru (form-unggahan privat, form-header publik untuk poster) dan tidak mengubah data lama. Tidak butuh Edge Function atau kunci. Setelah terpasang: Form → template Konfirmasi Kehadiran → SIMPAN → SALIN LINK → buka di HP → isi dengan NIM-mu → cek tab JAWABAN/REKAP → HAPUS form uji itu.
+0. **Pasang `supabase/migrasi-form.sql` (±2 menit, minta Claude chat), lalu coba modul Form (±5 menit):** file ini hanya MENAMBAH tabel/fungsi/bucket baru (form-unggahan privat, form-header publik untuk poster) dan tidak mengubah data lama. Tidak butuh Edge Function atau kunci. Pakai versi file TERBARU di repo (diperketat 18 Des 02.10: file unggahan hanya bisa dihapus pembuat form/admin). Setelah terpasang: Form → template Konfirmasi Kehadiran → SIMPAN → SALIN LINK → buka di HP → isi dengan NIM-mu → cek tab JAWABAN/REKAP → HAPUS form uji itu.
 1. **Kembalikan nomor surat ke 024 (±2 menit, minta Claude chat):** jalankan `supabase/perbaikan-nomor-uji.sql`. Langkah 1 di file itu hanya MENAMPILKAN nomor 024–026 dan surat ujinya; pastikan ketiganya memang surat uji, baru jalankan seluruh file. Hasil: 3 nomor uji dihapus dari buku nomor, surat uji kembali DRAF (hapus sendiri di Surat kalau mau), surat berikutnya 024. Pengaman: kalau ternyata bukan tepat 3 nomor setelah 023, file batal tanpa mengubah apa pun. Lain kali, tes AMBIL NOMOR cukup di pratinjau lokal.
 2. **Ikuti checklist H-1 di `BETA-LAUNCH.md` (±20 menit):** kirim 1 masukan uji di `#masukan` lalu HAPUS di Admin → FEEDBACK, cek pratinjau link di WhatsApp, dan cadangan pertama.
 3. **Tes di iPhone asli (±5 menit):** Safari iPhone, Malam & Siang, kirim masukan. Kirim ss kalau ada yang aneh.
