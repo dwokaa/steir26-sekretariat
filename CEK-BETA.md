@@ -12,7 +12,7 @@
 | 1 | Keamanan (RLS, rahasia, file internal) | ✅ LULUS | 1 temuan sedang (absen: NIM→nama), lihat 1d. Butuh keputusanmu (P1). |
 | 2 | Fungsi 14 jalur utama | ✅ 14/14 LULUS | Di pratinjau. Uji dengan akun asli = PR untukmu. |
 | 3 | Tampilan 216 kombinasi layar | ✅ 0 error, 0 meluber | Safari iOS diemulasikan (bukan HP asli). |
-| 4 | Lighthouse beranda (HP) | lihat bagian 4 | Perbaikan CLS, kontras, ukuran gambar, font sudah dipasang. |
+| 4 | Lighthouse beranda (HP) | ✅ Perf 89–95, A11y 100 | Target ≥ 80 / ≥ 90 tercapai. CLS 0,216 → 0,001. |
 | 5 | Ketahanan | ✅ LULUS | 9 pesan error teknis diganti kalimat ramah. |
 | 6 | Batas paket gratis | ✅ aman untuk ±350 orang | Risiko utama: unduhan file Arsip besar & kuota 1 GB. |
 | 7 | Panduan cadangan | ✅ ditulis | Lihat bagian 7. Jalankan sendiri, jangan di-commit. |
@@ -119,7 +119,9 @@ Pemeriksaan tambahan (lulus):
 | Putaran | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|
 | Sebelum perbaikan (3 putaran) | 75–91 | 96 | 100 | 100 |
-| Sesudah perbaikan | _diisi setelah deploy_ | | | |
+| **Sesudah perbaikan** (3 putaran, live 17 Des) | **89 / 95 / 95** | **100** | **100** | **100** |
+
+Angka sesudah: FCP 1,1–1,4 s · LCP 2,9–3,2 s · TBT 0–100 ms · CLS 0,001.
 
 Yang diperbaiki:
 - **Layout shift (CLS 0,216 → 0):** pita beta dulu muncul setelah JavaScript jalan sehingga isi halaman terdorong. Sekarang pita ada sejak awal dan disembunyikan sebelum halaman tergambar kalau sudah ditutup.

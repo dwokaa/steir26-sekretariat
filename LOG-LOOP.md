@@ -54,3 +54,4 @@
 2026-12-13 10:20 | cek ringan: tanpa perubahan, migrasi belum terpasang | -
 2026-12-13 10:39 | cek ringan: tanpa perubahan, migrasi belum terpasang | -
 2026-12-13 11:08 | LOOP DIHENTIKAN atas permintaan Deo (job a586f304 dihapus, caffeinate & server lokal dimatikan); menunggu PR 1 | -
+2026-12-17 15:10 | persiapan BETA: OG meta, fitur beta (BETA, pita, #masukan, #privasi, admin FEEDBACK, migrasi-testimoni.sql), CEK-BETA.md (RLS/rahasia/fungsi/tampilan/Lighthouse 89-95 & 100/ketahanan/kuota/cadangan), BETA-LAUNCH.md | f0c1372..468b5de
