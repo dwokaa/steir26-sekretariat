@@ -677,6 +677,20 @@ function tampilkanPeringatanHadir() {
 
 // ---------- 10. HALAMAN ABSEN PESERTA (#absen) ----------
 
+// Panggil fungsi absen/izin di server dengan kode perangkat (rem NIM salah, migrasi-absen-samaran.sql).
+// Kalau migrasi itu belum dipasang, fungsi dengan p_perangkat belum ada (kode PGRST202):
+// panggil lagi versi lama tanpa p_perangkat, supaya absen tetap jalan.
+async function panggilAbsen(namaFungsi, isi) {
+  const hasil = await sb.rpc(namaFungsi, { ...isi, p_perangkat: kodePerangkat() });
+  if (hasil.error?.code === "PGRST202") return sb.rpc(namaFungsi, isi);
+  return hasil;
+}
+
+// Samarkan nama seperti di server: "Andi Contoh Pratama" → "Andi C*** P***" (dipakai mode pratinjau)
+function samarkanNama(nama) {
+  return String(nama || "").trim().split(/\s+/).map((kata, i) => (i === 0 ? kata : kata[0] + "***")).join(" ");
+}
+
 async function bukaAbsen() {
   const sesiId = Number(new URLSearchParams(location.search).get("s"));
   $("absen-pesan").textContent = "";
@@ -753,10 +767,10 @@ async function kirimAbsen(e) {
     let hasil;
     if (MODE_PRATINJAU) {
       const a = DATA_CONTOH.anggota.find((x) => x.nim === nim);
-      if (!a) throw new Error(`NIM ${nim} tidak terdaftar. Hubungi sekretariat.`);
-      hasil = { status: "hadir", nama: a.nama, sudah: false, valid: info.cekLokasi ? lat != null : null, jarak: null, radius: RADIUS_BAWAAN };
+      hasil = !a ? { gagal: true, pesan: `NIM ${nim} tidak terdaftar. Periksa lagi, atau hubungi sekretariat.` }
+        : { status: "hadir", nama: samarkanNama(a.nama), sudah: false, valid: info.cekLokasi ? lat != null : null, jarak: null, radius: RADIUS_BAWAAN };
     } else {
-      const { data, error } = await sb.rpc("absen_lokasi", { p_sesi: info.id, p_nim: nim, p_lat: lat, p_lng: lng, p_akurasi: akurasi });
+      const { data, error } = await panggilAbsen("absen_lokasi", { p_sesi: info.id, p_nim: nim, p_lat: lat, p_lng: lng, p_akurasi: akurasi });
       if (error) {
         // Fungsi belum ada = migrasi belum dipasang admin
         if (/absen_lokasi|function/i.test(error.message)) throw new Error("Absensi versi baru belum dipasang. Minta pengurus mencatat kehadiranmu manual.");
@@ -764,6 +778,8 @@ async function kirimAbsen(e) {
       }
       hasil = data;
     }
+    // NIM tidak terdaftar / terlalu banyak NIM salah: server menjawab {gagal, pesan}
+    if (hasil?.gagal) { pesan.textContent = hasil.pesan; return; }
     simpanLokal("steir26-nim", nim);
     pesan.textContent = "";
     $("form-absen").hidden = true;
@@ -795,13 +811,14 @@ async function kirimIzin(e) {
     let hasil;
     if (MODE_PRATINJAU) {
       const a = DATA_CONTOH.anggota.find((x) => x.nim === nim);
-      if (!a) throw new Error(`NIM ${nim} tidak terdaftar. Hubungi sekretariat.`);
-      hasil = { status: "izin", nama: a.nama };
+      hasil = !a ? { gagal: true, pesan: `NIM ${nim} tidak terdaftar. Periksa lagi, atau hubungi sekretariat.` }
+        : { status: "izin", nama: samarkanNama(a.nama) };
     } else {
-      const { data, error } = await sb.rpc("ajukan_izin", { p_sesi: dataAbsensi.infoPeserta.id, p_nim: nim, p_alasan: alasan });
+      const { data, error } = await panggilAbsen("ajukan_izin", { p_sesi: dataAbsensi.infoPeserta.id, p_nim: nim, p_alasan: alasan });
       if (error) throw error;
       hasil = data;
     }
+    if (hasil?.gagal) { pesan.textContent = hasil.pesan; return; }
     simpanLokal("steir26-nim", nim);
     pesan.textContent = "";
     $("form-absen").hidden = true;

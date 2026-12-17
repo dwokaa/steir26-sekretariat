@@ -37,3 +37,14 @@ function hapusLokal(kunci, gudang = "localStorage") {
     /* abaikan */
   }
 }
+
+// Kode acak perangkat ini (untuk rem spam di server: form masukan & absen). Dibuat sekali, lalu diingat.
+// Bukan identitas: tidak berisi nama, NIM, atau apa pun tentang pengguna.
+function kodePerangkat() {
+  let kode = bacaLokal("steir26-perangkat");
+  if (!kode) {
+    kode = (window.crypto?.randomUUID?.() || "p-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+    simpanLokal("steir26-perangkat", kode);
+  }
+  return kode;
+}

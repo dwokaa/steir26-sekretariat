@@ -9,7 +9,7 @@
 
 | # | Pemeriksaan | Hasil | Catatan |
 |---|---|---|---|
-| 1 | Keamanan (RLS, rahasia, file internal) | ✅ LULUS | 1 temuan sedang (absen: NIM→nama), lihat 1d. Butuh keputusanmu (P1). |
+| 1 | Keamanan (RLS, rahasia, file internal) | ✅ LULUS | Temuan sedang T1 (absen: NIM→nama) sudah diperbaiki, lihat 1d. |
 | 2 | Fungsi 14 jalur utama | ✅ 14/14 LULUS | Di pratinjau. Uji dengan akun asli = PR untukmu. |
 | 3 | Tampilan 216 kombinasi layar | ✅ 0 error, 0 meluber | Safari iOS diemulasikan (bukan HP asli). |
 | 4 | Lighthouse beranda (HP) | ✅ Perf 89–95, A11y 100 | Target ≥ 80 / ≥ 90 tercapai. CLS 0,216 → 0,001. |
@@ -68,7 +68,7 @@ Pemeriksaan tambahan (lulus):
 ### 1d. Temuan
 | # | Tingkat | Temuan | Status |
 |---|---|---|---|
-| T1 | **Sedang** | Selama sesi absensi **dibuka**, siapa pun yang punya link absen bisa mengetik NIM sembarang dan website menjawab **nama lengkap** pemilik NIM (lalu mencatatnya hadir, walau TIDAK VALID kalau di luar lokasi). NIM berurutan, jadi daftar nama bisa ditebak, dan "titip absen" mungkin. | Butuh keputusanmu → **P1** di PERTANYAAN-UNTUK-DEO.md |
+| T1 | **Sedang** | Selama sesi absensi **dibuka**, siapa pun yang punya link absen bisa mengetik NIM sembarang dan website menjawab **nama lengkap** pemilik NIM (lalu mencatatnya hadir, walau TIDAK VALID kalau di luar lokasi). NIM berurutan, jadi daftar nama bisa ditebak, dan "titip absen" mungkin. | ✅ Diperbaiki (P1 = A): nama disamarkan + maks 10 NIM salah per perangkat per sesi (`supabase/migrasi-absen-samaran.sql`) |
 | T2 | Rendah | Pengurus bisa membuat notifikasi lonceng untuk akun lain (policy `notifikasi` mengizinkan insert oleh pengurus). Website sendiri tidak memakai ini; risikonya hanya iseng antarpengurus. | Dicatat, tidak diubah (pengurus dipercaya) |
 | T3 | Rendah | Rem spam masukan memakai kode perangkat di browser, jadi bisa diakali. Ada batas global 60 kiriman/10 menit dan admin bisa MENGHAPUS spam. | Diterima untuk beta |
 
