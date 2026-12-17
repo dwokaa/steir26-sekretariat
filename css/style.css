@@ -552,6 +552,7 @@ img { max-width: 100%; }
 /* Pengumuman */
 .daftar-pengumuman { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .pengumuman { display: flex; gap: 14px; align-items: flex-start; }
+.pengumuman > img { flex: none; }  /* ikon tetap 32×32, tidak tergencet di HP */
 .pengumuman h3 { margin: 0 0 4px; font-size: 20px; color: var(--judul); }
 
 /* Keadaan kosong: karakter tidur */
