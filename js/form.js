@@ -311,6 +311,8 @@ async function bukaEditorForm(id, kunciTemplate) {
   } else {
     dataForm.edit = dariTemplate(kunciTemplate);
   }
+  // Gambar header yang tersimpan di database saat editor dibuka (untuk membersihkan yang lama saat diganti)
+  dataForm.edit.headerAwal = dataForm.edit.form.header_path;
   isiPengaturanForm();
   gambarEditor();
   $("pesan-editor-form").textContent = "";
@@ -416,7 +418,7 @@ function htmlPertanyaanEditor(q, iq, banyakBagian) {
       <label class="kolom">Keterangan <input data-f="keterangan" value="${aman(q.keterangan)}" maxlength="1000" placeholder="opsional, misalnya contoh jawaban"></label>
       ${berpilihan ? `<label class="kolom">Pilihan (satu per baris) <textarea data-f="pilihan" rows="${Math.max(3, q.pilihan.length + 1)}">${aman(q.pilihan.join("\n"))}</textarea></label>` : ""}
       ${bisaLompat && q.pilihan.length ? `<div class="lompat-pilihan"><p class="teks-kecil">Lompat bagian berdasarkan jawaban:</p>${q.pilihan.map((p) => `
-        <label class="kolom">Jika "${aman(p)}" <select data-f="lompat" data-pilihan="${aman(p)}">${opsiTujuan(q.lompat[p] || "", "Ikuti aturan bagian")}</select></label>`).join("")}</div>` : ""}
+        <label class="kolom">Jika <span class="teks-pengguna">"${aman(p)}"</span> <select data-f="lompat" data-pilihan="${aman(p)}">${opsiTujuan(q.lompat[p] || "", "Ikuti aturan bagian")}</select></label>`).join("")}</div>` : ""}
       ${q.tipe === "angka" ? `<div class="dua">
         <label class="kolom">Minimal <input data-f="min" type="number" value="${q.pengaturan.min ?? ""}"></label>
         <label class="kolom">Maksimal <input data-f="max" type="number" value="${q.pengaturan.max ?? ""}"></label></div>` : ""}
@@ -563,9 +565,23 @@ async function simpanEditorForm() {
   tombol.disabled = false;
   if (error) { $("pesan-editor-form").textContent = pesanGagalForm(error); Suara.batal(); return; }
   ed.form.id = id;
+  // Gambar header lama yang diganti/dihapus: buang dari storage supaya kuota tidak terbuang
+  if (!MODE_PRATINJAU && ed.headerAwal && ed.headerAwal !== ed.form.header_path) {
+    await sb.storage.from("form-header").remove([ed.headerAwal]);
+  }
   kabar("FORM TERSIMPAN!");
   Suara.klik();
   await bukaForm();
+}
+
+// BATAL: gambar header yang baru diunggah tapi tidak jadi disimpan ikut dibuang
+async function batalEditorForm() {
+  const ed = dataForm.edit;
+  if (!MODE_PRATINJAU && ed.form.header_path && ed.form.header_path !== ed.headerAwal) {
+    await sb.storage.from("form-header").remove([ed.form.header_path]);
+  }
+  Suara.batal();
+  bukaForm();
 }
 
 async function hapusFormIni() {
@@ -1214,7 +1230,7 @@ function pasangForm() {
   $("fe-header-file").addEventListener("change", unggahHeaderForm);
   $("fe-header-hapus").addEventListener("click", () => { dataForm.edit.form.header_path = null; tampilkanHeaderEditor(); });
   $("fe-simpan").addEventListener("click", simpanEditorForm);
-  $("fe-batal").addEventListener("click", () => { Suara.batal(); bukaForm(); });
+  $("fe-batal").addEventListener("click", batalEditorForm);
   $("fe-hapus").addEventListener("click", hapusFormIni);
   // Hasil
   $("hasil-kembali").addEventListener("click", () => { Suara.batal(); bukaForm(); });

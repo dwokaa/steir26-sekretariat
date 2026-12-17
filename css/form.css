@@ -38,6 +38,7 @@
 .lompat-pilihan { padding: 4px 0 4px 12px; border-left: 4px solid var(--emas); margin-bottom: 10px; }
 .lompat-pilihan .teks-kecil { margin: 0 0 6px; }
 .aksi-editor-form { position: sticky; bottom: 0; z-index: 5; }
+.teks-pengguna { font: 600 15px "Plus Jakarta Sans", sans-serif; }  /* teks ketikan pengguna: font biasa supaya tidak salah baca */
 .aksi-editor-form .catatan-kecil { margin-bottom: 0; }
 
 /* ---------- Hasil ---------- */
@@ -98,6 +99,11 @@ fieldset.pertanyaan-isi legend { font: inherit; }
 .status-unggah { margin: 4px 0 0; }
 
 /* HP */
+/* HP & tablet kecil: hotbar menutupi bagian bawah layar, jadi panel SIMPAN tidak menempel */
+@media (max-width: 820px) {
+  .aksi-editor-form { position: static; }
+}
+
 @media (max-width: 600px) {
   .batang-rekap li { grid-template-columns: 1fr auto auto; }
   .batang-rekap .jalur-batang { grid-column: 1 / -1; grid-row: 2; }
