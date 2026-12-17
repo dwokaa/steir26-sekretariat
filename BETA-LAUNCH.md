@@ -11,7 +11,7 @@
 ### H-1 (sehari sebelum)
 - [ ] Pasang `supabase/migrasi-testimoni.sql` (atau minta Claude chat). Cek: tabel `masukan` ada, fungsi `kirim_masukan` ada.
 - [ ] Buka `#masukan` di HP → kirim 1 masukan uji ("tes, hapus") → muncul TERIMA KASIH → di **Admin → FEEDBACK** masukannya terlihat → **HAPUS**.
-- [ ] Baca halaman **Privasi** (kaki halaman). Ganti bagian `[DRAF: ...]` dengan kontak resmi, lalu hapus label DRAF (atau minta Claude).
+- [x] Halaman **Privasi** sudah dicek Deo (17 Des) dan tidak lagi DRAF. Kontak: LINE Dwdeo.oka.
 - [ ] Isi beranda lewat **✎ KELOLA**: 1 pengumuman "Website Sekretariat versi beta sudah bisa dicoba!" + agenda minggu ini.
 - [ ] Pastikan tidak ada data uji yang tertinggal (surat/tugas/pengumuman berjudul "tes").
 - [ ] Buat cadangan pertama (CEK-BETA.md bagian 7, Cara A).

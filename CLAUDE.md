@@ -97,7 +97,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 - 12 Des 2026: hotbar HP grid 5 kolom; keadaan kosong pakai karakter; fitur "nanti" BRIEF SELESAI: peringatan kehadiran
   rendah (absensi, ≥ 3 sesi), riwayat keaktifan (form anggota), halaman publik #tentang (js/tentang.js). Berikutnya: cari bug.
 - 17 Des 2026: persiapan BETA: lencana BETA + pita beta (bisa ditutup), form masukan publik #masukan (js/masukan.js,
-  css/masukan.css, supabase/migrasi-testimoni.sql), halaman #privasi (DRAF), daftar masukan di Admin, meta Open Graph
+  css/masukan.css, supabase/migrasi-testimoni.sql), halaman #privasi, daftar masukan di Admin, meta Open Graph
   (assets/banners/og-image-night-1200x630.jpg), js/lokal.js (localStorage aman). Laporan: CEK-BETA.md. Paket: BETA-LAUNCH.md.
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
@@ -105,6 +105,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 17 Des 2026: "privasi oke" dari Deo. Label DRAF dihapus; kontak hak data di halaman Privasi = LINE "Dwdeo.oka".
 - 17 Des 2026 14:42: P1 = A (SUDAH DITERAPKAN & migrasinya terpasang). Di halaman absen, nama ditampilkan DISAMARKAN (mis. "Andi C*** P***") + batasi 10 percobaan NIM salah per perangkat per sesi. Buat file migrasi baru; Claude chat yang memasang.
 - 12 Des 2026 (jawaban Deo 12:43–12:46, SUDAH DITERAPKAN; migrasi SQL baru di PR Deo):
   - Absensi B1: TANPA QR berganti. Sesi = jam dibuka/ditutup + titik lokasi + radius (bawaan 100 m). QR/link statis
