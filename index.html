@@ -49,10 +49,12 @@
   <link rel="stylesheet" href="css/profil.css">
   <link rel="stylesheet" href="css/kelola.css">
   <link rel="stylesheet" href="css/tentang.css">
+  <link rel="stylesheet" href="css/masukan.css">
 
   <!-- Pasang mode tersimpan SEBELUM halaman tergambar, supaya tidak berkedip -->
   <script>
-    if (localStorage.getItem("steir26-mode") === "siang") document.documentElement.dataset.mode = "siang";
+    // try/catch: kalau penyimpanan browser diblokir (misalnya Safari), website tetap jalan
+    try { if (localStorage.getItem("steir26-mode") === "siang") document.documentElement.dataset.mode = "siang"; } catch {}
   </script>
 </head>
 <body>
@@ -75,6 +77,8 @@
       <a class="merek" href="#beranda" data-layar="beranda">
         <img src="assets/favicon/favicon-32.png" width="32" height="32" alt="">
         <span class="nama-situs">SEKRETARIAT <b>STEI-R 26</b></span>
+        <!-- Label versi beta (tetap tampil di HP) -->
+        <span class="lencana-beta" title="Versi beta: masih diuji coba">BETA</span>
       </a>
       <span id="tanggal" class="info-bar tanggal">—</span>
       <span class="info-bar quest-count" title="Quest (tenggat) yang belum selesai">
@@ -128,6 +132,12 @@
     <div id="pita-koneksi" class="pita-koneksi" role="alert" hidden>
       <p id="pita-teks"></p>
       <button id="pita-muat-ulang" class="tombol tombol-kecil" type="button">MUAT ULANG</button>
+    </div>
+
+    <!-- Pita beta: ajakan memberi masukan. Bisa ditutup, dan diingat browser (js/masukan.js) -->
+    <div id="pita-beta" class="pita-beta" hidden>
+      <p>Versi beta: bantu kami dengan masukanmu! <a href="#masukan">Kirim masukan</a></p>
+      <button id="pita-beta-tutup" class="tombol-tutup-pita" type="button" aria-label="Tutup pita beta">✕</button>
     </div>
 
     <div class="isi-game">
@@ -1117,6 +1127,138 @@
           </section>
         </div>
 
+        <!-- ===================== MASUKAN & TESTIMONI BETA (js/masukan.js, publik) ===================== -->
+        <div id="layar-masukan" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">FEEDBACK <small>Testimoni &amp; masukan versi beta</small></h2>
+
+            <div class="panel layar-segera pembuka-masukan">
+              <div id="sprite-masukan" class="sprite sprite-besar" role="img" aria-label="Karakter gajah melambai"></div>
+              <div>
+                <p class="judul-segera">BANTU KAMI LEVEL UP!</p>
+                <p class="teks-isi">Website ini masih <b>versi beta</b>. Ceritakan apa yang kamu suka dan apa yang bikin bingung. Tidak perlu login, dan nama boleh dikosongkan.</p>
+              </div>
+            </div>
+
+            <!-- Formulir. novalidate: pemeriksaan isian dilakukan js/masukan.js supaya pesannya berbahasa Indonesia -->
+            <form id="form-masukan" class="panel form-surat form-masukan" novalidate>
+              <div class="dua">
+                <label class="kolom">Nama <small>(opsional)</small>
+                  <input id="masukan-nama" type="text" maxlength="80" autocomplete="name">
+                </label>
+                <label class="kolom">Angkatan <small>(opsional)</small>
+                  <input id="masukan-angkatan" type="text" maxlength="40" placeholder="2026" inputmode="numeric">
+                </label>
+              </div>
+
+              <fieldset>
+                <legend>KAMU SEBAGAI</legend>
+                <div class="pilih-peran">
+                  <label class="centang-kolom"><input type="radio" name="masukan-peran" value="massa" checked> Massa</label>
+                  <label class="centang-kolom"><input type="radio" name="masukan-peran" value="pengurus"> Pengurus</label>
+                  <label class="centang-kolom"><input type="radio" name="masukan-peran" value="lainnya"> Lainnya</label>
+                </div>
+              </fieldset>
+
+              <!-- Rating 1–5: tombol radio yang tampil sebagai bintang -->
+              <fieldset>
+                <legend>RATING <small>(1 = kurang, 5 = keren banget)</small></legend>
+                <div id="pilih-rating" class="pilih-rating">
+                  <label><input type="radio" name="masukan-rating" value="1"><span aria-hidden="true">★</span><b>1</b><span class="sr-only">1 bintang</span></label>
+                  <label><input type="radio" name="masukan-rating" value="2"><span aria-hidden="true">★</span><b>2</b><span class="sr-only">2 bintang</span></label>
+                  <label><input type="radio" name="masukan-rating" value="3"><span aria-hidden="true">★</span><b>3</b><span class="sr-only">3 bintang</span></label>
+                  <label><input type="radio" name="masukan-rating" value="4"><span aria-hidden="true">★</span><b>4</b><span class="sr-only">4 bintang</span></label>
+                  <label><input type="radio" name="masukan-rating" value="5"><span aria-hidden="true">★</span><b>5</b><span class="sr-only">5 bintang</span></label>
+                </div>
+              </fieldset>
+
+              <label class="kolom">Apa yang kamu sukai? <small id="hitung-suka">0/1000</small>
+                <textarea id="masukan-suka" rows="4" maxlength="1000" placeholder="Misalnya: tampilannya, fitur absen, pengumuman jadi gampang dicari..."></textarea>
+              </label>
+              <label class="kolom">Apa yang perlu diperbaiki? <small id="hitung-perbaiki">0/1000</small>
+                <textarea id="masukan-perbaiki" rows="4" maxlength="1000" placeholder="Misalnya: tombol yang membingungkan, tulisan terlalu kecil, error di HP tertentu..."></textarea>
+              </label>
+
+              <label class="centang-kolom"><input id="masukan-kutip" type="checkbox"> Boleh dikutip sebagai testimoni (misalnya di poster atau laporan angkatan).</label>
+
+              <!-- Jebakan robot: disembunyikan dari manusia. Kalau terisi, kiriman diabaikan. -->
+              <label class="jebakan" aria-hidden="true">Jangan diisi <input id="masukan-jebakan" type="text" tabindex="-1" autocomplete="off"></label>
+
+              <p id="pesan-masukan" class="pesan-error" role="alert"></p>
+              <div class="aksi-surat">
+                <button id="masukan-kirim" class="tombol tombol-hijau" type="submit">KIRIM MASUKAN</button>
+              </div>
+              <p class="catatan-kecil">Masukan hanya bisa dibaca admin Sekretariat. Baca <a href="#privasi">Privasi</a>.</p>
+            </form>
+
+            <!-- Tampil setelah berhasil mengirim -->
+            <div id="masukan-terima-kasih" class="panel layar-segera" hidden>
+              <div id="sprite-terima-kasih" class="sprite sprite-besar" role="img" aria-label="Karakter gajah senang"></div>
+              <div>
+                <p class="judul-segera">TERIMA KASIH!</p>
+                <p class="teks-isi">Masukanmu sudah sampai ke admin Sekretariat. +100 XP untuk kamu!</p>
+                <div class="aksi-surat">
+                  <button id="masukan-lagi" class="tombol" type="button">KIRIM LAGI</button>
+                  <a href="#beranda" data-layar="beranda" class="tombol tombol-kuning">KEMBALI KE BERANDA</a>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===================== PRIVASI (publik, teks tetap) ===================== -->
+        <div id="layar-privasi" hidden>
+          <section class="bagian">
+            <h2 class="judul-bagian">PRIVASI <small>Data apa yang disimpan website ini</small></h2>
+            <p class="lencana lencana-emas">DRAF · menunggu dicek Sekretariat</p>
+
+            <div class="panel isi-privasi teks-isi">
+              <p>Terakhir diperbarui: <b>17 Desember 2026</b>. Website ini dikelola <b>Sekretariat STEI-R ITB Angkatan 2026</b> untuk keperluan angkatan saja. Kami berusaha mengikuti prinsip <b>Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</b>: data dikumpulkan secukupnya, untuk tujuan yang jelas, dan dijaga.</p>
+
+              <h3 class="judul-kecil">1. DATA YANG DISIMPAN</h3>
+              <ul>
+                <li><b>Data massa angkatan:</b> NIM, nama, jurusan, kontak (email, nomor HP, LINE, Instagram), asal daerah &amp; sekolah, jalur masuk, MBTI, dan tautan foto, dari Google Form data massa.</li>
+                <li><b>Data sensitif massa:</b> tanggal lahir, alamat Jatinangor, agama, golongan darah, riwayat penyakit, alergi, dan kontak darurat. Disimpan terpisah dan paling ketat.</li>
+                <li><b>Absensi:</b> NIM, waktu absen, status (hadir/izin/terlambat), alasan izin, serta lokasi HP <i>saat menekan tombol absen</i> (untuk memastikan kamu ada di tempat acara). Lokasi tidak dilacak di luar itu.</li>
+                <li><b>Akun pengurus:</b> username, nama tampilan, jabatan, avatar, NIM (opsional), dan email pengingat (opsional). Password disimpan teracak oleh sistem login, jadi admin pun tidak bisa melihatnya.</li>
+                <li><b>Masukan beta:</b> nama &amp; angkatan (opsional), peran, rating, isi masukan, dan kode acak perangkat (untuk mencegah spam, bukan untuk mengenali kamu).</li>
+                <li><b>Pekerjaan Sekretariat:</b> surat, notulen, tugas, arsip berkas, dan catatan aktivitas (log) siapa mengubah apa.</li>
+                <li><b>Di browser-mu sendiri</b> (tidak dikirim ke kami): pilihan mode Siang/Malam, suara, NIM terakhir untuk absen, dan tanda pita beta sudah ditutup.</li>
+              </ul>
+
+              <h3 class="judul-kecil">2. SIAPA YANG BISA MELIHAT</h3>
+              <table class="tabel-surat tabel-privasi">
+                  <thead><tr><th>Siapa</th><th>Bisa melihat</th></tr></thead>
+                  <tbody>
+                    <tr><td data-label="Siapa"><b>Guest</b> (siapa saja, tanpa login)</td><td data-label="Bisa melihat">Beranda (pengumuman, agenda, Party Stats, tenggat publik beserta nama PIC), Kalender, halaman Tentang, dan halaman ini. Tidak bisa melihat data massa, absensi, log, notulen, atau masukan.</td></tr>
+                    <tr><td data-label="Siapa"><b>Pengurus</b> (akun disetujui admin)</td><td data-label="Bisa melihat">Data massa umum, absensi, surat, notulen, tugas, arsip, dan log. <b>Tidak</b> bisa melihat data sensitif massa dan masukan beta.</td></tr>
+                    <tr><td data-label="Siapa"><b>Admin</b> (2 orang)</td><td data-label="Bisa melihat">Semua di atas, ditambah data sensitif massa dan masukan beta. Admin juga menyetujui akun pengurus.</td></tr>
+                  </tbody>
+                </table>
+              <p>Aturan ini dijaga oleh server (Row Level Security), bukan hanya oleh tampilan website.</p>
+
+              <h3 class="judul-kecil">3. UNTUK APA</h3>
+              <ul>
+                <li>Administrasi angkatan: surat, rekap kehadiran, pembagian tugas, dan arsip.</li>
+                <li>Menghubungi massa untuk urusan angkatan, dan menangani keadaan darurat saat acara (data kesehatan &amp; kontak darurat).</li>
+                <li>Memperbaiki website (masukan beta). Testimoni hanya dikutip kalau kamu mencentang "boleh dikutip".</li>
+              </ul>
+              <p>Data <b>tidak dijual</b> dan <b>tidak dibagikan</b> ke pihak luar angkatan, kecuali diwajibkan hukum.</p>
+
+              <h3 class="judul-kecil">4. DI MANA DISIMPAN &amp; BERAPA LAMA</h3>
+              <ul>
+                <li>Database &amp; berkas: <b>Supabase</b> (server di Singapura). Website: <b>Vercel</b>. Keduanya memakai sambungan terenkripsi (HTTPS).</li>
+                <li>Saat halaman dibuka, browser juga memuat font dan pustaka dari Google Fonts, jsDelivr, dan SheetJS. Layanan itu hanya menerima data teknis biasa (misalnya alamat IP), bukan isi data angkatan.</li>
+                <li>Data disimpan selama dibutuhkan kepengurusan angkatan. Notifikasi dihapus otomatis setelah 60 hari.</li>
+              </ul>
+
+              <h3 class="judul-kecil">5. HAKMU</h3>
+              <p>Sesuai UU PDP, kamu boleh meminta untuk <b>melihat</b> data dirimu, <b>memperbaiki</b> data yang salah, <b>menghapus</b> data yang tidak lagi diperlukan, atau <b>menarik persetujuan</b> (misalnya testimoni yang sudah kamu izinkan dikutip).</p>
+              <p><b>Caranya:</b> hubungi admin Sekretariat STEI-R 26 lewat japri atau grup angkatan, sebutkan NIM dan data yang ingin dilihat/diperbaiki/dihapus. Kami usahakan menanggapi dalam 7 hari. <i>[DRAF: Deo, tambahkan kontak resmi, misalnya ID LINE atau email Sekretariat.]</i></p>
+            </div>
+          </section>
+        </div>
+
         <!-- ===================== EDIT MODE: KELOLA BERANDA (js/kelola.js) ===================== -->
         <div id="layar-kelola" hidden>
           <section class="bagian">
@@ -1212,6 +1354,24 @@
                 Peranmu sendiri tidak bisa diubah dari sini, supaya admin tidak terkunci tanpa sengaja.</p>
             </div>
           </section>
+
+          <!-- Masukan & testimoni beta (js/masukan.js), khusus admin -->
+          <section id="admin-masukan" class="bagian" hidden>
+            <h2 class="judul-bagian">FEEDBACK <small>Masukan &amp; testimoni beta</small></h2>
+            <div class="panel alat-agenda alat-masukan">
+              <p id="ringkasan-masukan" class="teks-isi isi-lebar">—</p>
+              <label class="kolom">Tampilkan
+                <select id="saring-masukan">
+                  <option value="">Semua</option>
+                  <option value="kutip">Boleh dikutip</option>
+                  <option value="rendah">Rating 1–3</option>
+                </select>
+              </label>
+              <button id="masukan-excel" class="tombol tombol-hijau" type="button">UNDUH EXCEL</button>
+              <button id="masukan-csv" class="tombol" type="button">UNDUH CSV</button>
+            </div>
+            <div class="panel"><div id="daftar-masukan"></div></div>
+          </section>
         </div>
 
         <!-- ===================== LAYAR MODUL (sementara: layar desain) ===================== -->
@@ -1241,7 +1401,7 @@
         <li class="slot-el"><img src="assets/characters/el/el-avatar-1x.png" alt=""><span>EL</span></li>
         <li class="slot-eb"><img src="assets/characters/eb/eb-avatar-1x.png" alt=""><span>EB</span></li>
       </ul>
-      <p>Logo asli: Dena Nathania Calya · Adaptasi pixel: Sekretariat STEI-R 26 · <a href="#tentang">Tentang STEI-R 26</a></p>
+      <p>Logo asli: Dena Nathania Calya · Adaptasi pixel: Sekretariat STEI-R 26 · <a href="#tentang">Tentang STEI-R 26</a> · <a href="#masukan">Kirim masukan</a> · <a href="#privasi">Privasi</a></p>
       <p id="label-pratinjau" class="label-pratinjau" hidden>PRATINJAU · memakai data contoh</p>
     </footer>
   </div>
@@ -1382,6 +1542,7 @@
 
   <!-- Urutan script penting: config & data dulu, app.js terakhir -->
   <script src="js/config.js"></script>
+  <script src="js/lokal.js"></script>
   <script src="js/data-contoh.js"></script>
   <script src="js/suara.js"></script>
   <script src="js/karakter.js"></script>
@@ -1398,6 +1559,7 @@
   <script src="js/profil.js"></script>
   <script src="js/kelola.js"></script>
   <script src="js/tentang.js"></script>
+  <script src="js/masukan.js"></script>
   <script src="js/app.js"></script>
   <!-- Tempat halaman surat saat dicetak (CETAK / PDF). Tidak terlihat di layar. -->
   <div id="area-cetak"></div>

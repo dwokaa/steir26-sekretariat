@@ -8,7 +8,7 @@
 
 const Suara = {
   ctx: null, // "mesin" audio browser, dibuat saat pertama kali dipakai
-  bisu: localStorage.getItem("steir26-bisu") === "ya",
+  bisu: bacaLokal("steir26-bisu") === "ya",
 
   // Siapkan mesin audio (browser hanya mengizinkan setelah ada klik/tombol)
   siapkan() {
@@ -61,7 +61,7 @@ const Suara = {
   // Nyalakan/matikan suara, lalu ingat pilihannya
   ubahBisu() {
     this.bisu = !this.bisu;
-    localStorage.setItem("steir26-bisu", this.bisu ? "ya" : "tidak");
+    simpanLokal("steir26-bisu", this.bisu ? "ya" : "tidak");
     if (!this.bisu) this.klik();
   },
 };

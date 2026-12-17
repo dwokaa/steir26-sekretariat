@@ -161,7 +161,7 @@ function terapkanMode() {
 function gantiMode() {
   const baru = modeSekarang() === "siang" ? "malam" : "siang";
   document.documentElement.dataset.mode = baru;
-  localStorage.setItem("steir26-mode", baru); // ingat pilihan pengguna
+  simpanLokal("steir26-mode", baru); // ingat pilihan pengguna
   terapkanMode();
   Suara.petir();
   // Kilatan petir: tambahkan class, lalu lepas lagi setelah animasi selesai
@@ -401,7 +401,7 @@ async function ubahStatusQuest(id) {
     const { error } = await sb.from("tenggat").update({ selesai: !t.selesai }).eq("id", id);
     if (error) {
       Suara.batal();
-      dialogRPG({ judul: "GAGAL MENYIMPAN", teks: error.message, pose: "panic" });
+      dialogRPG({ judul: "GAGAL MENYIMPAN", teks: pesanGagal(error), pose: "panic" });
       return;
     }
   }
@@ -490,6 +490,8 @@ const INFO_MODUL = {
   admin:    { judul: "PARTY LEADER", sub: "Admin",    ket: "" },
   kelola:   { judul: "EDIT MODE",    sub: "Kelola beranda", ket: "" },
   tentang:  { judul: "ABOUT",        sub: "Tentang STEI-R 26", ket: "" },
+  masukan:  { judul: "FEEDBACK",     sub: "Masukan & testimoni", ket: "" },
+  privasi:  { judul: "PRIVASI",      sub: "Privasi data", ket: "" },
 };
 
 // Modul yang sudah berfungsi punya layar sendiri: nama → [id layar, fungsi pembuka]
@@ -506,6 +508,8 @@ const LAYAR_JADI = {
   admin: ["layar-admin", () => bukaAdmin()], // js/admin.js
   kelola: ["layar-kelola", () => bukaKelola()], // js/kelola.js (pengurus)
   tentang: ["layar-tentang", () => bukaTentang()], // js/tentang.js (publik)
+  masukan: ["layar-masukan", () => bukaMasukan()], // js/masukan.js (publik, tanpa login)
+  privasi: ["layar-privasi", () => {}],            // teks tetap di index.html (publik)
 };
 
 function bukaLayar(nama) {
@@ -564,14 +568,14 @@ function pasangMenu() {
 
 function pasangLayarStart() {
   // Hanya sekali per sesi (sessionStorage hilang saat tab ditutup)
-  // Peserta yang datang dari link/QR absen langsung ke formnya, tanpa layar PRESS START
-  const langsung = location.hash === "#absen";
-  if (sessionStorage.getItem("steir26-start") || langsung) { paradeKarakter(); return; }
+  // Peserta yang datang dari link/QR absen atau link masukan langsung ke formnya, tanpa layar PRESS START
+  const langsung = location.hash === "#absen" || location.hash === "#masukan";
+  if (bacaLokal("steir26-start", null, "sessionStorage") || langsung) { paradeKarakter(); return; }
   const layar = $("layar-start");
   layar.hidden = false;
 
   function mulai() {
-    sessionStorage.setItem("steir26-start", "ya");
+    simpanLokal("steir26-start", "ya", "sessionStorage");
     Suara.start();
     layar.classList.add("keluar");
     setTimeout(() => { layar.hidden = true; paradeKarakter(); }, KURANGI_GERAK ? 0 : 450);
@@ -632,6 +636,7 @@ async function mulaiWebsite() {
   pasangNotifikasi();  // lonceng notifikasi (js/notifikasi.js)
   pasangProfil();      // dialog profil (js/profil.js)
   pasangKelola();      // EDIT MODE: kelola beranda (js/kelola.js)
+  pasangMasukan();     // BETA: pita beta, form masukan, daftar masukan admin (js/masukan.js)
   bukaDariAlamat();
 
   // Tombol-tombol di bar status

@@ -619,7 +619,7 @@ function tampilkanRekap() {
   const batas = Number($("rekap-batas").value) || 0;
   const cari = $("rekap-cari").value.trim().toLowerCase();
   const hanyaRendah = $("rekap-rendah").checked;
-  localStorage.setItem("steir26-batas-hadir", $("rekap-batas").value); // batas diingat browser
+  simpanLokal("steir26-batas-hadir", $("rekap-batas").value); // batas diingat browser
   const tampil = baris.filter((b) => (!cari || (b.nim + " " + b.nama).toLowerCase().includes(cari)) && (!hanyaRendah || b.persen < batas));
   if (jumlah === 0) { $("daftar-rekap").innerHTML = `<p class="teks-isi">Belum ada sesi ${untuk} yang sudah dimulai.</p>`; return; }
   if (baris.length === 0) {
@@ -683,7 +683,7 @@ async function bukaAbsen() {
   $("absen-hasil").hidden = true;
   $("form-absen").hidden = true;
   $("absen-izin").hidden = true;
-  const nimTersimpan = localStorage.getItem("steir26-nim") || "";
+  const nimTersimpan = bacaLokal("steir26-nim", "");
   $("absen-nim").value = nimTersimpan;
   $("izin-nim").value = nimTersimpan;
 
@@ -764,7 +764,7 @@ async function kirimAbsen(e) {
       }
       hasil = data;
     }
-    localStorage.setItem("steir26-nim", nim);
+    simpanLokal("steir26-nim", nim);
     pesan.textContent = "";
     $("form-absen").hidden = true;
     $("absen-izin").hidden = true;
@@ -802,7 +802,7 @@ async function kirimIzin(e) {
       if (error) throw error;
       hasil = data;
     }
-    localStorage.setItem("steir26-nim", nim);
+    simpanLokal("steir26-nim", nim);
     pesan.textContent = "";
     $("form-absen").hidden = true;
     $("absen-izin").hidden = true;
@@ -880,7 +880,7 @@ function pasangAbsensi() {
 
   // Rekap
   $("rekap-cari").addEventListener("input", tampilkanRekap);
-  $("rekap-batas").value = localStorage.getItem("steir26-batas-hadir") || 75;
+  $("rekap-batas").value = bacaLokal("steir26-batas-hadir", 75);
   $("rekap-batas").addEventListener("input", () => { tampilkanRekap(); tampilkanPeringatanHadir(); });
   $("rekap-rendah").addEventListener("change", tampilkanRekap);
   // Klik "N massa" di kotak peringatan → buka REKAP yang hanya berisi yang rendah

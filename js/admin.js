@@ -43,9 +43,11 @@ async function bukaAdmin() {
   const boleh = adalahAdmin();
   $("admin-terkunci").hidden = boleh;
   $("admin-isi").hidden = !boleh;
+  $("admin-masukan").hidden = true; // ditampilkan muatMasukanAdmin() khusus admin
   if (!boleh) { pasangSprite($("sprite-admin-kunci"), karakterAcak(), "panic"); return; }
   await muatAkun();
   tampilkanAkun();
+  muatMasukanAdmin(); // masukan & testimoni beta (js/masukan.js)
 }
 
 function tampilkanAkun() {
@@ -95,7 +97,7 @@ async function simpanAkun(id, perubahan) {
   }
   if (!MODE_PRATINJAU) {
     const { error } = await sb.from("profiles").update(perubahan).eq("id", id);
-    if (error) { Suara.batal(); dialogRPG({ judul: "GAGAL MENYIMPAN", teks: error.message, pose: "panic" }); return; }
+    if (error) { Suara.batal(); dialogRPG({ judul: "GAGAL MENYIMPAN", teks: pesanGagal(error), pose: "panic" }); return; }
   }
   Object.assign(p, perubahan);
   Suara.klik();

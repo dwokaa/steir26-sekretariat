@@ -27,6 +27,9 @@
 - **Uji ulang menyeluruh (iterasi 15):** semua layar & tab, Malam + Siang, 1440/1280/390 px: 0 error, 0 elemen meluber. Dengan "kurangi gerakan" aktif: 0 animasi berjalan (gulir otomatis di Cari/Arsip/Notulen ikut diperbaiki).
 
 **PR untuk Deo (urut)**
+
+> **Update 17 Des 13:35 (Claude chat):** PR 1 SELESAI. Keempat migrasi sudah terpasang dan dicek (324 tgl lahir + 319 alamat pindah utuh, nomor berikutnya 024). Modul Absensi & Tugas sudah terpasang sejak 12 Des. Data massa sudah diimpor (324 massa). Sisa PR mulai dari no. 2.
+
 1. **Pasang 4 migrasi SQL (±3 menit):** Supabase → SQL Editor → New query → tempel **seluruh** isi file → **Run** → harus "Success". Urutannya:
    `supabase/migrasi-absensi-lokasi.sql` → `supabase/migrasi-anggota-sensitif.sql` → `supabase/migrasi-surat-nomor.sql` → `supabase/migrasi-pengingat-email.sql`.
    Semuanya sudah diuji Claude di Postgres lokal dan aman dijalankan ulang. (Atau minta Claude chat memasangnya.)

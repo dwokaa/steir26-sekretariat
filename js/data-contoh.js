@@ -238,4 +238,10 @@ const DATA_CONTOH = {
     { id: 2, pesan: "Izin baru di \"Rapat Pleno Angkatan\": Dewi Anggraini — Sakit demam", tautan: "#absensi", dibaca: false, dibuat: new Date(Date.now() - 3 * 3600000).toISOString() },
     { id: 1, pesan: "Akun baru menunggu persetujuan: Salsa (@salsa)", tautan: "#admin", dibaca: true, dibuat: new Date(Date.now() - 26 * 3600000).toISOString() },
   ],
+
+  // ----- Masukan & testimoni beta (tabel masukan, khusus admin) -----
+  masukan: [
+    { id: 2, dibuat: new Date(Date.now() - 2 * 3600000).toISOString(), nama: null, angkatan: null, peran: "massa", rating: 3, suka: "Absen pakai link cepat.", perbaiki: "Di HP kecil tombol menu agak rapat.", boleh_dikutip: false },
+    { id: 1, dibuat: new Date(Date.now() - 26 * 3600000).toISOString(), nama: "Contoh Massa", angkatan: "2026", peran: "massa", rating: 5, suka: "Tampilan pixel-nya lucu, pengumuman gampang dicari!", perbaiki: null, boleh_dikutip: true },
+  ],
 };

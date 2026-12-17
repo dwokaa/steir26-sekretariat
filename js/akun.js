@@ -147,7 +147,7 @@ async function kirimFormMasuk(e) {
   // (misalnya tugas INTERNAL baru terlihat setelah login). Layar yang sedang dibuka (#modul) tetap.
   $("dialog-masuk").close();
   form.reset();
-  sessionStorage.setItem("steir26-baru-masuk", "ya"); // dibaca pasangAkun() setelah muat ulang
+  simpanLokal("steir26-baru-masuk", "ya", "sessionStorage"); // dibaca pasangAkun() setelah muat ulang
   location.reload();
 }
 
@@ -188,8 +188,8 @@ async function pasangAkun() {
   perbaruiBarPengguna();
 
   // Baru saja masuk/daftar (lihat kirimFormMasuk): sapa akun yang masih menunggu persetujuan
-  if (sessionStorage.getItem("steir26-baru-masuk")) {
-    sessionStorage.removeItem("steir26-baru-masuk");
+  if (bacaLokal("steir26-baru-masuk", null, "sessionStorage")) {
+    hapusLokal("steir26-baru-masuk", "sessionStorage");
     if (profilSaya?.role === "menunggu") setTimeout(tampilkanMenunggu, 600);
   }
 }

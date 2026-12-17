@@ -85,8 +85,8 @@ function perbaruiPengingatTugas() {
   if (!profilSaya || MODE_PRATINJAU) return;
   const punyaku = mendesak.filter((t) => tugasSaya(t) && selisihHari(t.tanggal) <= 1);
   const kunci = "steir26-pengingat-" + profilSaya.username;
-  if (punyaku.length && localStorage.getItem(kunci) !== tanggalHariIniWIB()) {
-    localStorage.setItem(kunci, tanggalHariIniWIB());
+  if (punyaku.length && bacaLokal(kunci) !== tanggalHariIniWIB()) {
+    simpanLokal(kunci, tanggalHariIniWIB());
     dialogRPG({
       judul: "PENGINGAT QUEST!",
       teks: punyaku.map((t) => `${petir(t.prioritas)} ${t.judul} (${teksSisaHari(t)})`).join("\n"),
