@@ -4,11 +4,12 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 18 Des 2026, ±00.45 WIB (modul FORM jadi, menunggu pemasangan database)
+**Terakhir diperbarui:** 18 Des 2026, ±01.20 WIB (modul FORM jadi, menunggu pemasangan database)
 
 **Selesai sejak rekap terakhir** (sudah tayang di website)
 - **🆕 MODUL FORM (ala Google Form) sudah tayang, menunggu database (PR 0):** menu **Form** di hotbar. Kamu bisa membuat form baru atau memakai 4 template, dengan semua tipe pertanyaan termasuk unggah file, bagian + lompat bagian, gambar header, jam buka–tutup, kuota, TUTUP, sekali/berkali-kali, data Anggota yang ikut, pesan terima kasih, SALIN LINK, dan SALIN PESAN WA. Massa mengisi tanpa login di `#form?id=N`: ketik NIM → nama tersamar + BUKAN SAYA? → isi per bagian → KIRIM → EDIT JAWABAN. Hasil tersedia di tab JAWABAN / REKAP (pie & batang) / BELUM MENGISI (+ SALIN), plus UNDUH EXCEL/CSV dan unduh file unggahan. Diuji di Postgres lokal (13 kelompok uji: NIM tak terdaftar, rem 10 NIM salah, kuota, jam tutup, branching, file >10 MB/tipe salah, guest tidak bisa membaca jawaban, sekali bisa diedit) + pratinjau 15/15. Sapuan 248 layar: tidak ada yang meluber dan tidak ada error. Lighthouse aksesibilitas 100.
 - **Pemeriksaan ulang (CEK-BETA.md bagian 1f):** uji RLS lokal 31 tabel × 4 peran lulus. Uji live dengan kunci anon (hanya jumlah baris, tanpa isi): semua tabel sensitif 0 baris atau ditolak, storage arsip/ttd 0 file. BETA-LAUNCH.md mendapat skenario tester 8 (massa isi form) dan 9 (pengurus buat form) + 1 item checklist H-1.
+- **HP kecil (320–360 px, misalnya iPhone SE lama):** label hotbar tidak lagi terpotong, dan beranda tidak lagi melebar ke samping karena tulisan "TERLAMBAT n hari". Semua layar dicek di 320 px, Malam & Siang: tidak ada yang meluber.
 - **Peringatan kuota storage di editor Form:** kalau form punya pertanyaan unggah file, editor menampilkan pemakaian storage sekarang (mis. 412 MB dari 1 GB) dan contoh hitungannya.
 - **Perbaikan kecil yang ikut:** di HP panel SIMPAN form tidak lagi tertutup hotbar; gambar header lama dibersihkan dari storage; ikon pengumuman di beranda tidak lagi tergencet di HP.
 - **Perbaikan kecil lain:** judul berfont pixel yang mengandung "fi" dulu tampil aneh ("Konfirmasi" → "KonArmasi"), sekarang benar. Tombol hijau dan tombol biru bawaan sedikit digelapkan supaya tulisannya lebih terbaca (kontras ≥ 4,5:1).

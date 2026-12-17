@@ -77,3 +77,4 @@
 2026-12-18 00:25 | Modul FORM: migrasi-form.sql (uji lokal lulus) + js/form.js, css/form.css (pratinjau 15/15, 248 layar 0 luber/error, LH a11y 100); live: menunggu database, 0 error JS | a776bdd, a6ac03f
 2026-12-18 00:35 | CEK-BETA 1f (RLS lokal + live anon, hanya hitungan), BETA-LAUNCH skenario Form, perbaikan form (panel SIMPAN di HP, header storage), ikon pengumuman; 248 layar 0 luber/error | 9908ee4, bc7c21b, 4131d61
 2026-12-18 00:45 | Form: peringatan kuota storage 1 GB di editor (butir brief); migrasi-form belum terpasang (info_form 404), tanpa jawaban baru; 15/15 + 88 langkah 0 error | eac0e61
+2026-12-18 01:20 | HP 320–360 px: label hotbar & beranda melebar diperbaiki; alat uji kini tanpa cache, ulang 248 layar + 15/14/12/6 + 88 langkah form: 0 error | 1db1674
