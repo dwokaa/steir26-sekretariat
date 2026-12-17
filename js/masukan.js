@@ -27,8 +27,8 @@ let daftarMasukan = [];
 // ---------- 1. PITA BETA ----------
 
 function pasangPitaBeta() {
-  // Sudah pernah ditutup di browser ini? Jangan tampilkan lagi.
-  $("pita-beta").hidden = bacaLokal("steir26-pita-beta") === "tutup";
+  // Pita sudah disembunyikan skrip kecil di index.html kalau pernah ditutup (supaya halaman tidak meloncet).
+  // Di sini hanya tombol tutupnya.
   $("pita-beta-tutup").addEventListener("click", () => {
     $("pita-beta").hidden = true;
     simpanLokal("steir26-pita-beta", "tutup");

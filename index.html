@@ -35,7 +35,9 @@
   <!-- Font: Pixelify Sans (judul, angka, tombol) & Plus Jakarta Sans (isi) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+  <!-- media="print" lalu onload → "all": font dimuat tanpa menahan tampilan pertama (halaman tampil lebih cepat) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"></noscript>
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/surat.css">
@@ -61,7 +63,7 @@
 
   <!-- ===================== LAYAR PRESS START (sekali per sesi) ===================== -->
   <div id="layar-start" class="layar-start" hidden>
-    <img class="gambar-start" src="assets/logo/title-screen-night-8x.png" data-malam="assets/logo/title-screen-night-8x.png" data-siang="assets/logo/title-screen-day-8x.png" alt="STEI-R 26, Press Start. Seek. Think. Explore. Innovate. Rise">
+    <img class="gambar-start" width="2048" height="1152" src="assets/logo/title-screen-night-8x.png" data-malam="assets/logo/title-screen-night-8x.png" data-siang="assets/logo/title-screen-day-8x.png" alt="STEI-R 26, Press Start. Seek. Think. Explore. Innovate. Rise">
     <p class="petunjuk-start">Klik atau tekan tombol apa saja</p>
   </div>
 
@@ -135,10 +137,15 @@
     </div>
 
     <!-- Pita beta: ajakan memberi masukan. Bisa ditutup, dan diingat browser (js/masukan.js) -->
-    <div id="pita-beta" class="pita-beta" hidden>
+    <div id="pita-beta" class="pita-beta">
       <p>Versi beta: bantu kami dengan masukanmu! <a href="#masukan">Kirim masukan</a></p>
       <button id="pita-beta-tutup" class="tombol-tutup-pita" type="button" aria-label="Tutup pita beta">✕</button>
     </div>
+    <!-- Sembunyikan pita SEBELUM halaman tergambar kalau sudah pernah ditutup
+         (kalau baru disembunyikan belakangan, isi halaman "meloncet" naik) -->
+    <script>
+      try { if (localStorage.getItem("steir26-pita-beta") === "tutup") document.getElementById("pita-beta").hidden = true; } catch {}
+    </script>
 
     <div class="isi-game">
 
@@ -184,7 +191,7 @@
 
             <div class="hero-logo">
               <!-- fetchpriority="high": logo hero dimuat paling dulu (gambar pertama yang dilihat) -->
-              <img class="logo-utama" fetchpriority="high" src="assets/logo/logo-main-night-glow-8x.png"
+              <img class="logo-utama" width="1296" height="672" fetchpriority="high" src="assets/logo/logo-main-night-glow-8x.png"
                    data-malam="assets/logo/logo-main-night-glow-8x.png" data-siang="assets/logo/logo-main-day-8x.png"
                    alt="Logo STEI-R 26">
               <p class="tagline">SEEK. THINK. EXPLORE. INNOVATE. RISE</p>
