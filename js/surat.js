@@ -141,8 +141,9 @@ async function muatDataSurat() {
     (url || []).forEach((u, i) => { if (u.signedUrl) dataSurat.urlTtd[dataSurat.ttd[i].id] = u.signedUrl; });
   }
   // Kolom TTD sekali pakai ada? (belum ada = migrasi-ttd-sekali.sql belum dipasang)
-  const cek = await sb.from("surat").select("ttd_sekali_path").limit(1);
-  dataSurat.sekaliSiap = !cek.error;
+  // Dilihat dari surat yang sudah dimuat; hanya kalau buku agenda masih kosong, tanya server sekali.
+  if (dataSurat.surat.length) dataSurat.sekaliSiap = "ttd_sekali_path" in dataSurat.surat[0];
+  else dataSurat.sekaliSiap = !(await sb.from("surat").select("ttd_sekali_path").limit(1)).error;
   dataSurat.sudahDimuat = true;
   return true;
 }
