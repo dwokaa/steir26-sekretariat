@@ -65,6 +65,7 @@ function pesanGagal(error) {
   if (kode === "23505") return "Data itu sudah ada (ganda). Periksa lagi isiannya.";
   if (kode === "23514") return "Ada isian yang formatnya tidak sesuai aturan. Periksa lagi.";
   if (kode === "23503") return "Data ini masih dipakai di bagian lain, jadi belum bisa diubah/dihapus.";
+  if (/exceeded the maximum|payload too large|entity too large/i.test(m)) return "File terlalu besar (maksimal 50 MB per file).";
   return "Gagal: " + (m || "kesalahan tidak dikenal");
 }
 

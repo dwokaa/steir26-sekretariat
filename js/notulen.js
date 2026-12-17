@@ -301,7 +301,7 @@ async function jadikanTugas(i) {
       const { status, publik, deskripsi, ...dasar } = tugas;
       ({ data: hasil, error } = await sb.from("tenggat").insert(dasar).select().single());
     }
-    if (error) { pesan.textContent = "Gagal membuat tugas: " + error.message; Suara.batal(); return; }
+    if (error) { pesan.textContent = "Tugas belum dibuat. " + pesanGagal(error); Suara.batal(); return; }
     data.tenggat.push(hasil);
     tugas.id = hasil.id;
   }

@@ -407,7 +407,7 @@ async function simpanAnggota(e) {
     // 2) Data sensitif (admin saja)
     if (adalahAdmin()) {
       const s = await sb.from("anggota_sensitif").upsert({ anggota_id: id, ...sensitif });
-      if (s.error) { pesan.textContent = "Data umum tersimpan, data sensitif gagal: " + s.error.message; Suara.batal(); return; }
+      if (s.error) { pesan.textContent = "Data umum tersimpan, data sensitif gagal. " + pesanGagal(s.error); Suara.batal(); return; }
     }
     await muatDataAnggota();
   }

@@ -84,7 +84,7 @@ async function simpanProfil(e) {
       if (Object.keys(perubahan).length) {
         const { data, error } = await sb.from("profiles").update(perubahan).eq("id", profilSaya.id).select().single();
         if (error) {
-          let teks = "Gagal menyimpan profil: " + error.message;
+          let teks = pesanGagal(error);
           if (/profiles_nim_unik|duplicate/i.test(error.message)) teks = "NIM ini sudah dipakai akun lain.";
           else if (/nim/i.test(error.message)) teks = "Kolom NIM belum ada di database (admin perlu menjalankan migrasi-absensi-lokasi.sql). Kosongkan NIM dulu.";
           pesan.textContent = teks; Suara.batal(); return;
@@ -96,7 +96,7 @@ async function simpanProfil(e) {
         const { error } = email
           ? await sb.from("email_pengingat").upsert({ user_id: profilSaya.id, email, aktif: true })
           : await sb.from("email_pengingat").delete().eq("user_id", profilSaya.id);
-        if (error) { pesan.textContent = "Gagal menyimpan email: " + error.message; Suara.batal(); return; }
+        if (error) { pesan.textContent = "Email belum tersimpan. " + pesanGagal(error); Suara.batal(); return; }
         emailPengingat = email;
       }
       // 3. Password (opsional)

@@ -446,7 +446,7 @@ async function simpanSurat(diam = false) {
     const hasil = s.id
       ? await sb.from("surat").update(baris).eq("id", s.id).select().single()
       : await sb.from("surat").insert(baris).select().single();
-    if (hasil.error) { $("pesan-surat").textContent = "Gagal menyimpan: " + hasil.error.message; Suara.batal(); return false; }
+    if (hasil.error) { $("pesan-surat").textContent = pesanGagal(hasil.error); Suara.batal(); return false; }
     const ada = dataSurat.surat.some((x) => x.id === hasil.data.id);
     dataSurat.surat = ada ? dataSurat.surat.map((x) => (x.id === hasil.data.id ? hasil.data : x)) : [hasil.data, ...dataSurat.surat];
     dataSurat.aktif = hasil.data;
@@ -474,7 +474,7 @@ async function ambilNomor() {
     s.nomor = nomorSementara().replace("…", String(tertinggi + 1).padStart(3, "0"));
   } else {
     const { data, error } = await sb.rpc("beri_nomor_surat", { p_surat_id: s.id });
-    if (error) { $("pesan-surat").textContent = "Gagal mengambil nomor: " + error.message; Suara.batal(); return; }
+    if (error) { $("pesan-surat").textContent = "Nomor belum diambil. " + pesanGagal(error); Suara.batal(); return; }
     s.nomor = data;
   }
   dataSurat.surat = dataSurat.surat.map((x) => (x.id === s.id ? s : x));
@@ -491,7 +491,7 @@ async function setujuiSurat() {
     s.disetujui_oleh = "pratinjau";
   } else {
     const { error } = await sb.rpc("setujui_surat", { p_surat_id: s.id });
-    if (error) { $("pesan-surat").textContent = "Gagal menyetujui: " + error.message; Suara.batal(); return; }
+    if (error) { $("pesan-surat").textContent = "Belum disetujui. " + pesanGagal(error); Suara.batal(); return; }
     s.disetujui_oleh = profilSaya.id;
   }
   dataSurat.surat = dataSurat.surat.map((x) => (x.id === s.id ? s : x));

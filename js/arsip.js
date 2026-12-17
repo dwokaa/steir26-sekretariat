@@ -257,11 +257,11 @@ async function unggahArsip(e) {
       Object.assign(baris, { id: Date.now() + i, dibuat: new Date().toISOString(), urlContoh: URL.createObjectURL(f) });
     } else {
       const up = await sb.storage.from("arsip").upload(path, f, { contentType: f.type || "application/octet-stream" });
-      if (up.error) { status(i, "gagal: " + up.error.message, "gagal"); continue; }
+      if (up.error) { status(i, pesanGagal(up.error), "gagal"); continue; }
       const { data: hasil, error } = await sb.from("berkas").insert(baris).select().single();
       if (error) {
         await sb.storage.from("arsip").remove([path]); // jangan tinggalkan file tanpa data
-        status(i, "gagal: " + error.message, "gagal");
+        status(i, pesanGagal(error), "gagal");
         continue;
       }
       Object.assign(baris, hasil);
