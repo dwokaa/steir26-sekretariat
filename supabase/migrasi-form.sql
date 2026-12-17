@@ -213,11 +213,21 @@ create policy "form-unggahan: lihat berizin" on storage.objects for select to an
   using (bucket_id = 'form-unggahan' and public.unggahan_diizinkan(name));
 create policy "form-unggahan: pengurus baca" on storage.objects for select to authenticated
   using (bucket_id = 'form-unggahan' and public.is_pengurus());
--- Hapus file: hanya pembuat form / admin. Path = jawaban/<id form>/<acak>/<nama file>
+-- Hapus file: hanya pembuat form / admin, ATAU file sisa dari form yang sudah dihapus
+-- (website menghapus form di database dulu, baru file-nya). Path = jawaban/<id form>/<acak>/<nama file>
+create or replace function public.boleh_hapus_file_form(p_nama text)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select public.is_pengurus() and split_part(p_nama, '/', 2) ~ '^[0-9]{1,18}$' and (
+    public.pemilik_form(split_part(p_nama, '/', 2)::bigint)
+    or not exists (select 1 from public.form where id = split_part(p_nama, '/', 2)::bigint)
+  );
+$$;
+revoke execute on function public.boleh_hapus_file_form(text) from public, anon;
+grant  execute on function public.boleh_hapus_file_form(text) to authenticated;
 create policy "form-unggahan: pengurus hapus" on storage.objects for delete to authenticated
-  using (bucket_id = 'form-unggahan' and public.is_pengurus()
-         and split_part(name, '/', 2) ~ '^[0-9]{1,18}$'
-         and public.pemilik_form(split_part(name, '/', 2)::bigint));
+  using (bucket_id = 'form-unggahan' and public.boleh_hapus_file_form(name));
 
 -- Poster: publik dibaca lewat URL publik; pengurus mengunggah / menghapus
 drop policy if exists "form-header: pengurus baca" on storage.objects;
