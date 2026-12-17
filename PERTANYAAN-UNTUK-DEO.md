@@ -4,7 +4,7 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 17 Des 2026, ±20.45 WIB (form isi data dinyalakan lagi)
+**Terakhir diperbarui:** 17 Des 2026, ±21.15 WIB (perbaikan nomor uji)
 
 **Selesai sejak rekap terakhir** (sudah tayang di website)
 - **Form isi data mandiri `#isi-data` dinyalakan lagi:** link https://steir26-sekretariat.vercel.app/#isi-data (tombol SALIN LINK di menu Anggota). Data pribadi & kesehatan masuk ke data sensitif (khusus admin), ada centang persetujuan + tautan Privasi, dan kamu (admin) bisa BUKA/TUTUP FORM di menu Anggota setelah pendataan selesai. Aktif setelah PR 1; sebelum itu halamannya bertuliskan "menunggu pemasangan database".
@@ -19,14 +19,15 @@
 - **Paket peluncuran → `BETA-LAUNCH.md`:** checklist hari-H, pesan ajakan (grup + japri), 7 skenario tester, cara membaca/ekspor testimoni.
 
 **PR untuk Deo (urut)**
-1. **Pasang `supabase/migrasi-isi-data-lagi.sql` (±2 menit, atau minta Claude chat):** SQL Editor → tempel seluruh isi → Run → "Success". Form langsung TERBUKA setelah dipasang. Sudah diuji di Postgres lokal (NIM ganda, rem 30/10 menit, buka/tutup admin, guest tidak bisa membaca data) & aman dijalankan ulang. Setelah itu coba sendiri: buka link #isi-data dari HP, isi dengan NIM uji, lalu cek tanda BARU di Anggota (dan HAPUS data uji itu).
-2. **Ikuti checklist H-1 di `BETA-LAUNCH.md` (±20 menit):** kirim 1 masukan uji di `#masukan` lalu HAPUS di Admin → FEEDBACK, cek pratinjau link di WhatsApp, dan cadangan pertama.
-3. **Tes di iPhone asli (±5 menit):** Safari iPhone, Malam & Siang, kirim masukan. Kirim ss kalau ada yang aneh.
-4. **Coba absensi (±3 menit):** Absensi → + SESI BARU → PILIH DI PETA → SIMPAN → SALIN LINK ABSEN → buka di HP → ketik NIM (nama harus tersamar). Coba sekali dengan izin lokasi ditolak (harus TIDAK VALID).
-5. **Coba UNDUH WORD + TTD sekali pakai (±3 menit):** Surat → buka surat draf → INSERT TANDA TANGAN (SEKALI PAKAI) → GAMBAR LANGSUNG → PAKAI → UNDUH WORD → buka di Word/Google Docs (TTD harus menempel). Cek juga Admin → Log.
-6. **Isi NIM di PROFIL (±1 menit)** dan minta pengurus lain juga.
-7. **Tes RESET PW (±2 menit)** antara kamu & Than.
-8. **Pengingat email (opsional, ±10 menit):** README bagian "Pengingat email" (Resend). Kunci diketik sendiri di Supabase, jangan ditempel ke chat.
+1. **Kembalikan nomor surat ke 024 (±2 menit, minta Claude chat):** jalankan `supabase/perbaikan-nomor-uji.sql`. Langkah 1 di file itu hanya MENAMPILKAN nomor 024–026 dan surat ujinya; pastikan ketiganya memang surat uji, baru jalankan seluruh file. Hasil: 3 nomor uji dihapus dari buku nomor, surat uji kembali DRAF (hapus sendiri di Surat kalau mau), surat berikutnya 024. Pengaman: kalau ternyata bukan tepat 3 nomor setelah 023, file batal tanpa mengubah apa pun. Lain kali, tes AMBIL NOMOR cukup di pratinjau lokal.
+2. **Pasang `supabase/migrasi-isi-data-lagi.sql` (±2 menit, atau minta Claude chat):** SQL Editor → tempel seluruh isi → Run → "Success". Form langsung TERBUKA setelah dipasang. Sudah diuji di Postgres lokal (NIM ganda, rem 30/10 menit, buka/tutup admin, guest tidak bisa membaca data) & aman dijalankan ulang. Setelah itu coba sendiri: buka link #isi-data dari HP, isi dengan NIM uji, lalu cek tanda BARU di Anggota (dan HAPUS data uji itu).
+3. **Ikuti checklist H-1 di `BETA-LAUNCH.md` (±20 menit):** kirim 1 masukan uji di `#masukan` lalu HAPUS di Admin → FEEDBACK, cek pratinjau link di WhatsApp, dan cadangan pertama.
+4. **Tes di iPhone asli (±5 menit):** Safari iPhone, Malam & Siang, kirim masukan. Kirim ss kalau ada yang aneh.
+5. **Coba absensi (±3 menit):** Absensi → + SESI BARU → PILIH DI PETA → SIMPAN → SALIN LINK ABSEN → buka di HP → ketik NIM (nama harus tersamar). Coba sekali dengan izin lokasi ditolak (harus TIDAK VALID).
+6. **Coba UNDUH WORD + TTD sekali pakai (±3 menit):** Surat → buka surat draf → INSERT TANDA TANGAN (SEKALI PAKAI) → GAMBAR LANGSUNG → PAKAI → UNDUH WORD → buka di Word/Google Docs (TTD harus menempel). Cek juga Admin → Log.
+7. **Isi NIM di PROFIL (±1 menit)** dan minta pengurus lain juga.
+8. **Tes RESET PW (±2 menit)** antara kamu & Than.
+9. **Pengingat email (opsional, ±10 menit):** README bagian "Pengingat email" (Resend). Kunci diketik sendiri di Supabase, jangan ditempel ke chat.
 
 **Pertanyaan**
 - Tidak ada pertanyaan terbuka. (P1 dijawab A dan sudah diterapkan.)

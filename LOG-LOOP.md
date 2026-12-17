@@ -72,3 +72,4 @@
 2026-12-17 20:13 | Tidak ada pekerjaan baru: tanpa jawaban/file baru, live 200 | -
 2026-12-17 20:45 | Form #isi-data dinyalakan lagi: migrasi-isi-data-lagi.sql (setelan buka/tutup, isi_data_mandiri baru ke anggota_sensitif), SALIN LINK + BUKA/TUTUP admin; uji SQL lokal, 6 uji pratinjau, 224 layar 0 luber, regresi lulus | lihat commit
 2026-12-17 20:50 | Tidak ada pekerjaan baru: migrasi-isi-data-lagi belum terpasang (PGRST202), tanpa jawaban baru, live 200 | -
+2026-12-17 21:15 | supabase/perbaikan-nomor-uji.sql (Deo: tes AMBIL NOMOR 3x, kembalikan ke 024); diuji lokal (berhasil + pengaman batal) | lihat commit

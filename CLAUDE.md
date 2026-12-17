@@ -29,7 +29,9 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ migrasi-absensi-lokasi, migrasi-anggota-sensitif, migrasi-surat-nomor, migrasi-pengingat-email: 17 Des 13:30 (dipasang Claude chat; cek: 324 tgl lahir + 319 alamat pindah utuh, kolom lama hilang, nomor terakhir 023 → berikutnya 024)
 - ✅ migrasi-testimoni.sql (17 Des 14:42) dan migrasi-absen-samaran.sql (terdeteksi terpasang 17 Des ±15.45: fungsi baru aktif, absen_gagal tertutup untuk guest)
 - ✅ migrasi-ttd-sekali.sql + Edge Function ttd-sekali: 17 Des 19:45 (dipasang Claude chat; tes tanpa login → 401 "Harus login.")
+- ✅ migrasi-isi-data-lagi.sql: 17 Des 21:00 (dipasang Claude chat; form #isi-data TERBUKA)
 - ⏳ migrasi-isi-data-lagi.sql: belum (push 17 Des malam; form #isi-data dinyalakan lagi + saklar buka/tutup admin)
+- ⏳ perbaikan-nomor-uji.sql (sekali jalan, 17 Des malam): hapus nomor uji 024–026 → berikutnya 024 lagi. Pengaman: batal kalau bukan tepat 3.
 - ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
 ## Stack (jangan diganti tanpa izin Deo)
@@ -109,6 +111,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 17 Des 2026 ~20:55 (Claude chat, atas permintaan Deo): 3 NIM bertanda merah di sheet DATA MASSA dihapus dari website (13226035, 13226031, 18026024). Syady 'Aqil Fairuz Meji ditambahkan dengan NIM 16526104 (di form ia salah tulis 16526105, yang milik Vino). Total anggota sekarang 322.
 - 17 Des 2026 (menggantikan A3): form isi data mandiri #isi-data DINYALAKAN LAGI untuk massa yang belum terdaftar.
   Sama seperti versi lama (NIM 8 angka, NIM ganda ditolak tanpa data pemilik, tanda BARU, rem 30 isian/10 menit),
   ditambah: data pribadi & kesehatan masuk anggota_sensitif, centang persetujuan + tautan Privasi, SALIN LINK di modul
