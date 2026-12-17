@@ -60,3 +60,4 @@
 2026-12-17 14:50 | P1 = A: migrasi-absen-samaran.sql (nama tersamar + rem 10 NIM salah/perangkat/sesi, diuji lokal), absensi.js pakai p_perangkat dengan cadangan versi lama, Privasi & CEK-BETA diperbarui, rekap dirapikan | lihat commit
 2026-12-17 15:15 | Tidak ada pekerjaan baru: migrasi-absen-samaran belum terpasang (PGRST202), tanpa jawaban baru, live 200 | -
 2026-12-17 15:45 | migrasi-absen-samaran terdeteksi terpasang (fungsi baru aktif, absen_gagal 42501 untuk guest); status SQL & rekap diperbarui, PR dinomori ulang | lihat commit
+2026-12-17 16:15 | Tidak ada pekerjaan baru: tanpa jawaban/file baru, semua SQL terpasang, live 200 | -
