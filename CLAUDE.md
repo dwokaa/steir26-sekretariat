@@ -31,6 +31,7 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ migrasi-ttd-sekali.sql + Edge Function ttd-sekali: 17 Des 19:45 (dipasang Claude chat; tes tanpa login → 401 "Harus login.")
 - ✅ migrasi-isi-data-lagi.sql: 17 Des 21:00 (dipasang Claude chat; form #isi-data TERBUKA)
 - ⏳ perbaikan-nomor-uji.sql (sekali jalan, 17 Des malam): hapus nomor uji 024–026 → berikutnya 024 lagi. Pengaman: batal kalau bukan tepat 3.
+- ⏳ migrasi-form.sql (modul FORM, 17 Des malam): website tetap jalan tanpanya ("menunggu pemasangan database"). Tanpa Edge Function.
 - ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
 ## Stack (jangan diganti tanpa izin Deo)
@@ -110,6 +111,15 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 17 Des 2026 (BRIEF-FORM.md): MODUL FORM ala Google Form. Menu FORM di hotbar (pengurus & admin membuat).
+  Massa mengisi tanpa login di `#form?id=N`: ketik NIM (dicek ke Anggota) → nama TERSAMAR + "Bukan saya?" (lapor ke
+  admin) → isi per bagian. 10 NIM salah per perangkat per form = diblokir. Semua tipe pertanyaan + bagian & lompat
+  bagian. 4 template, tanpa fitur duplikat. Mode "sekali (bisa diedit)" = token rahasia di HP pengisi; "berkali-kali".
+  Kuota (tutup otomatis), jam buka–tutup, TUTUP manual. Data Anggota ikut: nama+NIM+jurusan (+ HP & ID LINE opsional).
+  Unggahan: bucket privat form-unggahan (10 MB, pdf/jpg/png/docx), guest hanya bisa mengunggah ke path yang baru
+  diizinkan izin_unggah_form (15 menit); pengurus membuka lewat signed URL 5 menit dan menghapus file dari browser
+  (tanpa Edge Function). Poster header di bucket publik form-header. Jawaban dihapus hanya oleh pembuat form/admin.
+  File: supabase/migrasi-form.sql, js/form.js, css/form.css.
 - 17 Des 2026 ~20:55 (Claude chat, atas permintaan Deo): 3 NIM bertanda merah di sheet DATA MASSA dihapus dari website (13226035, 13226031, 18026024). Syady 'Aqil Fairuz Meji ditambahkan dengan NIM 16526104 (di form ia salah tulis 16526105, yang milik Vino). Total anggota sekarang 322.
 - 17 Des 2026 (menggantikan A3): form isi data mandiri #isi-data DINYALAKAN LAGI untuk massa yang belum terdaftar.
   Sama seperti versi lama (NIM 8 angka, NIM ganda ditolak tanpa data pemilik, tanda BARU, rem 30 isian/10 menit),

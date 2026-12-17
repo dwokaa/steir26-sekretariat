@@ -19,6 +19,7 @@
 - **Paket peluncuran → `BETA-LAUNCH.md`:** checklist hari-H, pesan ajakan (grup + japri), 7 skenario tester, cara membaca/ekspor testimoni.
 
 **PR untuk Deo (urut)**
+0. **Pasang `supabase/migrasi-form.sql` (±2 menit, minta Claude chat):** modul FORM baru (sedang dibuat). Sebelum dipasang, menu FORM menampilkan "menunggu pemasangan database" dan bagian website lain tetap jalan. Tidak butuh Edge Function atau kunci apa pun.
 1. **Kembalikan nomor surat ke 024 (±2 menit, minta Claude chat):** jalankan `supabase/perbaikan-nomor-uji.sql`. Langkah 1 di file itu hanya MENAMPILKAN nomor 024–026 dan surat ujinya; pastikan ketiganya memang surat uji, baru jalankan seluruh file. Hasil: 3 nomor uji dihapus dari buku nomor, surat uji kembali DRAF (hapus sendiri di Surat kalau mau), surat berikutnya 024. Pengaman: kalau ternyata bukan tepat 3 nomor setelah 023, file batal tanpa mengubah apa pun. Lain kali, tes AMBIL NOMOR cukup di pratinjau lokal.
 2. **Ikuti checklist H-1 di `BETA-LAUNCH.md` (±20 menit):** kirim 1 masukan uji di `#masukan` lalu HAPUS di Admin → FEEDBACK, cek pratinjau link di WhatsApp, dan cadangan pertama.
 3. **Tes di iPhone asli (±5 menit):** Safari iPhone, Malam & Siang, kirim masukan. Kirim ss kalau ada yang aneh.
