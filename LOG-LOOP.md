@@ -78,3 +78,4 @@
 2026-12-18 00:35 | CEK-BETA 1f (RLS lokal + live anon, hanya hitungan), BETA-LAUNCH skenario Form, perbaikan form (panel SIMPAN di HP, header storage), ikon pengumuman; 248 layar 0 luber/error | 9908ee4, bc7c21b, 4131d61
 2026-12-18 00:45 | Form: peringatan kuota storage 1 GB di editor (butir brief); migrasi-form belum terpasang (info_form 404), tanpa jawaban baru; 15/15 + 88 langkah 0 error | eac0e61
 2026-12-18 01:20 | HP 320–360 px: label hotbar & beranda melebar diperbaiki; alat uji kini tanpa cache, ulang 248 layar + 15/14/12/6 + 88 langkah form: 0 error | 1db1674
+2026-12-18 01:45 | Form: urutan hapus (database dulu, storage sesudahnya), HAPUS FORM hanya pembuat/admin, file yatim 24 jam; 15/15 | lihat commit
