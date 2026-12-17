@@ -125,6 +125,16 @@ Pemeriksaan tambahan (lulus):
 
 ---
 
+### 2b. Uji ujung-ke-ujung ke database tiruan (18 Des 2026)
+Kode website yang **asli** (bukan mode pratinjau) dijalankan ke Postgres lokal berdata palsu lewat **PostgREST** (mesin API yang sama dengan Supabase) + tiruan sederhana Storage/Auth. Login disimulasikan dengan token uji lokal.
+
+| Jalur | Hasil |
+|---|---|
+| Form: pengurus buat dari template (+ unggah file) → SALIN LINK → guest: NIM salah/benar tersamar → branching → unggah PDF → KIRIM → EDIT JAWABAN → NIM ganda ditolak → kuota penuh + lonceng → pengurus lain: HASIL/REKAP/BELUM, tanpa tombol hapus → pembuat: hapus jawaban & form, database + storage bersih, tercatat di Log | ✅ 8/8 (menemukan 1 bug storage, sudah diperbaiki) |
+| `#isi-data`: NIM ganda ditolak tanpa nama pemilik; data baru masuk `anggota` (sumber form, belum terverifikasi) + `anggota_sensitif` | ✅ |
+| `#masukan`: tersimpan lewat fungsi; guest membaca tabel = ditolak (42501) | ✅ |
+| Absen lokasi: NIM tak terdaftar ditolak (tercatat di `absen_gagal`), di dalam radius = HADIR valid + nama tersamar, 11,8 km dari lokasi = HADIR · TIDAK VALID | ✅ |
+
 ## 3. Tampilan
 
 - 14 layar + semua tab-nya + halaman absen peserta, **Malam & Siang**, di **1440, 1280, 390 (iPhone 14, UA Safari iOS), 375 (iPhone SE)** = **216 kombinasi**.
