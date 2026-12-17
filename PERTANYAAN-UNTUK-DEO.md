@@ -4,7 +4,7 @@
 
 ## 📋 REKAP & PR UNTUK DEO
 
-**Terakhir diperbarui:** 17 Des 2026, ±19.30 WIB (fitur TTD sekali pakai)
+**Terakhir diperbarui:** 17 Des 2026, ±19.05 WIB (fitur TTD sekali pakai)
 
 **Selesai sejak rekap terakhir** (sudah tayang di website)
 - **TTD sekali pakai (modul Surat):** tombol INSERT TANDA TANGAN (SEKALI PAKAI) di editor surat, dengan dua cara: UNGGAH gambar (latar putih otomatis transparan) atau GAMBAR LANGSUNG pakai jari. TTD dikunci ke satu surat, tidak masuk pustaka, terkunci setelah FINAL/DISETUJUI, ikut terhapus bersama suratnya, dan tercatat di Log. Aktif setelah PR 1. Sebelum itu tombolnya bertuliskan "Menunggu pemasangan database".
