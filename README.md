@@ -153,7 +153,7 @@ Jalankan `supabase/modul-arsip.sql` di SQL Editor. File ini membuat tabel `berka
 
 ## Modul Form
 
-Pasang `supabase/migrasi-form.sql` (sekali). Sebelum dipasang, menu Form menampilkan "menunggu pemasangan database" dan bagian lain website tetap jalan. Tidak butuh Edge Function atau kunci rahasia.
+`supabase/migrasi-form.sql` sudah terpasang (18 Des 2026). Untuk proyek baru: pasang sekali. Sebelum dipasang, menu Form menampilkan "menunggu pemasangan database" dan bagian lain website tetap jalan. Tidak butuh Edge Function atau kunci rahasia.
 
 - **Pengurus (menu FORM):** + FORM BARU atau mulai dari 4 template (Pendaftaran Panitia, Survei Kepuasan Acara, Pendataan Ukuran Baju, Konfirmasi Kehadiran). Semua tipe pertanyaan: singkat, paragraf, pilihan ganda, kotak centang, dropdown, tanggal, jam, skala 1–5, angka (min/maks), unggah file.
 - **Bagian & lompat bagian:** tiap bagian punya aturan "setelah bagian ini"; pilihan ganda/dropdown bisa melompat ke bagian lain atau langsung kirim berdasarkan jawaban.

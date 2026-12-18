@@ -30,8 +30,8 @@ Kalau ada keputusan baru yang tidak tercakup brief, tanyakan ke Deo secara singk
 - ✅ migrasi-testimoni.sql (17 Des 14:42) dan migrasi-absen-samaran.sql (terdeteksi terpasang 17 Des ±15.45: fungsi baru aktif, absen_gagal tertutup untuk guest)
 - ✅ migrasi-ttd-sekali.sql + Edge Function ttd-sekali: 17 Des 19:45 (dipasang Claude chat; tes tanpa login → 401 "Harus login.")
 - ✅ migrasi-isi-data-lagi.sql: 17 Des 21:00 (dipasang Claude chat; form #isi-data TERBUKA)
-- ⏳ perbaikan-nomor-uji.sql (sekali jalan, 17 Des malam): hapus nomor uji 024–026 → berikutnya 024 lagi. Pengaman: batal kalau bukan tepat 3.
-- ⏳ migrasi-form.sql (modul FORM, 17 Des malam): website tetap jalan tanpanya ("menunggu pemasangan database"). Tanpa Edge Function.
+- ✅ migrasi-form.sql: 18 Des 09:55 (dipasang Claude chat; cek: tabel form + 2 bucket ada)
+- ✅ perbaikan-nomor-uji.sql: 18 Des 09:56 (nomor uji 024–026 tanpa surat terkait dihapus; nomor terakhir 023 → berikutnya 024)
 - ⏳ Edge Function pengingat-email: belum (butuh secret RESEND_API_KEY & EMAIL_PENGIRIM dari Deo)
 
 ## Stack (jangan diganti tanpa izin Deo)
@@ -105,7 +105,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
   (assets/banners/og-image-night-1200x630.jpg), js/lokal.js (localStorage aman). Laporan: CEK-BETA.md. Paket: BETA-LAUNCH.md.
 - 17 Des 2026: TTD SEKALI PAKAI di modul Surat (js/surat.js bagian 11b, supabase/migrasi-ttd-sekali.sql,
   supabase/functions/ttd-sekali). FINAL = bernomor & tanpa persetujuan, atau DISETUJUI. Satu TTD sekali pakai per surat.
-- 18 Des 2026 dini hari: MODUL FORM selesai & tayang (js/form.js, css/form.css, supabase/migrasi-form.sql BELUM dipasang).
+- 18 Des 2026 dini hari: MODUL FORM selesai & tayang (js/form.js, css/form.css, supabase/migrasi-form.sql terpasang 18 Des 09:55).
   Route #form (pengurus) dan #form?id=N (layar isi-form, publik, tanpa PRESS START). Hotbar HP jadi 6 kolom.
 - Hal yang butuh Deo selalu dikumpulkan di bagian atas PERTANYAAN-UNTUK-DEO.md.
 - Data di website artifact lama kosong, jadi tidak perlu migrasi data.
@@ -113,6 +113,7 @@ referensi/            logo asli, brosur makna logo, contoh surat (tanpa data pri
 
 ## Keputusan tambahan
 (Isi di sini setiap ada keputusan baru, dengan tanggal.)
+- 18 Des 2026: Deo sudah mengetes PR beta no. 3, 4, 5 (Safari iPhone, absensi lokasi, UNDUH WORD + TTD sekali pakai). Coret dari rekap.
 - 17 Des 2026 (BRIEF-FORM.md): MODUL FORM ala Google Form. Menu FORM di hotbar (pengurus & admin membuat).
   Massa mengisi tanpa login di `#form?id=N`: ketik NIM (dicek ke Anggota) → nama TERSAMAR + "Bukan saya?" (lapor ke
   admin) → isi per bagian. 10 NIM salah per perangkat per form = diblokir. Semua tipe pertanyaan + bagian & lompat
